@@ -175,16 +175,16 @@ export function IdRoadmapExplorer({
       {/* Recommendations Ledger */}
       {visible.length === 0 ? (
         <div className="mt-6 py-10 border-y border-foreground/15 text-center font-serif text-base text-muted">
-          No recommendations match this combination of goal, priority, and horizon.
+          No recommendations match this combination of goal, priority and timeframe.
         </div>
       ) : (
         <ol className="mt-5 divide-y divide-foreground/12 border-y border-foreground/20">
           {visible.map((rec) => {
             const pColor =
               rec.priority === 'High'
-                ? '#D4662A'
+                ? '#984016'
                 : rec.priority === 'Medium'
-                  ? '#5F6F7A'
+                  ? '#435563'
                   : 'rgba(22,19,14,0.6)';
             return (
               <li

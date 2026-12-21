@@ -546,13 +546,10 @@ ${DOSSIER_FONT_CSS}
 .dossier-card {
   font-family: 'Chivo', sans-serif;
   background: #EDE8DC;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(108,127,138,0.11) 0 1px, transparent 1px 34px),
-    repeating-linear-gradient(90deg, rgba(108,127,138,0.11) 0 1px, transparent 1px 34px);
 }
 .dossier-card h1, .dossier-card .dossier-display {
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  text-transform: uppercase;
+
 }
 .dossier-card .eyebrow, .dossier-card .micro {
   font-family: 'Space Mono', monospace;
@@ -579,11 +576,7 @@ ${DOSSIER_FONT_CSS}
       <!-- Field-survey contour underlay -->
       <svg aria-hidden="true" viewBox="0 0 1200 630" style="position:absolute;inset:0;width:1200px;height:630px;opacity:0.18;pointer-events:none;">
         <g fill="none" stroke="#6C7F8A" stroke-width="1">
-          <path d="M-20 110 C 180 50, 360 190, 600 110 S 1020 40, 1240 130" />
-          <path d="M-20 210 C 180 150, 360 290, 600 210 S 1020 140, 1240 230" />
-          <path d="M-20 310 C 180 250, 360 390, 600 310 S 1020 240, 1240 330" />
-          <path d="M-20 410 C 180 350, 360 490, 600 410 S 1020 340, 1240 430" />
-          <path d="M-20 510 C 180 450, 360 590, 600 510 S 1020 440, 1240 530" />
+          ${Array.from({ length: 32 }, (_, i) => `<path transform="translate(${-i * 13} ${-i * 8})" d="M450 710 C 1300 340 820 80 1290 30 S 1670 300 1900 0" />`).join('')}
         </g>
       </svg>
 
@@ -595,7 +588,7 @@ ${DOSSIER_FONT_CSS}
       <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:2px solid rgba(47,58,44,0.42);">
         <div style="display:flex;align-items:center;gap:14px;">
           <img src="${MARK_URI}" width="32" height="32" style="display:block;" alt="" />
-          <span class="eyebrow dossier-display" style="font-size:20px;font-weight:700;color:#2F3A2C;">Problem Bank · Case File 03</span>
+          <span class="eyebrow dossier-display" style="font-size:20px;font-weight:500;color:#2F3A2C;">Problem Bank</span>
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
           <span class="micro" style="padding:5px 10px;border:1px solid #2F3A2C;color:#2F3A2C;">Infrastructure</span>
@@ -605,25 +598,24 @@ ${DOSSIER_FONT_CSS}
 
       <div style="position:relative;z-index:1;padding:18px 0 8px;">
         <div class="dossier-label" style="color:#A94B1C;margin-bottom:12px;">World Bank ID4D / Sierra Leone</div>
-        <h1 class="dossier-display" style="font-size:76px;font-weight:700;letter-spacing:-0.02em;line-height:0.88;color:#2F3A2C;">
+        <h1 class="dossier-display" style="font-size:76px;font-weight:500;letter-spacing:-0.02em;line-height:0.88;color:#2F3A2C;">
           Sierra Leone<br />
-          ID4D Diagnostic
+          <span style="color:#586751">ID4D Diagnostic</span>
         </h1>
-        <p style="margin-top:20px;font-family:'Chivo',sans-serif;font-size:21px;line-height:1.5;color:#465044;max-width:960px;">
+        <p style="margin-top:20px;font-family:Georgia,serif;font-size:23px;line-height:1.5;color:#465044;max-width:960px;">
           In 2024, an estimated 73% of Sierra Leone’s population had an identification number. Only 5% had a new national ID card.
         </p>
       </div>
 
-      <div style="position:relative;z-index:1;display:grid;grid-template-columns:repeat(4, 1fr);border-top:2px solid #2F3A2C;border-bottom:1px solid rgba(47,58,44,0.35);background:#E5DDCD;">
+      <div style="position:relative;z-index:1;display:grid;grid-template-columns:repeat(4, 1fr);border-top:2px solid #2F3A2C;border-bottom:1px solid rgba(47,58,44,0.35);">
         ${stats
           .map(
             (s, i) => `
             <div style="padding:20px 22px;${i > 0 ? 'border-left:1px solid rgba(47,58,44,0.25);' : ''}">
               <div style="display:flex;align-items:center;justify-content:space-between;">
                 <span class="dossier-label">${s.key}</span>
-                <span class="dossier-label">REG-0${i + 1}</span>
               </div>
-              <div class="num dossier-display" style="margin-top:8px;font-size:40px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:#2F3A2C;">${s.value}</div>
+              <div class="num dossier-display" style="margin-top:8px;font-size:40px;font-weight:500;letter-spacing:-0.02em;line-height:1;color:#2F3A2C;">${s.value}</div>
               <div style="margin-top:8px;font-family:'Chivo',sans-serif;font-size:13px;color:#465044;line-height:1.3;">${s.note}</div>
             </div>`,
           )

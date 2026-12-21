@@ -142,13 +142,13 @@ export const digitalIdentityReport = {
   date: 'October 2025',
   status: 'National ID ecosystem diagnostic',
   lede:
-    'By 2024, Sierra Leone had issued more than 6.4 million national identification numbers. Only 5% of the population had a new national ID card. What does it take to prove who you are when you apply for a benefit or open an account?',
+    'By 2024, Sierra Leone had issued more than 6.4 million national identification numbers. Only 5% of the population had a new national ID card. How could people use their number to collect a benefit or open an account?',
 
   // Cover Headline Metrics (pp. 2–3, 14, 33, 55, 79)
   headline: [
     {
       code: 'REG-01',
-      key: 'Number coverage',
+      key: 'National ID numbers',
       stat: '73%',
       note: '6,423,448 numbers issued to citizens',
       tone: 'civic',
@@ -164,7 +164,7 @@ export const digitalIdentityReport = {
     },
     {
       code: 'REG-03',
-      key: 'Duplicate Records',
+      key: 'Duplicate records',
       stat: '527K',
       note: '527,061 duplicate records in the national register',
       tone: 'terracotta',
@@ -172,9 +172,9 @@ export const digitalIdentityReport = {
     },
     {
       code: 'REG-04',
-      key: 'Card Fee',
+      key: 'Card fee',
       stat: '145 nLe',
-      note: 'The number was free. The card cost US$6.33.',
+      note: 'The number was free. A card cost US$6.33.',
       tone: 'brass',
       unit: ' nLe',
     },
@@ -247,7 +247,7 @@ export const digitalIdentityReport = {
       {
         id: 'wb-findex-admin',
         source: 'World Bank Findex Admin (Primary)',
-        metric: 'Number coverage',
+        metric: 'National ID numbers',
         value: '73%',
         basis: '6,423,448 deduplicated citizen NINs ÷ 8,791,092 UN population (2023)',
         note: 'Global standard used throughout this diagnostic; excludes 527,061 duplicate records and non-citizens.',
@@ -693,7 +693,7 @@ export const digitalIdentityReport = {
       {
         step: '1a–1d',
         title: 'Four Entry Scenarios',
-        detail: 'Born at one of 58 NCRA-connected facilities (0–4 hrs); born at an unconnected facility (paper slip, up to 1 day); home birth / never registered at local NCRA office (within 90 days free); or lost/destroyed certificate requiring alternative proof.',
+        detail: 'Born at one of 58 facilities linked to the NCRA (0–4 hrs); born at an unconnected facility (paper slip, up to 1 day); home birth / never registered at local NCRA office (within 90 days free); or lost/destroyed certificate requiring alternative proof.',
         wait: 'Up to 6 days for a lost record',
         friction: '95%+ of health facilities lack NCRA desks; lost certificates trigger a 3–6 day manual search through fragile paper ledgers.',
       },

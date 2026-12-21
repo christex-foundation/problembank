@@ -1,3 +1,6 @@
+import { ScrollWordReveal } from '@/design/motion';
+import { PopulationScene } from '@/components/reports/digital-identity/PopulationScene';
+import { RecordMatch } from '@/components/reports/digital-identity/RecordMatch';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
@@ -8,7 +11,7 @@ import { LegalGapMatrix } from '@/components/reports/digital-identity/LegalGapMa
 import { InstitutionExplorer } from '@/components/reports/digital-identity/InstitutionExplorer';
 import { CitizenJourneyTracker } from '@/components/reports/digital-identity/CitizenJourneyTracker';
 import { SystemsInteroperabilityLedger } from '@/components/reports/digital-identity/SystemsInteroperabilityLedger';
-import { SectorUseCaseTabs } from '@/components/reports/digital-identity/SectorUseCaseTabs';
+import { SectorStories } from '@/components/reports/digital-identity/SectorStories';
 import { IdRoadmapExplorer } from '@/components/reports/digital-identity/IdRoadmapExplorer';
 import { digitalIdentityReport as report } from '@/data/reports/digital-identity';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
@@ -24,15 +27,20 @@ export const metadata: Metadata = buildPageMetadata({
   image: REPORT_OG_IMAGES['digital-identity'],
 });
 
+const context = report.context;
 const chapters = [
-  ['study', 'About the study', 'Who studied Sierra Leone’s ID system?', '8, 15–16, 79'],
-  ['coverage', 'Coverage', 'A number and a card are two different things', '14, 33, 43, 53, 79'],
-  ['progress', 'Progress', 'How the register grew', '11–14, 40–41, 71'],
-  ['registration', 'Registration', 'What does an applicant have to do?', '34–39, 43–46, 55'],
-  ['barriers', 'Barriers', 'What gets in the way?', '17–32, 36, 51–56'],
-  ['services', 'Everyday use', 'When does an ID help?', '46–51, 57–64'],
-  ['goal', 'The goal', 'What would a working digital ID look like?', '2–5, 42–43, 69–72'],
-  ['roadmap', 'Roadmap', 'How could Sierra Leone get there?', '65–72'],
+  ['study', 'The study', '', '8, 15–16, 35–36, 79'],
+  ['identity', 'Identity', 'What is digital about a national ID?', '9–10, 33–36, 40, 43'],
+  ['progress', 'History', 'How Sierra Leone built its register', '11–14, 40–41, 71'],
+  ['coverage', 'Coverage', 'Who has a number? Who has a card?', '14, 33, 53, 79'],
+  ['duplicates', 'Duplicates', 'When one person has two records', '13, 35, 40–41, 45–46, 71–72, 79'],
+  ['registration', 'Registration', 'From a birth record to an ID card', '34–39, 43–46, 53–55'],
+  ['barriers', 'Cost', 'What a free number can cost', '14, 54–56, 70'],
+  ['rules', 'Safeguards', 'Who can check a person’s identity?', '17–32, 51–53, 69'],
+  ['systems', 'Technology', 'How the registers talk to each other', '12, 34–35, 40–43, 46–53, 71'],
+  ['services', 'Services', 'When a service depends on proof of identity', '57–64'],
+  ['goal', 'The goal', 'What would change for a family?', '2–5, 42–43, 59, 62, 69–72'],
+  ['roadmap', 'Roadmap', 'Where the authors would start', '65–72'],
 ] as const;
 
 function Chapter({ index, children }: { index: number; children: React.ReactNode }) {
@@ -40,10 +48,10 @@ function Chapter({ index, children }: { index: number; children: React.ReactNode
   return (
     <section className="section" id={id} aria-labelledby={id + '-title'}>
       <div className="chapter-line">
-        <a href="#index">0{index + 1} / {label}</a>
+        <a href="#index">{String(index + 1).padStart(2, '0')} / {label}</a>
         <span>PDF pp. {pages}</span>
       </div>
-      <h2 id={id + '-title'}>{title}</h2>
+      <h2 className={title ? undefined : 'sr-only'} id={id + '-title'}>{title || label}</h2>
       {children}
     </section>
   );
@@ -61,75 +69,73 @@ export default function DigitalIdentityReportPage() {
     <div className="id4d-report">
       <SiteNav active="library" />
       <main id="main-content" tabIndex={-1}>
-        <article className="folder">
-          <div className="folder-tab" aria-hidden="true">SL / ID4D / 2025</div>
+        <article>
           <div className="cover">
-            <div className="cover-top">
-              <Link href="/library">← Library</Link>
-              <span>79 pp. / {report.date}</span>
-              <a href="#index">File index ↓</a>
+            <svg className="contours" viewBox="0 0 1600 750" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              {Array.from({ length: 42 }, (_, i) => (
+                <path key={i} transform={'translate(' + (i * -14) + ' ' + (i * -11) + ')'}
+                  d="M-100 640C420 340 720 1050 1130 650S1240 110 1560 50S1950 440 2330 0" />
+              ))}
+            </svg>
+            <div className="cover-inner">
+              <div className="chapter-line"><Link href="/library">← Library</Link><span>{report.date} · 79 pages</span></div>
+              <p className="annotation">World Bank · Identification for Development</p>
+              <h1>Sierra Leone<br /><span>ID4D Diagnostic</span></h1>
+              <p className="lede font-serif">{report.lede}</p>
+              <IdHeadlineLedger items={report.headline} />
+              <p className="annotation">NCRA records, 2024 · PDF pp. 33, 43, 55, 79</p>
             </div>
-            <p className="eyebrow">World Bank · Identification for Development · October 2025</p>
-            <h1><span>Sierra Leone</span> <span className="line-two">ID4D Diagnostic</span></h1>
-            <div className="title-rule" />
-            <p className="lede">{report.lede}</p>
-            <IdHeadlineLedger items={report.headline} />
-            <p className="annotation">2024 registration data · PDF pp. 33, 43, 55, 79</p>
           </div>
-
-          <nav id="index" aria-label="File index">
-            {chapters.map(([id, label], index) => (
-              <a href={'#' + id} key={id}><span>0{index + 1}</span> {label}</a>
-            ))}
+          <nav id="index" aria-label="Report chapters">
+            {chapters.map(([id, label]) => <a href={'#' + id} key={id}>{label}</a>)}
           </nav>
-
           <Chapter index={0}>
-            <p>The World Bank’s Identification for Development (ID4D) diagnostic examined how Sierra Leone records births, issues identification and checks people’s identities when they need a service.</p>
-            <p>{report.colophon.authors} wrote the report for the World Bank. They worked with Sierra Leone’s Ministry of Communication, Technology and Innovation, the National Civil Registration Authority and the Sierra Leone Digital Transformation Project.</p>
-            <aside className="study-note">
-              <div>
-                <h3>How the team worked</h3>
-                <p>Researchers reviewed documents and government records. They consulted public and private organisations from September to December 2024. World Bank teams visited Sierra Leone between February and April 2025 for interviews and consultations. Stakeholders reviewed the findings in April.</p>
-              </div>
-              <div>
-                <h3>How many people took part?</h3>
-                <p>The authors give no total for the interviews. The sample of 1,000 citizens over age 15 in Annex 3 describes a separate Findex survey about card ownership in 2021.</p>
-              </div>
-            </aside>
+            <div className="opening font-serif">
+              <ScrollWordReveal segments={['Sierra Leone’s 2024–2030 development plan sets a goal for ', { text: 'every citizen', strong: true }, ' to have a national identification number. Getting one can begin at birth, when a health worker records a child’s name and the names of their parents.']} />
+              <ScrollWordReveal segments={['The World Bank’s ', { text: 'Identification for Development', strong: true }, ' study followed the steps from recording a birth to checking someone’s identity. The researchers found families making long trips to register and officials searching paper ledgers for proof of birth.']} />
+              <ScrollWordReveal segments={['At the registration authority’s headquarters, the researchers noticed where the longest queue had formed. People were waiting to ', { text: 'correct their records.', strong: true }]} />
+            </div>
+            <p className="annotation">Development plan and field observations · pp. 2, 38, 46, 54</p>
+            <h3>How the authors investigated</h3>
+            <p>{report.colophon.authors} wrote the October 2025 diagnostic for the World Bank. The Ministry of Communication, Technology and Innovation, the National Civil Registration Authority (NCRA) and the Sierra Leone Digital Transformation Project helped arrange consultations and review the findings.</p>
+            <p>The authors reviewed documents and administrative records. They consulted government and private organisations from September to December 2024. World Bank teams conducted interviews during visits from February to April 2025. Stakeholders reviewed the findings again in April.</p>
+            <p>The report gives no total for the interviews. The sample of 1,000 citizens over age 15 in Annex 3 refers to a separate Findex survey of card ownership in 2021.</p>
           </Chapter>
 
           <Chapter index={1}>
-            <p>The National Civil Registration Authority (NCRA) assigns a national identification number (NIN) for free. A citizen who wants a physical card pays 145 new leones. At the time of the study, Sierra Leone issued physical cards and had yet to introduce a fully digital credential.</p>
-            <figure className="comparison">
-              <figcaption>Estimated share of the population · 2024</figcaption>
-              {report.headline.slice(0, 2).map((item, i) => (
-                <div key={item.code}>
-                  <strong>{item.stat}</strong>
-                  <div>{i ? 'Had a new national ID card' : 'Had a national identification number'}
-                    <div className="track"><div style={{ width: item.stat }} /></div>
-                  </div>
+            <p>An officer can look someone up on a computer even when that person has nothing digital to show. At the time of the diagnostic, the NCRA processed applications electronically and printed physical cards. The card had neither a QR code nor a contactless chip. Sierra Leone had yet to issue a credential someone could present and verify on a smart device.</p>
+            <figure>
+              <figcaption>What a person receives at each stage</figcaption>
+              <ol className="flow">
+                <li>Birth certificate<p>A parent registers a birth. The certificate provides evidence of that event and can support an ID application.</p></li>
+                <li>National ID number<p>The NCRA checks for an existing identity. A new applicant gets a unique number, called a NIN, and a receipt at no charge.</p></li>
+                <li>Physical card<p>A citizen can pay to have the NCRA print a card. The number already exists even if the applicant stops before this step.</p></li>
+              </ol>
+            </figure>
+            <h3>Who could use a digital service?</h3>
+            <p>The authors looked at the devices people owned, the connections available to them and whether they could read an application. Each measure describes a different obstacle.</p>
+            <figure className="context-rings">
+              {[
+                [49, 'Literacy', 'People over 15 considered literate in 2022'],
+                [19.88, 'Mobile internet', 'Penetration rate in the last quarter of 2024'],
+                [25, 'Smartphones', 'Share of the eight million phones in the country, p. 62'],
+              ].map(([value, name, note]) => (
+                <div key={name}>
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="54" />
+                    <circle cx="60" cy="60" r="54" transform="rotate(-90 60 60)" pathLength="100" strokeDasharray={value + ' 100'} />
+                  </svg>
+                  <span>{value}%</span>
+                  <h4>{name}</h4><p>{note}</p>
                 </div>
               ))}
             </figure>
-            <p><strong>Why does the government report 95%?</strong> It used the 2021 midterm census to estimate enrolment in 2025. The authors used 2024 records and the UN’s 2023 population estimate of 8.79 million. Their estimate was 73%.</p>
-            <details className="file">
-              <summary>Compare the counts, age groups and survey methods</summary>
-              <CoveragePyramidExplorer
-                population2023={report.context.population2023}
-                citizenNins={report.context.citizenNins}
-                totalRecords={report.context.totalRecords}
-                duplicates={report.context.duplicates}
-                nidCards={report.context.nidCards}
-                ecowasCards={report.context.ecowasCards}
-                ageBrackets={report.context.ageBrackets}
-                methodologies={report.context.methodologies}
-                genderNote={report.context.genderNote}
-              />
-            </details>
+            <p>For someone who could not read the English form, an officer could read the questions aloud or arrange translation. The authors recommended keeping assistance available in local languages as registration expands (pp. 53–54, 70).</p>
           </Chapter>
 
           <Chapter index={2}>
-            <p>Two nationwide drives helped millions of people get a number. The NCRA also had to work out which records belonged to the same person. In 2024, it counted 527,061 duplicate records (Annex 3, p. 79).</p>
+            <p>People already had ways of proving who they were. The social security programme began issuing numbers and cards in 2001. From 2008, the National Registration Secretariat issued about 475,000 free cards over eight years. Those cards lacked biometrics and unique alphanumeric identifiers.</p>
+            <p>In 2012, the electoral commission registered 2.7 million voters using biometrics. The ID4D diagnostic in 2016 found that only about 5% of the population appeared in a national identity register. The voter roll and the national register served different purposes.</p>
             <ol className="history">
               {report.context.timeline.map(({ year, title, detail }) => (
                 <li key={year}>
@@ -141,42 +147,96 @@ export default function DigitalIdentityReportPage() {
           </Chapter>
 
           <Chapter index={3}>
+            <p>The government and the diagnostic’s authors arrived at different answers to the first question. Both counted registrations. They used different population estimates.</p>
+            <PopulationScene />
+            <h3>Why older surveys give a different answer</h3>
+            <p>In 2021, Findex asked people over 15 whether they had a physical card. Annex 3 gives 61.5% and footnote 33 gives 61.6%. That survey covered older cards before the 2023 change. The 5% estimate counts new cards against the whole population.</p>
+            <h3>Who appears in the register?</h3>
+            <p>The NCRA recorded {context.totalRecords.toLocaleString('en-US')} entries, including duplicate profiles and 24,418 non-citizens. These are counts of records. A wide row tells us how many entries fall in an age group. To calculate coverage for that age group we would also need its population.</p>
+            <CoveragePyramidExplorer ageBrackets={context.ageBrackets} groups={[
+              { name: 'All records', counts: { total: context.totalRecords, female: context.totalRecordsFemale, male: context.totalRecordsMale } },
+              { name: 'National cards', counts: context.nidCards },
+              { name: 'ECOWAS cards', counts: context.ecowasCards },
+            ]} />
+            <p>Women account for just over half the register in Annex 3, but 45.5% of national cards and 31.4% of regional ECOWAS cards. Page 53 says the register contained 250,000 more men than women. The chart uses the published Annex 3 counts, which show the opposite pattern.</p>
+            <p className="annotation">Select an age row for its counts. Annex 3 lists age five separately. Its age rows total 6,952,479, one fewer than the published total.</p>
+          </Chapter>
+
+          <Chapter index={4}>
+            <p>The registration drives reached people across the country. They also left the NCRA with a problem. The system checked for conflicts in daily batches. A person could register twice under different names before a fingerprint match came to light. Once the system flagged a conflict, the applicant had to wait for a decision before receiving a number or card. The authors found that duplicates from the campaigns mainly affected people who had been old enough to vote.</p>
+            <p>Some people had lost birth documents during the civil war. Others changed the spelling of their name. After marriage or divorce, some registered again because correcting an existing entry was difficult. Major changes required documents, a fee and processing at headquarters. A correction could take three to six weeks.</p>
+            <RecordMatch />
+            <p>The NCRA counted 527,061 duplicate records in 2024 (Annex 3). Three or four staff worked on manual checks at a time. A pilot tested a module for finding duplicates in the civil register, but the cost kept the NCRA from including it in the upgrade.</p>
+            <p>The authors proposed having a second person check data entry and allowing agencies to request corrections on someone’s behalf. Both would give people a chance to fix an existing record without starting over.</p>
+          </Chapter>
+
+          <Chapter index={5}>
+            <p>At 58 of more than 1,200 health facilities, staff could register a birth and obtain a NIN for the baby on site. After a home birth or a delivery at an unconnected facility, a parent had to visit an NCRA office. A health worker’s electronic notification alone did not reach the national register.</p>
+            <p>For an older applicant who lost a certificate, staff might have to locate a volume by year and place of birth. Only 10% of the paper archive had been digitised. Finding the record could take three to six days, followed by another visit to collect a certified copy.</p>
             <p>Most applicants brought a birth certificate to an NCRA office. Officers also accepted a valid passport, an old ID, an attestation from a chief or an affidavit from a justice of the peace.</p>
             <p>After checking for an existing record, an officer could issue a number and receipt. Applicants who wanted a card then paid the fee and provided a photo and fingerprints.</p>
             <CitizenJourneyTracker birthJourney={report.journeys.birthJourney} nidJourney={report.journeys.nidJourney} />
           </Chapter>
 
-          <Chapter index={4}>
-            <p>A free number could still mean paying for transport, taking time away from work and making another trip to collect a card. Families who missed the first 90 days after a birth also faced a registration fee.</p>
-            <dl className="fees">
-              {report.exclusion.fees.slice(0, 5).map(({ service, localFee }) => (
-                <div key={service}><dt>{service}</dt><dd>{localFee}</dd></div>
-              ))}
-            </dl>
-            <p className="annotation">The report quotes late fees in old leones (Le) and card fees in new leones (nLe).</p>
-            <p>Distance mattered at birth, too. Only 58 health facilities had NCRA registration desks. Elsewhere, parents could leave with a paper slip and still need a trip to a registration office.</p>
-            <p>Agencies also needed rules for sharing information. The authors identified gaps in privacy protection, independent oversight and cybersecurity. They recommended passing the draft data protection law and setting rules for who could check ID records.</p>
-            <details className="file">
-              <summary>Compare the 2016 Act and proposed changes across 23 legal safeguards</summary>
-              <LegalGapMatrix indicators={report.legal.indicators} />
-            </details>
-            <details className="file">
-              <summary>Who manages registration and data sharing?</summary>
-              <InstitutionExplorer institutions={report.institutions.list} mousEstablished={report.institutions.mousEstablished} mousPending={report.institutions.mousPending} />
-            </details>
-          </Chapter>
-
-          <Chapter index={5}>
-            <p>A family collecting a cash transfer, a farmer applying for a subsidy and a customer opening a bank account all face the same question. How can the provider check who they are?</p>
-            <SectorUseCaseTabs sectors={report.sectors} />
-            <details className="file">
-              <summary>Which public systems could check a national ID?</summary>
-              <SystemsInteroperabilityLedger systems={report.publicSystems} />
-            </details>
-          </Chapter>
-
           <Chapter index={6}>
-            <p>Sierra Leone’s 2024–2030 development plan aimed to enrol every citizen. The authors also wanted people to be able to prove their identity when they needed a service, correct mistakes and challenge misuse of their personal information.</p>
+            <p>A free number could still mean paying for transport, taking time away from work and making another trip to collect a card. Families who missed the first 90 days after a birth also faced a registration fee.</p>
+            <figure>
+              <figcaption>Fees at the time of the study · Bar lengths use the report’s US dollar equivalents</figcaption>
+              <dl className="fees">
+                {report.exclusion.fees.slice(0, 5).map(({ service, localFee, usdApprox }) => (
+                  <div key={service}>
+                    <dt>{service}</dt>
+                    <dd>{localFee} · {usdApprox.replace('~', '')}</dd>
+                    <dd aria-hidden="true"><i style={{ width: Number(usdApprox.split('$')[1]) / 6.33 * 100 + '%' }} /></dd>
+                  </div>
+                ))}
+              </dl>
+            </figure>
+            <p className="annotation">The report quotes late fees in old leones (Le) and card fees in new leones (nLe).</p>
+            <p>Some people outside the Freetown Peninsula described travelling nearly a day to reach a district office. Services in Freetown could require an overnight stay. Civil society groups argued that new parents needed at least a year to register a birth for free. The existing window was 90 days.</p>
+            <p>In 2022, the NCRA arranged for a private company to provide equipment and produce cards. The 15-year concession began in 2023. It helped finance printing equipment, and citizens paid much of the cost through the card fee. At 145 new leones, the card alone cost US$6.33 before transport or childcare.</p>
+            <p>The authors recommended studying how to fund registration before revising fees. They also proposed school registration drives, mobile teams and clinics closer to where people live.</p>
+          </Chapter>
+
+          <Chapter index={7}>
+            <p>The 2016 Act gave the NCRA responsibility for recording vital events and managing identity information. When a ministry checks that information, who decides what it can see? Where can an applicant take a complaint?</p>
+            <p>Agencies also needed rules for sharing information. The authors identified gaps in privacy protection, independent oversight and cybersecurity. They recommended passing the draft data protection law and setting rules for who could check ID records.</p>
+            <p>The authors examined 23 legal safeguards. They found three fully reflected in the Act and six partly covered. The proposals would still leave independent oversight unresolved. Select a safeguard to compare the law with the proposed wording.</p>
+            <LegalGapMatrix indicators={report.legal.indicators} />
+            <h3>Who handles a request?</h3>
+            <p>The NCRA holds the national record. Other agencies run their own systems. The Ministry of Communication, Technology and Innovation coordinates digital policy. The authors proposed bringing these institutions together to agree on common rules.</p>
+            <InstitutionExplorer institutions={report.institutions.list} mousEstablished={report.institutions.mousEstablished} mousPending={report.institutions.mousPending} />
+          </Chapter>
+
+          <Chapter index={8}>
+            <p>A birth record and a national ID profile sit in different systems. The NCRA was testing a new civil register in Freetown and the districts. It had imported older records and built a connection to the identity system. The report lists late 2025 as the planned launch date.</p>
+            <figure>
+              <figcaption>How records move · Status at the time of the diagnostic</figcaption>
+              <ol className="flow">
+                <li>Civil register<p>Births, deaths and marriages. The proposed link would send updates electronically from the new register.</p></li>
+                <li>National ID system<p>The NCRA stores personal details and biometrics, checks for duplicates and issues numbers.</p></li>
+                <li>Agency systems<p>An agency can request information under an agreement. The NCRA charged government agencies five new leones per electronic request.</p></li>
+              </ol>
+            </figure>
+            <p>The NCRA had signed 21 agreements for data exchange. The authors could not establish how many connections were live. Agencies still issued their own identifiers and could hold different details for the same person.</p>
+            <SystemsInteroperabilityLedger systems={report.publicSystems} />
+            <h3>What the pilots established</h3>
+            <p>In 2019, a pilot explored letting bank customers prove their identity with fingerprints. The pandemic interrupted the rollout. By the time of the study, the team found no plan to restart it.</p>
+            <p>In 2022, the NCRA ended its service contract with Smartmatic. It still needed to move the records out of the old system. The next pilot asked whether an open-source platform could accept existing identities as well as register new ones.</p>
+            <figure className="pilot">
+              <figcaption>MOSIP pilot · Two Freetown sites · February 2024</figcaption>
+              <div><span>500<small>Existing records migrated</small></span><span>500<small>New applicants enrolled</small></span></div>
+            </figure>
+            <p>The team demonstrated enrolment, duplicate checks and the use of biometrics or a one-time code to confirm identity. A national rollout would require a readiness assessment, secure transfer of the remaining records and staff who could maintain the system.</p>
+            <p>The NCRA introduced weekly backups after losing data in 2017. It also restricted staff access by job and encrypted information in transit. The authors found that the risks introduced by connections to other agencies still needed assessment.</p>
+          </Chapter>
+
+          <Chapter index={9}>
+            <SectorStories sectors={report.sectors} />
+          </Chapter>
+
+          <Chapter index={10}>
+            <p>A birth registered at a local clinic could help a family establish a child’s eligibility for support. If a name were misspelled, staff could request a correction while the family kept the same identity record. Here is how the authors’ proposals would fit together.</p>
             <figure className="pathway">
               <figcaption>How the proposed system could work · Recommendations by number</figcaption>
               <ol>
@@ -191,8 +251,8 @@ export default function DigitalIdentityReportPage() {
             <p>Only a quarter of the country’s phones were smartphones (p. 62). The authors advised investing first in reliable records and ways to verify identity that people could use with the technology available to them.</p>
           </Chapter>
 
-          <Chapter index={7}>
-            <p>The authors proposed 41 actions across four goals. Among their immediate priorities were passing the data protection bill, helping the ID system recognise scanned birth certificates and agreeing on how agencies would share information.</p>
+          <Chapter index={11}>
+            <p>The authors proposed 41 actions across four goals. They gave immediate priority to passing the data protection bill, enabling the ID system to recognise scanned birth certificates and helping government agencies prepare to exchange records.</p>
             <p>Use the filters to explore the authors’ priorities and timeframes. These reflect their October 2025 recommendations.</p>
             <IdRoadmapExplorer {...report.roadmap} />
         {/* Collapsible Reference Appendix */}
@@ -250,7 +310,7 @@ export default function DigitalIdentityReportPage() {
           </details>
         </div>
             <p className="annotation">Source · {report.title}, {report.date}. {report.colophon.disclaimer}</p>
-            <a className="underline" href="#index">Back to file index ↑</a>
+            <a className="underline" href="#index">Back to chapters ↑</a>
           </Chapter>
         </article>
       </main>
