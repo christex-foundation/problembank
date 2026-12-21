@@ -334,7 +334,7 @@
   .rail-map li::before { content: ''; position: absolute; left: -2px; bottom: 50%; height: 100%; width: 4px; background: currentColor; }
   .rail-map li:first-child::before { display: none; }
   .rail-map li:has(small) { padding-top: 40px; }
-  .rail-map li:has(small)::before { bottom: 28px; height: calc(100% - 40px); }
+  .rail-map li:has(small)::before { bottom: 28px; height: calc(100% - 20px); }
   .rail-map li small { position: absolute; top: 8px; left: 24px; font: 12px var(--mono); }
   .rail-map button { text-align: left; cursor: pointer; }
   .rail-map li button { display: flex; align-items: center; gap: 14px; margin-left: -10px; min-height: 44px; z-index: 1; }
@@ -392,13 +392,13 @@
   .network-tree > div { padding-inline: 14px; text-align: center; color: var(--foreground); }
   .network-tree > div::before { content: ''; display: block; height: 48px; width: 50%; margin: 0 0 12px 50%; border-left: 2px dashed var(--id-topo); }
   .network-tree > div:first-child::before, .network-tree > div:last-child::before { margin-top: 22px; height: 26px; width: calc(100% + 28px); border-top: 2px solid; border-left: 2px solid; }
-  .network-tree > div:last-child::before { margin-left: -14px; width: calc(50% + 14px); border: 2px dotted var(--rust); border-width: 2px 2px 0 0; }
+  .network-tree > div:last-child::before { margin-left: calc(-50% - 28px); border: 2px dotted var(--rust); border-width: 2px 2px 0 0; }
   .network-tree p { font-size: .94rem; max-width: 33ch; margin: 0 auto 16px; }
   .network-tree button { text-align: center; }
   @media (max-width: 780px) {
     .reading > div, .role-focus, .network-tree { grid-template-columns: 1fr; gap: 20px; }
     .role-tree { gap: 8px; }
-    .role-tree button { font-size: 0; }
+    .role-tree button { font-size: .82rem; }
     .role-tree button > span + span { font-size: 1.2rem; }
     .role-dots { gap: 2px; }
     .role-dots i { width: 1.45vw; }
@@ -446,8 +446,8 @@
   .action-controls button { padding: 10px; text-decoration: underline; }
   .action-row { display: grid; grid-template-columns: 230px 1fr; gap: 10px; padding-block: 12px; align-items: center; }
   .action-row > span { font: 500 1.35rem/1.15 var(--display); }
-  .action-row > div { display: grid; grid-template-columns: repeat(14, 1fr); gap: 7px; }
-  .action-row button { aspect-ratio: 1; font: 400 14px var(--mono); }
+  .action-row > div { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 7px; }
+  .action-row button { min-width: 0; width: 100%; padding: 0; aspect-ratio: 1; font: 400 14px var(--mono); }
   .action-row button:enabled:is(:hover, [aria-pressed=true]) { outline: 2px solid var(--foreground); outline-offset: 2px; }
   .actions button:disabled { opacity: .28; cursor: default; }
   .action-detail { padding-block: 24px; border-block: 1px solid var(--line); margin-block: 22px; }
@@ -458,10 +458,10 @@
   .actions ol { list-style: decimal; padding-left: 32px; }
   .actions li { padding-block: 12px; border-bottom: 1px solid var(--line); }
   @media (max-width: 950px) {
-    .action-row { grid-template-columns: 1fr; }
+    .action-row { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 640px) {
-    .action-row > div { grid-template-columns: repeat(7,1fr); }
+    .action-row > div { grid-template-columns: repeat(7,minmax(0, 1fr)); gap: 6px; }
     .action-controls { display: grid; grid-template-columns: 1fr 1fr; }
     .action-controls select { min-width: 0; font-size: 13px; padding: 10px 5px; }
   }

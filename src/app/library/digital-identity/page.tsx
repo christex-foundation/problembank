@@ -197,7 +197,7 @@ export default function DigitalIdentityReportPage() {
           <Chapter index={7}>
             <p>The 2016 Act gave the NCRA responsibility for recording vital events and managing identity information. When a ministry checks that information, who decides what it can see? Where can an applicant take a complaint?</p>
             <p>Agencies also needed rules for sharing information. The authors identified gaps in privacy protection, independent oversight and cybersecurity. They recommended passing the draft data protection law and setting rules for who could check ID records.</p>
-            <p>The authors examined 23 legal safeguards. They found three fully reflected in the Act and six partly covered. The proposals would still leave independent oversight unresolved. Select a safeguard to compare the law with the proposed wording.</p>
+            <p>The authors examined 23 legal safeguards. Three had full coverage under the Act. The proposed changes would bring that number to six, but people would still lack an independent body to oversee privacy complaints.</p>
             <LegalGapMatrix indicators={report.legal.indicators} />
             <h3>Who handles a request?</h3>
             <p>The NCRA holds the national record. Other agencies run their own systems. The Ministry of Communication, Technology and Innovation coordinates digital policy. The authors proposed bringing these institutions together to agree on common rules.</p>
@@ -250,64 +250,64 @@ export default function DigitalIdentityReportPage() {
           <Chapter index={11}>
             <p>The authors proposed 41 actions across four goals. They gave immediate priority to passing the data protection bill, enabling the ID system to recognise scanned birth certificates and helping government agencies prepare to exchange records.</p>
             <p>Use the filters to explore the authors’ priorities and timeframes. These reflect their October 2025 recommendations.</p>
-            <IdRoadmapExplorer {...report.roadmap} />
+            <IdRoadmapExplorer goals={report.roadmap.goals} recommendations={report.roadmap.recommendations} />
             <aside className="ending">
               <h3>Conclusion</h3>
               <p className="font-serif">Sierra Leone has issued millions of ID numbers. For a family far from a district office, the value of that number depends on whether they can register a birth nearby, correct a mistake and prove who they are when a payment is due. The authors put <strong>reliable records, affordable registration and secure identity checks</strong> ahead of issuing a digital credential.</p>
             </aside>
-        <div className="mt-10 md:mt-12 border-y border-foreground/15 divide-y divide-foreground/12">
-          <details className="group py-5">
-            <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground/75 hover:text-accent transition-soft">
-              <span>Acronyms &amp; Abbreviations ({report.acronyms.length} terms)</span>
-              <span
-                aria-hidden="true"
-                className="text-muted group-open:rotate-45 transition-transform text-base leading-none"
-              >
-                +
-              </span>
-            </summary>
-            <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5 border-t border-foreground/10 pt-5">
-              {report.acronyms.map(([abbr, full]) => (
-                <div
-                  key={abbr}
-                  className="grid grid-cols-[minmax(74px,auto)_1fr] gap-2.5 items-baseline"
-                >
-                  <dt className="font-mono text-[11px] font-bold text-accent">{abbr}</dt>
-                  <dd className="font-sans text-[13px] leading-[1.5] text-foreground/75">
-                    {full}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </details>
+            <div className="mt-10 md:mt-12 border-y border-foreground/15 divide-y divide-foreground/12">
+              <details className="group py-5">
+                <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground/75 hover:text-accent transition-soft">
+                  <span>Acronyms &amp; Abbreviations ({report.acronyms.length} terms)</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-muted group-open:rotate-45 transition-transform text-base leading-none"
+                  >
+                    +
+                  </span>
+                </summary>
+                <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5 border-t border-foreground/10 pt-5">
+                  {report.acronyms.map(([abbr, full]) => (
+                    <div
+                      key={abbr}
+                      className="grid grid-cols-[minmax(74px,auto)_1fr] gap-2.5 items-baseline"
+                    >
+                      <dt className="font-mono text-[11px] font-bold text-accent">{abbr}</dt>
+                      <dd className="font-sans text-[13px] leading-[1.5] text-foreground/75">
+                        {full}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
 
-          <details className="group py-5">
-            <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground/75 hover:text-accent transition-soft">
-              <span>References &amp; Bibliography ({report.references.length} sources)</span>
-              <span
-                aria-hidden="true"
-                className="text-muted group-open:rotate-45 transition-transform text-base leading-none"
-              >
-                +
-              </span>
-            </summary>
-            <ol className="mt-6 space-y-2.5 border-t border-foreground/10 pt-5">
-              {report.references.map((ref, idx) => (
-                <li
-                  key={ref}
-                  className="grid grid-cols-[30px_1fr] gap-2 items-baseline"
-                >
-                  <span className="font-mono text-[10px] tabular-nums text-muted">
-                    {String(idx + 1).padStart(2, '0')}
+              <details className="group py-5">
+                <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground/75 hover:text-accent transition-soft">
+                  <span>References &amp; Bibliography ({report.references.length} sources)</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-muted group-open:rotate-45 transition-transform text-base leading-none"
+                  >
+                    +
                   </span>
-                  <span className="font-sans text-[13px] leading-[1.6] text-foreground/75">
-                    {ref}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </details>
-        </div>
+                </summary>
+                <ol className="mt-6 space-y-2.5 border-t border-foreground/10 pt-5">
+                  {report.references.map((ref, idx) => (
+                    <li
+                      key={ref}
+                      className="grid grid-cols-[30px_1fr] gap-2 items-baseline"
+                    >
+                      <span className="font-mono text-[10px] tabular-nums text-muted">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="font-sans text-[13px] leading-[1.6] text-foreground/75">
+                        {ref}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </div>
             <div className="credits">
               <div>
                 <h3>Source &amp; attribution</h3>

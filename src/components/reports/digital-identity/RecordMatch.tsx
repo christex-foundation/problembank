@@ -17,6 +17,8 @@ export function RecordMatch() {
     const elements = Array.from(list.current!.children);
     const update = () => {
       const middle = window.innerHeight * 0.55;
+      if (elements[0].getBoundingClientRect().top > window.innerHeight ||
+          elements[elements.length - 1].getBoundingClientRect().bottom < 0) return;
       const first = elements.findIndex(el => el.getBoundingClientRect().bottom > middle);
       setStep(first < 0 ? elements.length - 1 : first);
     };
