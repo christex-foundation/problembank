@@ -583,12 +583,6 @@ const STRUCTURED_REPORTS: Record<string, StructuredReportRecord> = {
   [digitalIdentityReport.slug]: buildDigitalIdentityStructured(),
 };
 
-function sortPublishedEntries(entries: SampleLibraryEntry[]): SampleLibraryEntry[] {
-  return [...entries].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-  );
-}
-
 export function resolveSectorParam(raw: string | null): Sector | null | 'invalid' {
   if (!raw || !raw.trim()) return null;
   const target = raw.trim().toLowerCase();
@@ -678,7 +672,7 @@ export function getPublicLibraryCatalog(options: {
   const query = options.q?.trim() ?? '';
   const tokens = query ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
 
-  const published = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES).filter((entry) => {
+  const published = SAMPLE_LIBRARY_ENTRIES.filter((entry) => {
     if (options.sector && entry.sector !== options.sector) return false;
     if (options.urgency && entry.urgency !== options.urgency) return false;
     if (tokens.length > 0 && !matchesSearchTokens(entrySearchCorpus(entry, siteOrigin), tokens)) {
@@ -738,7 +732,7 @@ export function getPublicLibraryDetail(rawSlug: string) {
 
   if (!match) {
     const upcomingMatch = UPCOMING_REPORTS.find((report) => report.id.toLowerCase() === slug);
-    const availableSlugs = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES).map((e) => e.slug);
+    const availableSlugs = SAMPLE_LIBRARY_ENTRIES.map((e) => e.slug);
     const upcomingIds = UPCOMING_REPORTS.map((r) => r.id);
     return {
       found: false as const,
@@ -782,7 +776,7 @@ export function getPublicLibraryDetail(rawSlug: string) {
 
 export function buildLlmsTxt(): string {
   const siteOrigin = getSiteOrigin();
-  const entries = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES);
+  const entries = SAMPLE_LIBRARY_ENTRIES;
 
   const lines: string[] = [
     '# Problem Bank',
@@ -829,7 +823,7 @@ export function buildLlmsTxt(): string {
 
 export function buildLlmsFullTxt(): string {
   const siteOrigin = getSiteOrigin();
-  const entries = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES);
+  const entries = SAMPLE_LIBRARY_ENTRIES;
 
   const sections: string[] = [
     '# Problem Bank — Full Research Digest',
