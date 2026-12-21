@@ -118,11 +118,14 @@
   .history li > div::before { position: absolute; content: ''; left: -6px; top: 13px; background: var(--rust); width: 11px; height: 11px; border-radius: 50%; }
   .history h3, .pathway li > span { display: block; font: 500 1.7rem var(--display); line-height: 1.15; margin-bottom: 10px; }
   .history p { max-width: 56ch; font-size: 1.1rem; }
-  .population { height: 265vh; }
-  .population + h3 { margin-top: 32px; }
+  .scroll-guide > div { display: flow-root; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-guide::after { content: ''; display: block; height: var(--guide-distance, 0); }
+    .scroll-guide > div { position: sticky; top: var(--guide-top, 64px); }
+  }
+  .scroll-guide + h3 { margin-top: 32px; }
   .population-stage {
-    position: sticky;
-    top: 64px;
+
     padding-block: 12px;
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -210,10 +213,6 @@
     .flow { grid-template-columns: 1fr; gap: 24px; }
     .flow li:not(:last-child)::after { display: none; }
     .context-rings { gap: 14px; }
-  }
-  @media (max-width: 640px), (max-height: 700px), (prefers-reduced-motion: reduce) {
-    .population { height: auto; }
-    .population-stage { position: static; min-height: 0; }
   }
   @media (max-width: 640px) {
     .cover-inner > .annotation:first-of-type { font-size: 10px; margin-top: 32px; }

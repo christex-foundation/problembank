@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useAnchoredScrollIndex } from '../gig-economy/useAnchoredScrollIndex';
+import { useState } from 'react';
+import { ScrollGuide } from './ScrollGuide';
 
 const stages = [
   ['Population', '8.79 million', 'Each figure represents one per cent of the population. The authors used the UN’s 2023 estimate of 8,791,092 people as their starting point.', 100],
@@ -11,19 +11,10 @@ const stages = [
 ] as const;
 
 export function PopulationScene() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [manual, setManual] = useState(false);
-  useEffect(() => {
-    const query = matchMedia('(prefers-reduced-motion: reduce), (max-height: 700px), (max-width: 640px)');
-    const update = () => setManual(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  const [index, select] = useAnchoredScrollIndex({ trackRef, count: stages.length, reduced: manual });
+  const [index, select] = useState(0);
   const [label, figure, text, count] = stages[index];
   return (
-    <div ref={trackRef} className="population">
+    <ScrollGuide count={stages.length} onStep={select}>
       <figure className="population-stage">
         <div className="stages" role="group" aria-label="Choose a population estimate">
           {stages.map(([name], i) => (
@@ -39,7 +30,7 @@ export function PopulationScene() {
             </g>
           ))}
         </svg>
-        <figcaption aria-live="polite">
+        <figcaption>
           <span className="annotation">{label} · {index + 1} / 4</span>
           <span className="big-number">{figure}</span>
           <p>{text}</p>
@@ -48,6 +39,6 @@ export function PopulationScene() {
           </button>
         </figcaption>
       </figure>
-    </div>
+    </ScrollGuide>
   );
 }
