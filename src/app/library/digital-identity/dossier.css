@@ -356,3 +356,63 @@
     .rail-branch { font-size: 12px; max-width: 130px; }
   }
 }
+
+.id4d-report article {
+  figure button, summary { cursor: pointer; }
+  .safeguard-key { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .9rem; }
+  .safeguard-key span { display: flex; align-items: center; gap: 8px; }
+  .safeguard-key i { width: 15px; height: 15px; }
+  [data-law=full] { background: var(--foreground); }
+  [data-law=partial] { background: var(--id-topo); }
+  [data-law=none] { background: var(--id-signal); }
+  [data-law=no-amendment] { background: repeating-linear-gradient(135deg, transparent 0 3px, var(--line) 3px 5px); border: 1px solid var(--line); }
+  .law-chart { display: grid; grid-template-columns: 15% repeat(23,1fr); margin-block: 26px; }
+  .law-chart > * { display: grid; grid-template-rows: repeat(2, 52px); align-items: center; font-size: .9rem; }
+  .law-chart i { margin: 2px; height: 43px; }
+  .law-chart button:hover, .law-chart button[aria-pressed=true] { outline: 2px solid var(--foreground); outline-offset: 1px; }
+  .law-totals { font-size: .92rem; }
+  .safeguards select { margin-top: 24px; padding: 10px; width: min(100%, 510px); border: 1px solid var(--line); }
+  .reading, .role-focus, .roles details { margin-top: 26px; padding: 22px 0; border-top: 1px solid var(--line); }
+  .reading > div, .role-tree, .network-tree { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px; margin-top: 18px; }
+  .reading h4, .role-focus h4, .network h4, .role-tree button > span + span {
+    display: block; font: 500 1.65rem/1.15 var(--display); margin-bottom: 10px;
+  }
+  .role-tree button { text-align: left; border-block: 1px solid var(--line); padding: 18px 0; align-content: start; }
+  .role-tree button[aria-pressed=true], .role-tree button:hover { color: var(--rust); border-color: currentColor; }
+  .role-dots { display: flex; gap: 4px; margin-bottom: 18px; }
+  .role-dots i { width: min(1.6vw, 19px); aspect-ratio: 1; border-radius: 50%; background: currentColor; }
+  .role-focus { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: start; }
+  .role-list { max-height: 300px; overflow: auto; }
+  .role-list button, .network-tree button { width: 100%; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: .93rem; }
+  :is(.role-list, .network-tree) button:is([aria-pressed=true], :hover) { background: var(--foreground); color: var(--background); }
+  .roles details ol { columns: 2; margin-block: 20px; list-style: decimal inside; }
+  .roles details li { break-inside: avoid; padding-block: 5px; }
+  .hub { background: var(--foreground); color: var(--background); width: fit-content; margin: auto; padding: 12px 24px; border-radius: 40px; }
+  .network-tree { gap: 0; margin-top: 0; }
+  .network-tree > div { padding-inline: 14px; text-align: center; color: var(--foreground); }
+  .network-tree > div::before { content: ''; display: block; height: 48px; width: 50%; margin: 0 0 12px 50%; border-left: 2px dashed var(--id-topo); }
+  .network-tree > div:first-child::before, .network-tree > div:last-child::before { margin-top: 22px; height: 26px; width: calc(100% + 28px); border-top: 2px solid; border-left: 2px solid; }
+  .network-tree > div:last-child::before { margin-left: -14px; width: calc(50% + 14px); border: 2px dotted var(--rust); border-width: 2px 2px 0 0; }
+  .network-tree p { font-size: .94rem; max-width: 33ch; margin: 0 auto 16px; }
+  .network-tree button { text-align: center; }
+  @media (max-width: 780px) {
+    .reading > div, .role-focus, .network-tree { grid-template-columns: 1fr; gap: 20px; }
+    .role-tree { gap: 8px; }
+    .role-tree button { font-size: 0; }
+    .role-tree button > span + span { font-size: 1.2rem; }
+    .role-dots { gap: 2px; }
+    .role-dots i { width: 1.45vw; }
+    .roles details ol { columns: 1; }
+    .role-list { max-height: 190px; }
+    .network-tree { border-left: 1px solid var(--line); margin: 18px 0; }
+    .network-tree > div::before { display: none; }
+    .network-tree > div, .network-tree button { text-align: left; }
+    .network-tree p { margin-inline: 0; max-width: none; }
+    .law-chart { display: flex; flex-wrap: wrap; gap: 12px 0; }
+    .law-chart > div { display: flex; width: 100%; justify-content: space-between; font-size: .8rem; }
+    .law-chart > div span:first-child::before { content: 'Top · '; }
+    .law-chart > div span:last-child::before { content: 'Bottom · '; }
+    .law-chart button { width: 8.333%; grid-template-rows: 30px 30px; }
+    .law-chart i { height: 26px; }
+  }
+}

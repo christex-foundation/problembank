@@ -849,7 +849,7 @@ export const digitalIdentityReport = {
       category: 'Credential',
       integration: 'Linked / Emerging',
       scale: 'Free nationwide · accepts chief & community attestations',
-      detail: 'Linked to NID registry; because it is free and accessible, ~40% of Tier 1 mobile money users rely on it instead of a National ID card.',
+      detail: 'The voter register draws on national ID data. Most mobile money customers used a voter ID to sign up.',
       risk: 'Not designed as a continuous multi-sector foundational credential between election cycles.',
     },
     {
