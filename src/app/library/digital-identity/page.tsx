@@ -39,8 +39,8 @@ const chapters = [
   ['rules', 'Safeguards', 'Who can check a person’s identity?', '17–32, 51–53, 69'],
   ['systems', 'Technology', 'How the registers talk to each other', '12, 34–35, 40–43, 46–53, 71'],
   ['services', 'Services', 'When a service depends on proof of identity', '57–64'],
-  ['goal', 'The goal', 'What would change for a family?', '2–5, 42–43, 59, 62, 69–72'],
-  ['roadmap', 'Roadmap', 'Where the authors would start', '65–72'],
+  ['goal', 'The goal', '', '2–5, 42–43, 59, 62, 69–72'],
+  ['roadmap', 'Roadmap', 'Four goals for digital identity', '65–72'],
 ] as const;
 
 function Chapter({ index, children }: { index: number; children: React.ReactNode }) {
@@ -216,8 +216,8 @@ export default function DigitalIdentityReportPage() {
             </figure>
             <p>The NCRA had signed 21 agreements for data exchange. The authors could not establish how many connections were live. Agencies still issued their own identifiers and could hold different details for the same person.</p>
             <SystemsInteroperabilityLedger systems={report.publicSystems} />
-            <h3>What the pilots established</h3>
-            <p>In 2019, a pilot explored letting bank customers prove their identity with fingerprints. The pandemic interrupted the rollout. By the time of the study, the team found no plan to restart it.</p>
+
+            <p>Banks were among the first places where officials tried a new way to check identity. In 2019, a pilot explored letting bank customers prove their identity with fingerprints. The pandemic interrupted the rollout. By the time of the study, the team found no plan to restart it.</p>
             <p>In 2022, the NCRA ended its service contract with Smartmatic. It still needed to move the records out of the old system. The next pilot asked whether an open-source platform could accept existing identities as well as register new ones.</p>
             <figure className="pilot">
               <figcaption>MOSIP pilot · Two Freetown sites · February 2024</figcaption>
@@ -232,17 +232,17 @@ export default function DigitalIdentityReportPage() {
           </Chapter>
 
           <Chapter index={10}>
-            <p>A birth registered at a local clinic could help a family establish a child’s eligibility for support. If a name were misspelled, staff could request a correction while the family kept the same identity record. Here is how the authors’ proposals would fit together.</p>
+            <p>A birth registered at a local clinic could help a family establish a child’s eligibility for support. If a name were misspelled, staff could request a correction while the family kept the same identity record. The authors proposed giving people a way to challenge errors at every stage.</p>
             <figure className="pathway">
-              <figcaption>How the proposed system could work · Recommendations by number</figcaption>
+              <figcaption>From local registration to a service · Proposed reforms</figcaption>
               <ol>
                 {proposedSteps.map(([title, detail, refs]) => (
                   <li key={title}>
-                    <h3>{title}</h3><p>{detail}</p><small>Rec. {refs}</small>
+                    <span>{title}</span><p>{detail}</p><small>Rec. {refs}</small>
                   </li>
                 ))}
               </ol>
-              <p>Across all four steps, agencies would need to protect personal data and give people a way to raise complaints. (Recommendations 4–8, 32)</p>
+              <p>Agencies would have to agree on which details they could share, how to protect them and who would handle complaints.</p>
             </figure>
             <p>Only a quarter of the country’s phones were smartphones. The authors advised investing first in reliable records and ways to verify identity that people could use with the technology available to them.</p>
           </Chapter>

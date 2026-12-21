@@ -19,11 +19,21 @@ export function SectorStories({ sectors }: { sectors: readonly SectorUseCase[] }
   return (
     <>
       <div className="sector" id="benefits">
-        <span className="annotation">Social protection</span>
-        <h3>{benefits.headline}</h3>
-        <p>More than 600,000 people living in extreme poverty had received regular cash transfers. During the pandemic the government expanded the programme to reach another 75,000 households with informal workers.</p>
+        <h3>Social protection</h3>
+        <p>For a family receiving cash support, the switch to mobile payments introduced a new obstacle. How could someone open an account without an ID card? More than 600,000 people living in extreme poverty had received regular cash transfers. During the pandemic the government expanded the programme to reach another 75,000 households with informal workers.</p>
         <figure>
-          <figcaption>What changes when a payment moves to a phone?</figcaption>
+          <svg className="transfer" viewBox="0 0 600 80" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M134 40H266M334 40H466" strokeDasharray="5 5" />
+            <path d="m256 32 10 8-10 8m200-16 10 8-10 8" />
+            <rect x="78" y="12" width="44" height="56" rx="3" />
+            <path d="M86 26h28M86 38h28M86 50h16" />
+            <rect x="281" y="7" width="38" height="66" rx="6" />
+            <path d="M282 55h36m-22 9h8" />
+            <path stroke="var(--rust)" d="m290 33 7 7 13-15" />
+            <rect x="470" y="21" width="60" height="38" rx="4" />
+            <path d="M477 59v7h59V28h-6" />
+            <circle cx="500" cy="40" r="11" />
+          </svg>
           <ol className="flow">
             <li>Register for support<p>Volunteers collected personal details on paper. Most programmes offered no way for people to enrol themselves online.</p></li>
             <li>Open an account<p>Mobile operators asked for an ID number. Few recipients had a card, and families told researchers the fee was a barrier.</p></li>
@@ -33,8 +43,7 @@ export function SectorStories({ sectors }: { sectors: readonly SectorUseCase[] }
         <p>Eligibility also changes over time. With fewer than 13% of deaths registered, staff could struggle to tell when a payment should stop or go to another family member. {benefits.momentum}</p>
       </div>
       <div className="sector" id="agriculture">
-        <span className="annotation">Agriculture</span>
-        <h3>{farming.headline}</h3>
+        <h3>Agriculture</h3>
         <p>{farming.lede}</p>
         <figure>
           <figcaption>Two findings from the same group of 50,000 farmers · 2024 pilot</figcaption>
@@ -48,15 +57,13 @@ export function SectorStories({ sectors }: { sectors: readonly SectorUseCase[] }
         <p>{farming.momentum} A reliable link between each farmer and their plot could help the ministry check subsidy eligibility and send advice about growing conditions for that particular location.</p>
       </div>
       <div className="sector" id="finance">
-        <span className="annotation">Financial services</span>
-        <h3>{banking.headline}</h3>
+        <h3>Financial services</h3>
         <p>{banking.lede} The authors estimated that three million of Sierra Leone’s 8.8 million people had access to financial services. Only 23% had ever made a digital payment.</p>
         <figure>
-          <figcaption>Which accounts could someone open without a NIN?</figcaption>
           <div className="branches">
             <div>
               <h4>Without a number</h4>
-              <p>A voter ID could open a basic mobile money account. About 40% of customers signed up at this level. They had to keep transactions under the Tier 1 limits.</p>
+              <p>Customers could use a voter ID to open a basic mobile money account. About 40% of customers signed up at this level. They had to keep transactions under the Tier 1 limits.</p>
             </div>
             <div>
               <h4>With a number</h4>

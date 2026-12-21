@@ -65,7 +65,7 @@
     letter-spacing: .015em;
   }
   .chapter-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
-  .chapter-line a, .sector > span { color: var(--rust); }
+  .chapter-line a, .sector h3 { color: var(--rust); }
   a:hover { text-decoration: underline; text-underline-offset: 5px; }
   .cover-inner > .annotation:first-of-type { margin: clamp(44px, 6vh, 78px) 0 20px; text-transform: uppercase; letter-spacing: .08em; }
   h1, h2, h3, h4 { font-family: var(--display); font-weight: 500; text-wrap: balance; }
@@ -86,7 +86,7 @@
   .section { padding-block: clamp(48px, 6vw, 96px); border-top: 1px solid var(--line); }
   .section > * + *, .sector > * + * { margin-top: 24px; }
   .section > h2 { font-size: clamp(2.6rem, 5.6vw, 5rem); max-width: 25ch; line-height: 1; letter-spacing: -.02em; margin-bottom: 34px; }
-  .section > h3, .sector h3, .match h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; max-width: 30ch; }
+  .section > h3, .match h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; max-width: 30ch; }
   .section > h3, .sector { margin-top: 60px; }
   .section > p:not(.annotation), .sector > p, .review p, .population-stage p {
     max-width: 65ch;
@@ -116,7 +116,7 @@
   .history li > div { position: relative; padding: 0 0 52px 44px; border-left: 1px solid var(--line); }
   .history li:last-child > div { padding-bottom: 0; }
   .history li > div::before { position: absolute; content: ''; left: -6px; top: 13px; background: var(--rust); width: 11px; height: 11px; border-radius: 50%; }
-  .history h3, .pathway h3 { font-size: 1.7rem; line-height: 1.15; margin-bottom: 10px; }
+  .history h3, .pathway li > span { display: block; font: 500 1.7rem var(--display); line-height: 1.15; margin-bottom: 10px; }
   .history p { max-width: 56ch; font-size: 1.1rem; }
   .population { height: 265vh; }
   .population + h3 { margin-top: 32px; }
@@ -416,3 +416,18 @@
     .law-chart i { height: 26px; }
   }
 }
+
+.id4d-report article {
+  .sector h3 { font: 400 13px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .sector:first-of-type, #services > h2 + .sector { margin-top: 30px; }
+  .sector h3 + p { margin-top: 12px; }
+  .transfer { width: 100%; max-height: 140px; margin-bottom: 16px; }
+  #goal > p:first-of-type { font-size: clamp(1.35rem, 2.3vw, 2rem); max-width: 45ch; margin-inline: auto; text-align: center; }
+  @media (max-width: 900px) {
+    .transfer { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .transfer path:first-child { animation: id-transfer 1.8s linear 3; }
+  }
+}
+@keyframes id-transfer { to { stroke-dashoffset: -60; } }
