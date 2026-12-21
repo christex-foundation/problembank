@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ScrollGuide } from './ScrollGuide';
 import type { JourneyStep } from '@/data/reports/digital-identity';
 
 const routes = [
@@ -12,16 +13,19 @@ export function CitizenJourneyTracker({ birthJourney, nidJourney }: {
   birthJourney: readonly JourneyStep[];
   nidJourney: readonly JourneyStep[];
 }) {
-  const [route, setRoute] = useState(0);
-  const [stop, setStop] = useState(0);
+  const [index, select] = useState(0);
+  const route = index < nidJourney.length ? 0 : 1;
+  const stop = route ? index - nidJourney.length : index;
+  const setStop = (position: number) => select(position + (route ? nidJourney.length : 0));
   const steps = route === 0 ? nidJourney : birthJourney;
   const current = steps[stop];
   return (
     <figure className="journey">
-      <figcaption>Choose a route, then follow the stops for documents, costs and waiting times.</figcaption>
+      <figcaption>Follow both routes or select a stop. For national ID, you can stop at the free receipt or pay 145 nLe for a card.</figcaption>
+      <ScrollGuide count={nidJourney.length + birthJourney.length} onStep={select}>
       <div className="stages" role="group" aria-label="Registration route">
         {routes.map(({ label }, i) => (
-          <button key={label} aria-pressed={route === i} onClick={() => { setRoute(i); setStop(0); }}>{label}</button>
+          <button key={label} aria-pressed={route === i} onClick={() => select(i ? nidJourney.length : 0)}>{label}</button>
         ))}
       </div>
       <div className="rail-map">
@@ -36,8 +40,8 @@ export function CitizenJourneyTracker({ birthJourney, nidJourney }: {
             </li>
           ))}
         </ol>
-        <div className="stop-info" aria-live="polite">
-          <span className="annotation">Stop {stop + 1} of {steps.length}</span>
+        <div className="stop-info">
+          <span className="annotation">{routes[route].label} · Stop {stop + 1} of {steps.length}</span>
           <h3>{current.title}</h3>
           <p>{current.detail}</p>
           <dl>
@@ -50,6 +54,7 @@ export function CitizenJourneyTracker({ birthJourney, nidJourney }: {
           </button>
         </div>
       </div>
+      </ScrollGuide>
     </figure>
   );
 }

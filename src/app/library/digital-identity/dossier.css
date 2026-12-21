@@ -465,3 +465,19 @@
     .action-controls select { min-width: 0; font-size: 13px; padding: 10px 5px; }
   }
 }
+
+.id4d-report article {
+  .rail-map { min-height: 432px; }
+  @media (max-width: 780px) and (prefers-reduced-motion: no-preference) {
+    .rail-map { align-content: start; margin-top: 16px; }
+    .rail-map ol { display: flex; padding: 0; min-height: 46px; }
+    .rail-map li { flex: 1; min-height: 44px; justify-content: center; }
+    .rail-map li:has(small) { padding: 0; }
+    .rail-map li::before, .rail-map li:has(small)::before {
+      width: 100%; height: 2px; left: -50%; bottom: 50%;
+    }
+    .rail-map li button { margin: 0; justify-content: center; width: 100%; }
+    .rail-map li button span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+    .rail-map li small, .rail-map .rail-branch { display: none; }
+  }
+}
