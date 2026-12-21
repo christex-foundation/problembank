@@ -3,115 +3,53 @@
 import { useState } from 'react';
 import type { JourneyStep } from '@/data/reports/digital-identity';
 
-/**
- * Interactive Dual Citizen Journey Tracker
- * Rebuilt cleanly from Figure 2 (Birth Registration & Certificate, p. 37)
- * and Figure 3 (National ID Card, p. 44).
- */
-export function CitizenJourneyTracker({
-  birthJourney,
-  nidJourney,
-}: {
+const routes = [
+  { label: 'National ID', stops: ['Proof of identity', 'Application', 'Free number', 'Photo and fingerprints', 'Phone check', 'Ready notice', 'Collection'] },
+  { label: 'Birth certificate', stops: ['Birth or lost record', 'Application', 'Fee if applicable', 'Certificate'] },
+];
+
+export function CitizenJourneyTracker({ birthJourney, nidJourney }: {
   birthJourney: readonly JourneyStep[];
   nidJourney: readonly JourneyStep[];
 }) {
-  const [tab, setTab] = useState<'nid' | 'birth'>('nid');
-  const activeSteps = tab === 'nid' ? nidJourney : birthJourney;
-
+  const [route, setRoute] = useState(0);
+  const [stop, setStop] = useState(0);
+  const steps = route === 0 ? nidJourney : birthJourney;
+  const current = steps[stop];
   return (
-    <div>
-      {/* Journey Tab Switcher */}
-      <div
-        className="flex flex-wrap gap-2 pb-4 border-b border-foreground/15"
-        role="group"
-        aria-label="Citizen identity registration journeys"
-      >
-        <button
-          type="button"
-          aria-pressed={tab === 'nid'}
-          onClick={() => setTab('nid')}
-          className={`min-h-[38px] px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] border transition-soft cursor-pointer ${
-            tab === 'nid'
-              ? 'bg-accent border-accent text-paper font-semibold'
-              : 'border-foreground/20 text-foreground/75 hover:border-foreground/45'
-          }`}
-        >
-          National ID card
-        </button>
-        <button
-          type="button"
-          aria-pressed={tab === 'birth'}
-          onClick={() => setTab('birth')}
-          className={`min-h-[38px] px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] border transition-soft cursor-pointer ${
-            tab === 'birth'
-              ? 'bg-accent border-accent text-paper font-semibold'
-              : 'border-foreground/20 text-foreground/75 hover:border-foreground/45'
-          }`}
-        >
-          Birth certificate
-        </button>
+    <figure className="journey">
+      <figcaption>Choose a route, then follow the stops for documents, costs and waiting times.</figcaption>
+      <div className="stages" role="group" aria-label="Registration route">
+        {routes.map(({ label }, i) => (
+          <button key={label} aria-pressed={route === i} onClick={() => { setRoute(i); setStop(0); }}>{label}</button>
+        ))}
       </div>
-
-      {/* Stepped Citizen Timeline */}
-      <ol
-        key={tab}
-        className="mt-6 relative panel-swap"
-      >
-        {activeSteps.map((s, idx) => {
-          const isLast = idx === activeSteps.length - 1;
-          return (
-            <li
-              key={`${tab}-${s.step}`}
-              className="relative grid grid-cols-[44px_1fr] sm:grid-cols-[64px_1fr] gap-3 sm:gap-5 pb-7 last:pb-0"
-            >
-              {/* Step Stamp & Vertical Connector */}
-              <div className="relative flex flex-col items-center">
-                <span className="relative z-10 min-w-[38px] sm:min-w-[46px] h-8 px-1.5 border border-accent bg-background flex items-center justify-center font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-accent">
-                  {s.step}
-                </span>
-                {!isLast && (
-                  <span
-                    aria-hidden="true"
-                    className="w-px flex-1 bg-foreground/18 mt-1.5"
-                  />
-                )}
-              </div>
-
-              {/* Step Card Content */}
-              <div className="pb-1 border-b border-foreground/10 last:border-b-0">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h4 className="font-bold text-[16px] sm:text-[17px] tracking-[-0.015em] text-foreground">
-                    {s.title}
-                  </h4>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-                    <span className="px-2 py-0.5 bg-accent/10 text-accent font-semibold">
-                      Wait: {s.wait}
-                    </span>
-                    {s.cost && (
-                      <span className="px-2 py-0.5 bg-[#6C7F8A]/12 text-[#465044] font-semibold">
-                        {s.cost}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <p className="mt-2 font-serif text-[15px] sm:text-[15.5px] leading-[1.58] text-foreground/78">
-                  {s.detail}
-                </p>
-
-                {s.friction && (
-                  <p className="mt-2.5 pl-3 border-l-2 border-[#D4662A] font-serif text-[14px] leading-[1.5] text-[#984016]">
-                    <strong className="font-mono text-[9.5px] uppercase tracking-[0.16em] mr-1.5">
-                      In practice
-                    </strong>
-                    {s.friction}
-                  </p>
-                )}
-              </div>
+      <div className="rail-map">
+        <ol>
+          {steps.map(({ step }, i) => (
+            <li key={step} data-extra={route === 0 && i > 2}>
+              <button aria-pressed={i === stop} onClick={() => setStop(i)}>
+                <span>{routes[route].stops[i]}</span>
+              </button>
+              {route === 0 && i === 2 && <span className="rail-branch">Finish with a receipt</span>}
+              {route === 0 && i === 3 && <small>Optional card · 145 nLe</small>}
             </li>
-          );
-        })}
-      </ol>
-    </div>
+          ))}
+        </ol>
+        <div className="stop-info" aria-live="polite">
+          <span className="annotation">Stop {stop + 1} of {steps.length}</span>
+          <h3>{current.title}</h3>
+          <p>{current.detail}</p>
+          <dl>
+            <div><dt>Time</dt><dd>{current.wait}</dd></div>
+            {current.cost && <div><dt>Cost</dt><dd>{current.cost}</dd></div>}
+          </dl>
+          {current.friction && <p>{current.friction}</p>}
+          <button onClick={() => setStop((stop + 1) % steps.length)}>
+            {stop === steps.length - 1 ? 'Start again' : 'Next · ' + routes[route].stops[stop + 1]} →
+          </button>
+        </div>
+      </div>
+    </figure>
   );
 }

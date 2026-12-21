@@ -325,3 +325,34 @@
   to { opacity: 1; translate: 0; }
 }
 @keyframes id-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.id4d-report article {
+  .rail-map { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 6%; margin-top: 34px; }
+  .rail-map ol { padding-left: 12px; }
+  .rail-map li { position: relative; display: flex; align-items: center; min-height: 56px; color: var(--foreground); }
+  .rail-map li[data-extra=true] { color: var(--rust); }
+  .rail-map li::before { content: ''; position: absolute; left: -2px; bottom: 50%; height: 100%; width: 4px; background: currentColor; }
+  .rail-map li:first-child::before { display: none; }
+  .rail-map li:has(small) { padding-top: 40px; }
+  .rail-map li:has(small)::before { bottom: 28px; height: calc(100% - 40px); }
+  .rail-map li small { position: absolute; top: 8px; left: 24px; font: 12px var(--mono); }
+  .rail-map button { text-align: left; cursor: pointer; }
+  .rail-map li button { display: flex; align-items: center; gap: 14px; margin-left: -10px; min-height: 44px; z-index: 1; }
+  .rail-map li button::before { content: ''; width: 20px; height: 20px; border: 3px solid; border-radius: 50%; background: var(--background); flex: none; }
+  .rail-map li [aria-pressed=true]::before, .rail-map li button:hover::before { background: currentColor; box-shadow: inset 0 0 0 3px var(--background); }
+  .rail-map li [aria-pressed=true] span { text-decoration: underline; text-underline-offset: 5px; }
+  .rail-branch { font-size: .85rem; display: flex; align-items: center; gap: 8px; margin-left: 10px; }
+  .rail-branch::before { content: '⟶'; }
+  .stop-info { border-block: 1px solid var(--line); padding: 25px 0; }
+  .stop-info h3 { font-size: 2rem; line-height: 1.1; margin: 12px 0; }
+  .stop-info p { font: 1.14rem/1.55 Georgia, serif; }
+  .stop-info dl { margin: 18px 0; font-size: .95rem; }
+  .stop-info dl div { display: grid; grid-template-columns: 54px 1fr; }
+  .stop-info dt, .stop-info button { color: var(--rust); }
+  .stop-info button { padding: 15px 0 0; }
+  @media (max-width: 780px) {
+    .rail-map { grid-template-columns: 1fr; gap: 20px; }
+    .rail-map li { font-size: 14px; }
+    .rail-branch { font-size: 12px; max-width: 130px; }
+  }
+}

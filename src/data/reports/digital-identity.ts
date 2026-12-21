@@ -724,7 +724,7 @@ export const digitalIdentityReport = {
       {
         step: '0',
         title: 'Bring proof of identity',
-        detail: 'Applicants arriving without a birth certificate (or passport, old ID, chief attestation, or JP affidavit) are sent to the Directorate of Births & Deaths first.',
+        detail: 'Most applicants bring a birth certificate. Officers also accept a passport, old ID, a chief’s attestation or an affidavit from a justice of the peace.',
         wait: '1 day to 6 months if a certificate is needed',
         friction: 'An applicant without supporting documents may need to obtain a birth certificate first.',
       },
@@ -748,7 +748,7 @@ export const digitalIdentityReport = {
         title: 'Provide a photo and fingerprints',
         detail: 'Officer captures all 10 fingerprints (ages 12+) and facial photo (ages 6+), issuing an 18-digit sequential application number.',
         wait: '0–1 hr',
-        friction: 'Aging legacy Smartmatic VIU capture kits are failing after the 2022 contract exit.',
+        friction: 'Many of the older devices used to capture fingerprints and photographs needed replacing.',
       },
       {
         step: '4',
