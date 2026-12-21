@@ -18,7 +18,28 @@ export interface SampleLibraryEntry {
   infographicUrl: string | null;
 }
 
+// Array order sets the shelf order across the library and public feeds.
 export const SAMPLE_LIBRARY_ENTRIES: SampleLibraryEntry[] = [
+  {
+    id: 'lib-community-needs-assessment',
+    slug: 'community-needs-assessment',
+    title: 'Community Survey 2026',
+    problemStatement: `
+      <p>An early release of a community needs assessment: 609 people across
+      four marginalised Freetown communities, plus Fourah Bay College, on the
+      problems they face and the help they want. Water and sanitation dominate
+      everywhere, while the support people ask for is economic, skills and
+      jobs. Kroobay is hardest hit, and trust in outside help is thin, and it
+      was earned.</p>
+    `,
+    sector: 'Infrastructure',
+    urgency: 'critical',
+    origin: 'research',
+    publishedAt: '2026-05-20',
+    kitUrl: null,
+    demoUrl: null,
+    infographicUrl: null,
+  },
   {
     id: 'lib-gig-economy-feasibility',
     slug: 'gig-economy-feasibility',
@@ -38,21 +59,19 @@ export const SAMPLE_LIBRARY_ENTRIES: SampleLibraryEntry[] = [
     infographicUrl: null,
   },
   {
-    id: 'lib-community-needs-assessment',
-    slug: 'community-needs-assessment',
-    title: 'Community Survey 2026',
+    id: 'lib-digital-identity',
+    slug: 'digital-identity',
+    title: 'Sierra Leone ID4D Diagnostic',
     problemStatement: `
-      <p>An early release of a community needs assessment: 609 people across
-      four marginalised Freetown communities, plus Fourah Bay College, on the
-      problems they face and the help they want. Water and sanitation dominate
-      everywhere, while the support people ask for is economic, skills and
-      jobs. Kroobay is hardest hit, and trust in outside help is thin, and it
-      was earned.</p>
+      <p>In 2024, an estimated 73% of Sierra Leone’s population had a national identification
+      number and 5% had a new national ID card. The October 2025 World Bank diagnostic
+      examines what made registration difficult and how people could prove their identity
+      when applying for benefits, farm support and financial services.</p>
     `,
     sector: 'Infrastructure',
     urgency: 'critical',
     origin: 'research',
-    publishedAt: '2026-05-20',
+    publishedAt: '2025-10-01',
     kitUrl: null,
     demoUrl: null,
     infographicUrl: null,

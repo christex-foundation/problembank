@@ -1,0 +1,25 @@
+.id4d-preview {
+  --display: var(--font-dossier-display);
+  --muted: #586150;
+  --rust: #a2481c;
+  color: #2f3a2c;
+  container-type: inline-size;
+}
+
+.id4d-preview .figures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(16px, 6cqw, 32px);
+}
+
+.id4d-preview .figures .figure-value {
+  white-space: nowrap;
+  font-size: clamp(2rem, 13cqw, 4.5rem);
+}
+
+@container (width < 410px) {
+  .id4d-preview .figures :is(dt, dd:last-child) { font-size: 13px; }
+}
+
+@container (width < 290px) {
+  .id4d-preview .figures > div:nth-child(-n+2) dt { min-height: 2lh; }
+}
