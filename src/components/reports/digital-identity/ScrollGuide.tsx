@@ -30,19 +30,28 @@ export function ScrollGuide({ count, onStep, children }: {
       }
     }
 
+    // Keep longer entries in view without moving the scroll boundaries.
+    function fitPanel() {
+      const top = Math.min(pin, innerHeight - panel.offsetHeight - 24);
+      track.style.setProperty('--guide-top', top + 'px');
+    }
+
     function measure() {
       stride = motion.matches || count < 2 ? 0 : Math.round(Math.max(180, innerHeight * .36));
       pin = Math.min(Math.round(innerHeight * .16), innerHeight - panel.offsetHeight - 24);
-      track.style.setProperty('--guide-top', pin + 'px');
+      fitPanel();
       track.style.setProperty('--guide-distance', stride * (count - 1) + 'px');
       advance();
     }
 
     measure();
+    const observer = new ResizeObserver(fitPanel);
+    observer.observe(panel);
     window.addEventListener('scroll', advance, { passive: true });
     window.addEventListener('resize', measure);
     motion.addEventListener('change', measure);
     return () => {
+      observer.disconnect();
       window.removeEventListener('scroll', advance);
       window.removeEventListener('resize', measure);
       motion.removeEventListener('change', measure);

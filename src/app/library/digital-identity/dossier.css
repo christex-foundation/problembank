@@ -481,3 +481,29 @@
     .rail-map li small, .rail-map .rail-branch { display: none; }
   }
 }
+
+.id4d-report article {
+  .scroll-guide { overflow-anchor: none; }
+  @media (max-height: 740px) and (max-width: 780px) {
+    .stop-info { padding-block: 12px; }
+    .stop-info p { font-size: 1rem; line-height: 1.42; }
+    .stop-info dl { margin: 12px 0; }
+    .stop-info h3 { font-size: 1.6rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .fees i {
+        transform-origin: left;
+        animation: id-fee linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 24%;
+      }
+      .flow li, .pathway li {
+        animation: id-arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 80%;
+      }
+    }
+  }
+}
+@keyframes id-fee { from { transform: scaleX(0); } to { transform: scaleX(1); } }
