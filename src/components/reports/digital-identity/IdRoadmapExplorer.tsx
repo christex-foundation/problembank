@@ -10,233 +10,85 @@ interface GoalMeta {
   readonly count: number;
 }
 
-const PRIORITIES = ['All', 'High', 'Medium', 'Low'] as const;
-const TIMEFRAMES = ['All', 'Immediate', 'Medium-Term', 'Long-Term'] as const;
+const priorities = ['High', 'Medium', 'Low', 'Not specified'] as const;
+const times = ['Immediate', 'Medium-Term', 'Long-Term', 'Not specified'] as const;
 
-/**
- * Interactive 41-Recommendation Filterable Roadmap
- * unifying Table 9 (pp. 65–68) and §5.1–5.4 (pp. 69–72).
- */
-export function IdRoadmapExplorer({
-  goals,
-  recommendations,
-  sourceNote,
-}: {
+export function IdRoadmapExplorer({ goals, recommendations }: {
   goals: readonly GoalMeta[];
   recommendations: readonly RoadmapRecommendation[];
-  sourceNote: string;
 }) {
-  const [goalFilter, setGoalFilter] = useState<number | 'All'>('All');
-  const [priorityFilter, setPriorityFilter] = useState<(typeof PRIORITIES)[number]>('All');
-  const [timeFilter, setTimeFilter] = useState<(typeof TIMEFRAMES)[number]>('All');
-
-  const visible = recommendations.filter((rec) => {
-    if (goalFilter !== 'All' && rec.goalNum !== goalFilter) return false;
-    if (priorityFilter !== 'All' && rec.priority !== priorityFilter) return false;
-    if (timeFilter !== 'All' && rec.timeframe !== timeFilter) return false;
-    return true;
-  });
-
-  const hasFilters =
-    goalFilter !== 'All' || priorityFilter !== 'All' || timeFilter !== 'All';
+  const [priority, setPriority] = useState('');
+  const [time, setTime] = useState('');
+  const [goal, setGoal] = useState('');
+  const [choice, choose] = useState(1);
+  const visible = recommendations.filter(item =>
+    (!goal || String(item.goalNum) === goal) &&
+    (!priority || item.priority === priority) &&
+    (!time || item.timeframe === time)
+  );
+  const active = visible.find(item => item.num === choice) ?? visible[0];
+  const position = visible.indexOf(active);
 
   return (
-    <div>
-      {/* 4 Strategic Goal Selector Cards */}
-      <div
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pb-5 border-b border-foreground/15"
-        role="group"
-        aria-label="Filter recommendations by strategic goal"
-      >
-        <button
-          type="button"
-          aria-pressed={goalFilter === 'All'}
-          onClick={() => setGoalFilter('All')}
-          className={`px-3 py-2.5 text-left border transition-soft cursor-pointer ${
-            goalFilter === 'All'
-              ? 'bg-accent border-accent text-paper'
-              : 'border-foreground/18 text-foreground hover:border-foreground/45'
-          }`}
-        >
-          <div
-            className={`font-mono text-[9.5px] uppercase tracking-[0.16em] ${
-              goalFilter === 'All' ? 'text-paper/80' : 'text-muted'
-            }`}
-          >
-            All Goals
-          </div>
-          <div className="mt-0.5 font-bold text-[13.5px] tabular-nums">
-            {recommendations.length} Actions
-          </div>
-        </button>
-
-        {goals.map((g) => {
-          const sel = goalFilter === g.num;
-          return (
-            <button
-              key={g.num}
-              type="button"
-              aria-pressed={sel}
-              onClick={() => setGoalFilter(sel ? 'All' : g.num)}
-              className={`px-3 py-2.5 text-left border transition-soft cursor-pointer ${
-                sel
-                  ? 'bg-accent border-accent text-paper'
-                  : 'border-foreground/18 text-foreground hover:border-foreground/45'
-              }`}
-            >
-              <div
-                className={`font-mono text-[9.5px] uppercase tracking-[0.16em] ${
-                  sel ? 'text-paper/80' : 'text-accent'
-                }`}
-              >
-                Goal 0{g.num} · {g.count}
-              </div>
-              <div className="mt-0.5 font-bold text-[13px] leading-snug">
-                {g.short}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Priority & Timeframe Secondary Filters */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted mr-1">
-              Priority
-            </span>
-            {PRIORITIES.map((p) => {
-              const sel = priorityFilter === p;
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  aria-pressed={sel}
-                  onClick={() => setPriorityFilter(p)}
-                  className={`min-h-[30px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] border transition-soft cursor-pointer ${
-                    sel
-                      ? 'bg-foreground border-foreground text-paper font-semibold'
-                      : 'border-foreground/18 text-foreground/75 hover:border-foreground/45'
-                  }`}
-                >
-                  {p}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted mr-1">
-              Timeframe
-            </span>
-            {TIMEFRAMES.map((t) => {
-              const sel = timeFilter === t;
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={sel}
-                  onClick={() => setTimeFilter(t)}
-                  className={`min-h-[30px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] border transition-soft cursor-pointer ${
-                    sel
-                      ? 'bg-foreground border-foreground text-paper font-semibold'
-                      : 'border-foreground/18 text-foreground/75 hover:border-foreground/45'
-                  }`}
-                >
-                  {t}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted tabular-nums">
-          <span aria-live="polite">
-            Showing <strong className="text-foreground">{visible.length}</strong> of{' '}
-            {recommendations.length}
+    <figure className="actions">
+      <figcaption>One square per recommendation · Colour shows the authors’ priority</figcaption>
+      <div className="action-key">
+        {priorities.map(label => (
+          <span key={label}><i data-priority={label} />
+            {recommendations.filter(item => item.priority === label).length} {label.toLowerCase()}
           </span>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                setGoalFilter('All');
-                setPriorityFilter('All');
-                setTimeFilter('All');
-              }}
-              className="text-accent underline underline-offset-4 cursor-pointer"
-            >
-              Reset
-            </button>
-          )}
-        </div>
+        ))}
       </div>
-
-      {/* Recommendations Ledger */}
-      {visible.length === 0 ? (
-        <div className="mt-6 py-10 border-y border-foreground/15 text-center font-serif text-base text-muted">
-          No recommendations match this combination of goal, priority and timeframe.
-        </div>
-      ) : (
-        <ol className="mt-5 divide-y divide-foreground/12 border-y border-foreground/20">
-          {visible.map((rec) => {
-            const pColor =
-              rec.priority === 'High'
-                ? '#984016'
-                : rec.priority === 'Medium'
-                  ? '#435563'
-                  : 'rgba(22,19,14,0.6)';
-            return (
-              <li
-                key={rec.num}
-                className="py-4 grid grid-cols-1 md:grid-cols-[72px_1fr_190px] gap-2 md:gap-5 items-baseline"
-              >
-                <div className="flex items-center justify-between md:block">
-                  <span className="font-mono text-[11px] font-bold tabular-nums text-accent">
-                    REC-{String(rec.num).padStart(2, '0')}
-                  </span>
-                  <div className="md:hidden flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.1em]">
-                    <span style={{ color: pColor }} className="font-bold">
-                      {rec.priority}
-                    </span>
-                    <span className="text-foreground/30">·</span>
-                    <span className="text-muted">{rec.timeframe}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                    Goal 0{rec.goalNum} · {rec.improvementArea}
-                  </div>
-                  <p className="mt-1 font-serif text-[15px] leading-[1.56] text-foreground/85">
-                    {rec.text}
-                  </p>
-                </div>
-
-                <div className="hidden md:flex items-center justify-end gap-2 font-mono text-[10px] uppercase tracking-[0.1em] whitespace-nowrap">
-                  <span
-                    className="px-2 py-0.5 border font-bold"
-                    style={{
-                      color: pColor,
-                      borderColor:
-                        rec.priority === 'High'
-                          ? 'rgba(142,47,34,0.35)'
-                          : 'rgba(22,19,14,0.18)',
-                    }}
-                  >
-                    {rec.priority}
-                  </span>
-                  <span className="text-muted">{rec.timeframe}</span>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      <p className="mt-3 font-mono text-[10px] leading-relaxed text-muted">
-        {sourceNote}
-      </p>
-    </div>
+      <div className="action-controls">
+        <select aria-label="Goal" value={goal} onChange={e => setGoal(e.target.value)}>
+          <option value="">All goals</option>
+          {goals.map(g => <option key={g.num} value={g.num}>{g.short}</option>)}
+        </select>
+        <select aria-label="Priority" value={priority} onChange={e => setPriority(e.target.value)}>
+          <option value="">All priorities</option>
+          {priorities.map(label => <option key={label}>{label}</option>)}
+        </select>
+        <select aria-label="Timeframe" value={time} onChange={e => setTime(e.target.value)}>
+          <option value="">All timeframes</option>
+          {times.map(label => <option key={label}>{label}</option>)}
+        </select>
+        <button onClick={() => { setGoal(''); setPriority(''); setTime(''); choose(1); }}>Reset</button>
+      </div>
+      {goals.map(g => {
+        const members = recommendations.filter(item => item.goalNum === g.num);
+        return (
+          <div className="action-row" key={g.num}>
+            <span>{g.short} · {members.length}</span>
+            <div>
+              {members.map(item => (
+                <button key={item.num} disabled={!visible.includes(item)} aria-pressed={active === item}
+                  data-priority={item.priority} onClick={() => choose(item.num)}
+                  aria-label={'Recommendation ' + item.num + ', ' + item.priority + ', ' + item.improvementArea}>
+                  {item.num}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <div className="action-detail" aria-live="polite">
+        {active ? (
+          <>
+            <span className="annotation">Recommendation {active.num} · {active.priority === 'Not specified' ? 'Priority and timeframe unspecified' : active.priority + ' priority · ' + active.timeframe}</span>
+            <p>{active.text}</p>
+            <div>
+              <button disabled={!position} onClick={() => choose(visible[position - 1].num)}>← Previous</button>
+              <span>{position + 1} of {visible.length}</span>
+              <button disabled={position === visible.length - 1} onClick={() => choose(visible[position + 1].num)}>Next →</button>
+            </div>
+          </>
+        ) : <p>No action matches all three filters. Reset to see every recommendation.</p>}
+      </div>
+      <details>
+        <summary>Read all matching recommendations ({visible.length})</summary>
+        <ol>{visible.map(item => <li key={item.num} value={item.num}>{item.text} <span className="annotation">{item.priority} · {item.timeframe}</span></li>)}</ol>
+      </details>
+      <p className="annotation">The authors group actions 4 and 5 together in their priority table. They give no priority or timeframe for action 17.</p>
+    </figure>
   );
 }

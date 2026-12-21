@@ -431,3 +431,38 @@
   }
 }
 @keyframes id-transfer { to { stroke-dashoffset: -60; } }
+
+.id4d-report article {
+  .action-key, .action-controls, .action-detail > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-size: .9rem; }
+  .action-key span { display: flex; align-items: center; gap: 8px; }
+  .action-key i { width: 16px; height: 16px; }
+  [data-priority] { background: var(--shelf); color: var(--foreground); border: 1px dashed currentColor; }
+  :is([data-priority=High], [data-priority=Medium], [data-priority=Low]) { border: 0; }
+  [data-priority=High] { color: white; background: var(--rust); }
+  [data-priority=Medium] { color: white; background: #496270; }
+  [data-priority=Low] { background: #bbcaad; }
+  .action-controls { margin: 24px 0; gap: 10px; }
+  .action-controls select { border: 1px solid var(--line); padding: 10px 14px; max-width: 100%; }
+  .action-controls button { padding: 10px; text-decoration: underline; }
+  .action-row { display: grid; grid-template-columns: 230px 1fr; gap: 10px; padding-block: 12px; align-items: center; }
+  .action-row > span { font: 500 1.35rem/1.15 var(--display); }
+  .action-row > div { display: grid; grid-template-columns: repeat(14, 1fr); gap: 7px; }
+  .action-row button { aspect-ratio: 1; font: 400 14px var(--mono); }
+  .action-row button:enabled:is(:hover, [aria-pressed=true]) { outline: 2px solid var(--foreground); outline-offset: 2px; }
+  .actions button:disabled { opacity: .28; cursor: default; }
+  .action-detail { padding-block: 24px; border-block: 1px solid var(--line); margin-block: 22px; }
+  .action-detail p { margin-block: 14px; font: 1.35rem/1.5 Georgia, serif; max-width: 63ch; }
+  .action-detail > div { justify-content: space-between; gap: 8px; }
+  .action-detail button { padding-block: 10px; }
+  .actions details { margin-bottom: 16px; }
+  .actions ol { list-style: decimal; padding-left: 32px; }
+  .actions li { padding-block: 12px; border-bottom: 1px solid var(--line); }
+  @media (max-width: 950px) {
+    .action-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .action-row > div { grid-template-columns: repeat(7,1fr); }
+    .action-controls { display: grid; grid-template-columns: 1fr 1fr; }
+    .action-controls select { min-width: 0; font-size: 13px; padding: 10px 5px; }
+  }
+}
