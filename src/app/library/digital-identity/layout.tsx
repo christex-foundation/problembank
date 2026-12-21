@@ -1,20 +1,7 @@
 import type { ReactNode } from 'react';
-import { Barlow_Condensed, Chivo, Space_Mono } from 'next/font/google';
+import { Space_Mono } from 'next/font/google';
+import { display, body } from './fonts';
 import './dossier.css';
-
-const display = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-dossier-display',
-  display: 'swap',
-});
-
-const body = Chivo({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-dossier-body',
-  display: 'swap',
-});
 
 const mono = Space_Mono({
   subsets: ['latin'],

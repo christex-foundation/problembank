@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import './IdHeadlineLedger.css';
 import type { IdHeadlineStat } from '@/data/reports/digital-identity';
 
 export function IdHeadlineLedger({ items }: { items: readonly IdHeadlineStat[] }) {

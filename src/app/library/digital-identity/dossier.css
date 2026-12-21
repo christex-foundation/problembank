@@ -72,15 +72,8 @@
   h1 { font-size: clamp(3rem, 14vw, 10rem); line-height: .88; letter-spacing: -.035em; }
   h1 span { color: #586751; }
   .lede { font-size: clamp(1.24rem, 2.1vw, 1.8rem); line-height: 1.45; max-width: 48ch; margin: 32px auto 50px; }
-  .figures { text-align: left; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding-bottom: 24px; }
+  .figures { padding-bottom: 24px; }
   .figures > div { border-top: 1px solid var(--line); padding-top: 14px; }
-  .figures dt { font-size: 15px; }
-  .figures dd:last-child { color: var(--muted); font-size: 14px; max-width: 25ch; }
-  .figure-value { display: flex; align-items: center; justify-content: space-between; font: 500 clamp(3.4rem, 6vw, 5rem)/1.1 var(--display); margin: 4px 0 10px; }
-  .figure-value small { font-size: .55em; }
-  .figure-value svg { width: 24%; max-width: 54px; stroke: currentColor; stroke-width: 2; fill: none; }
-  .figures > div:nth-child(-n+2) svg { stroke-width: 5; }
-  .figures > div:nth-child(2) svg, .figures > div:nth-child(3) svg { color: var(--rust); }
   #index { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-block: 30px; }
   #index a { padding-block: 6px; }
   .section { padding-block: clamp(48px, 6vw, 96px); border-top: 1px solid var(--line); }
