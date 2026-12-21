@@ -44,12 +44,11 @@ const chapters = [
 ] as const;
 
 function Chapter({ index, children }: { index: number; children: React.ReactNode }) {
-  const [id, label, title, pages] = chapters[index];
+  const [id, label, title] = chapters[index];
   return (
     <section className="section" id={id} aria-labelledby={id + '-title'}>
       <div className="chapter-line">
         <a href="#index">{String(index + 1).padStart(2, '0')} / {label}</a>
-        <span>PDF pp. {pages}</span>
       </div>
       <h2 className={title ? undefined : 'sr-only'} id={id + '-title'}>{title || label}</h2>
       {children}
@@ -83,7 +82,6 @@ export default function DigitalIdentityReportPage() {
               <h1>Sierra Leone<br /><span>ID4D Diagnostic</span></h1>
               <p className="lede font-serif">{report.lede}</p>
               <IdHeadlineLedger items={report.headline} />
-              <p className="annotation">NCRA records, 2024 · PDF pp. 33, 43, 55, 79</p>
             </div>
           </div>
           <nav id="index" aria-label="Report chapters">
@@ -95,11 +93,10 @@ export default function DigitalIdentityReportPage() {
               <ScrollWordReveal segments={['The World Bank’s ', { text: 'Identification for Development', strong: true }, ' study followed the steps from recording a birth to checking someone’s identity. The researchers found families making long trips to register and officials searching paper ledgers for proof of birth.']} />
               <ScrollWordReveal segments={['At the registration authority’s headquarters, the researchers noticed where the longest queue had formed. People were waiting to ', { text: 'correct their records.', strong: true }]} />
             </div>
-            <p className="annotation">Development plan and field observations · pp. 2, 38, 46, 54</p>
             <h3>How the authors investigated</h3>
             <p>{report.colophon.authors} wrote the October 2025 diagnostic for the World Bank. The Ministry of Communication, Technology and Innovation, the National Civil Registration Authority (NCRA) and the Sierra Leone Digital Transformation Project helped arrange consultations and review the findings.</p>
             <p>The authors reviewed documents and administrative records. They consulted government and private organisations from September to December 2024. World Bank teams conducted interviews during visits from February to April 2025. Stakeholders reviewed the findings again in April.</p>
-            <p>The report gives no total for the interviews. The sample of 1,000 citizens over age 15 in Annex 3 refers to a separate Findex survey of card ownership in 2021.</p>
+            <p>The report gives no total for the interviews. The sample of 1,000 citizens over age 15 refers to a separate Findex survey of card ownership in 2021.</p>
           </Chapter>
 
           <Chapter index={1}>
@@ -118,7 +115,7 @@ export default function DigitalIdentityReportPage() {
               {[
                 [49, 'Literacy', 'People over 15 considered literate in 2022'],
                 [19.88, 'Mobile internet', 'Penetration rate in the last quarter of 2024'],
-                [25, 'Smartphones', 'Share of the eight million phones in the country, p. 62'],
+                [25, 'Smartphones', 'Share of the eight million phones in the country'],
               ].map(([value, name, note]) => (
                 <div key={name}>
                   <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -130,7 +127,7 @@ export default function DigitalIdentityReportPage() {
                 </div>
               ))}
             </figure>
-            <p>For someone who could not read the English form, an officer could read the questions aloud or arrange translation. The authors recommended keeping assistance available in local languages as registration expands (pp. 53–54, 70).</p>
+            <p>For someone who could not read the English form, an officer could read the questions aloud or arrange translation. The authors recommended keeping assistance available in local languages as registration expands.</p>
           </Chapter>
 
           <Chapter index={2}>
@@ -149,24 +146,23 @@ export default function DigitalIdentityReportPage() {
           <Chapter index={3}>
             <p>The government and the diagnostic’s authors arrived at different answers to the first question. Both counted registrations. They used different population estimates.</p>
             <PopulationScene />
-            <h3>Why older surveys give a different answer</h3>
-            <p>In 2021, Findex asked people over 15 whether they had a physical card. Annex 3 gives 61.5% and footnote 33 gives 61.6%. That survey covered older cards before the 2023 change. The 5% estimate counts new cards against the whole population.</p>
-            <h3>Who appears in the register?</h3>
-            <p>The NCRA recorded {context.totalRecords.toLocaleString('en-US')} entries, including duplicate profiles and 24,418 non-citizens. These are counts of records. A wide row tells us how many entries fall in an age group. To calculate coverage for that age group we would also need its population.</p>
+            <h3>What the figures count</h3>
+            <p>In 2021, Findex asked people over 15 whether they had a physical card. The report gives two nearly identical figures for that survey, 61.5% and 61.6%. Those cards were still valid then. The 5% estimate counts only the new cards and compares them with the whole population, including children.</p>
+            <p>The register answers a different question. Its {context.totalRecords.toLocaleString('en-US')} entries include duplicate profiles and 24,418 non-citizens. The chart shows how many records fall in each age group. To work out the share of each group registered, we would also need to know how many people of that age lived in Sierra Leone.</p>
             <CoveragePyramidExplorer ageBrackets={context.ageBrackets} groups={[
               { name: 'All records', counts: { total: context.totalRecords, female: context.totalRecordsFemale, male: context.totalRecordsMale } },
               { name: 'National cards', counts: context.nidCards },
               { name: 'ECOWAS cards', counts: context.ecowasCards },
             ]} />
-            <p>Women account for just over half the register in Annex 3, but 45.5% of national cards and 31.4% of regional ECOWAS cards. Page 53 says the register contained 250,000 more men than women. The chart uses the published Annex 3 counts, which show the opposite pattern.</p>
-            <p className="annotation">Select an age row for its counts. Annex 3 lists age five separately. Its age rows total 6,952,479, one fewer than the published total.</p>
+            <p>Women account for just over half the register, but 45.5% of national cards and 31.4% of regional ECOWAS cards. The authors write that the register contained 250,000 more men than women. The chart uses the published administrative counts, which show the opposite pattern.</p>
+            <p className="annotation">Select an age row for its counts. The NCRA lists age five separately. Its age rows total 6,952,479, one fewer than the published total.</p>
           </Chapter>
 
           <Chapter index={4}>
             <p>The registration drives reached people across the country. They also left the NCRA with a problem. The system checked for conflicts in daily batches. A person could register twice under different names before a fingerprint match came to light. Once the system flagged a conflict, the applicant had to wait for a decision before receiving a number or card. The authors found that duplicates from the campaigns mainly affected people who had been old enough to vote.</p>
             <p>Some people had lost birth documents during the civil war. Others changed the spelling of their name. After marriage or divorce, some registered again because correcting an existing entry was difficult. Major changes required documents, a fee and processing at headquarters. A correction could take three to six weeks.</p>
             <RecordMatch />
-            <p>The NCRA counted 527,061 duplicate records in 2024 (Annex 3). Three or four staff worked on manual checks at a time. A pilot tested a module for finding duplicates in the civil register, but the cost kept the NCRA from including it in the upgrade.</p>
+            <p>The NCRA counted 527,061 duplicate records in 2024. Three or four staff worked on manual checks at a time. A pilot tested a module for finding duplicates in the civil register, but the cost kept the NCRA from including it in the upgrade.</p>
             <p>The authors proposed having a second person check data entry and allowing agencies to request corrections on someone’s behalf. Both would give people a chance to fix an existing record without starting over.</p>
           </Chapter>
 
@@ -248,14 +244,17 @@ export default function DigitalIdentityReportPage() {
               </ol>
               <p>Across all four steps, agencies would need to protect personal data and give people a way to raise complaints. (Recommendations 4–8, 32)</p>
             </figure>
-            <p>Only a quarter of the country’s phones were smartphones (p. 62). The authors advised investing first in reliable records and ways to verify identity that people could use with the technology available to them.</p>
+            <p>Only a quarter of the country’s phones were smartphones. The authors advised investing first in reliable records and ways to verify identity that people could use with the technology available to them.</p>
           </Chapter>
 
           <Chapter index={11}>
             <p>The authors proposed 41 actions across four goals. They gave immediate priority to passing the data protection bill, enabling the ID system to recognise scanned birth certificates and helping government agencies prepare to exchange records.</p>
             <p>Use the filters to explore the authors’ priorities and timeframes. These reflect their October 2025 recommendations.</p>
             <IdRoadmapExplorer {...report.roadmap} />
-        {/* Collapsible Reference Appendix */}
+            <aside className="ending">
+              <h3>Conclusion</h3>
+              <p className="font-serif">Sierra Leone has issued millions of ID numbers. For a family far from a district office, the value of that number depends on whether they can register a birth nearby, correct a mistake and prove who they are when a payment is due. The authors put <strong>reliable records, affordable registration and secure identity checks</strong> ahead of issuing a digital credential.</p>
+            </aside>
         <div className="mt-10 md:mt-12 border-y border-foreground/15 divide-y divide-foreground/12">
           <details className="group py-5">
             <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground/75 hover:text-accent transition-soft">
@@ -309,8 +308,18 @@ export default function DigitalIdentityReportPage() {
             </ol>
           </details>
         </div>
-            <p className="annotation">Source · {report.title}, {report.date}. {report.colophon.disclaimer}</p>
-            <a className="underline" href="#index">Back to chapters ↑</a>
+            <div className="credits">
+              <div>
+                <h3>Source &amp; attribution</h3>
+                <p className="font-serif">{report.colophon.authors} wrote the <cite>{report.title}</cite> for the World Bank. They drew on government records, interviews and consultations with public and private organisations in Sierra Leone.</p>
+                <p className="annotation">{report.colophon.disclaimer}</p>
+              </div>
+              <div>
+                <span className="annotation">World Bank · {report.date}</span>
+                <p className="font-serif"><em>Identification for Development</em><br />{report.title}</p>
+                <Link href="/library">← Back to the Library</Link>
+              </div>
+            </div>
           </Chapter>
         </article>
       </main>

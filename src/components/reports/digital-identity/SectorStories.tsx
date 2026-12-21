@@ -19,7 +19,7 @@ export function SectorStories({ sectors }: { sectors: readonly SectorUseCase[] }
   return (
     <>
       <div className="sector" id="benefits">
-        <span className="annotation">Social protection · pp. 57–59</span>
+        <span className="annotation">Social protection</span>
         <h3>{benefits.headline}</h3>
         <p>More than 600,000 people living in extreme poverty had received regular cash transfers. During the pandemic the government expanded the programme to reach another 75,000 households with informal workers.</p>
         <figure>
@@ -33,7 +33,7 @@ export function SectorStories({ sectors }: { sectors: readonly SectorUseCase[] }
         <p>Eligibility also changes over time. With fewer than 13% of deaths registered, staff could struggle to tell when a payment should stop or go to another family member. {benefits.momentum}</p>
       </div>
       <div className="sector" id="agriculture">
-        <span className="annotation">Agriculture · pp. 59–61</span>
+        <span className="annotation">Agriculture</span>
         <h3>{farming.headline}</h3>
         <p>{farming.lede}</p>
         <figure>
@@ -48,7 +48,7 @@ export function SectorStories({ sectors }: { sectors: readonly SectorUseCase[] }
         <p>{farming.momentum} A reliable link between each farmer and their plot could help the ministry check subsidy eligibility and send advice about growing conditions for that particular location.</p>
       </div>
       <div className="sector" id="finance">
-        <span className="annotation">Financial services · pp. 61–64</span>
+        <span className="annotation">Financial services</span>
         <h3>{banking.headline}</h3>
         <p>{banking.lede} The authors estimated that three million of Sierra Leone’s 8.8 million people had access to financial services. Only 23% had ever made a digital payment.</p>
         <figure>

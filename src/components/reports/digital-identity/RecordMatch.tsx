@@ -13,7 +13,7 @@ export function RecordMatch() {
   const [step, setStep] = useState(0);
   return (
     <figure className="match">
-      <figcaption>How an officer resolves a possible duplicate · Illustrated process, p. 46</figcaption>
+      <figcaption>How an officer resolves a possible duplicate</figcaption>
       <div className="stages" role="group" aria-label="Review a possible match">
         {steps.map(([label], i) => (
           <button key={label} aria-pressed={step === i} onClick={() => setStep(i)}>{label}</button>

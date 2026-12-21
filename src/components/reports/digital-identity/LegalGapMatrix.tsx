@@ -304,7 +304,7 @@ export function LegalGapMatrix({
       </ol>
 
       <p className="mt-3 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
-        Tap any row to inspect Annex 2 statutory notes · Source: World Bank Table 3 (p. 24) &amp; Annex 2 (pp. 75–78)
+        Select a safeguard to compare the two versions.
       </p>
     </div>
   );

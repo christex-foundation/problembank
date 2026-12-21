@@ -58,7 +58,7 @@
     mask-image: radial-gradient(ellipse 60% 52% at 89% 31%, black, transparent);
     pointer-events: none;
   }
-  .cover-inner { padding-top: clamp(28px, 4vw, 64px); }
+  .cover-inner { padding-top: clamp(28px, 4vw, 64px); text-align: center; }
   .chapter-line, .annotation, #index, figure > figcaption, .pathway small {
     font: 400 12px/1.6 var(--mono);
     color: var(--muted);
@@ -71,8 +71,8 @@
   h1, h2, h3, h4 { font-family: var(--display); font-weight: 500; text-wrap: balance; }
   h1 { font-size: clamp(3rem, 14vw, 10rem); line-height: .88; letter-spacing: -.035em; }
   h1 span { color: #586751; }
-  .lede { font-size: clamp(1.24rem, 2.1vw, 1.8rem); line-height: 1.45; max-width: 48ch; margin: 32px 0 50px; }
-  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding-bottom: 24px; }
+  .lede { font-size: clamp(1.24rem, 2.1vw, 1.8rem); line-height: 1.45; max-width: 48ch; margin: 32px auto 50px; }
+  .figures { text-align: left; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding-bottom: 24px; }
   .figures > div { border-top: 1px solid var(--line); padding-top: 14px; }
   .figures dt { font-size: 15px; }
   .figures dd:last-child { color: var(--muted); font-size: 14px; max-width: 25ch; }
@@ -118,11 +118,12 @@
   .history li > div::before { position: absolute; content: ''; left: -6px; top: 13px; background: var(--rust); width: 11px; height: 11px; border-radius: 50%; }
   .history h3, .pathway h3 { font-size: 1.7rem; line-height: 1.15; margin-bottom: 10px; }
   .history p { max-width: 56ch; font-size: 1.1rem; }
-  .population { height: 310vh; }
+  .population { height: 265vh; }
+  .population + h3 { margin-top: 32px; }
   .population-stage {
     position: sticky;
     top: 64px;
-    min-height: calc(100vh - 72px);
+    padding-block: 12px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-content: center;
@@ -232,7 +233,7 @@
     .context-rings h4 { margin: 0; align-self: end; }
     .context-rings p { font-size: .94rem; }
     .population-stage svg { height: 32svh; }
-    .population-stage figcaption { min-height: 350px; }
+
     .stages { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
     .history li { grid-template-columns: 28% 1fr; }
     .history li > div { padding-left: 18px; padding-bottom: 32px; }
@@ -265,4 +266,19 @@
 }
 @keyframes id-scan {
   to { transform: translateY(118px); }
+}
+
+.id4d-report article {
+  .ending { background: var(--foreground); color: var(--background); padding: clamp(24px, 4vw, 44px); border-radius: 8px; margin-top: 56px; }
+  .ending h3, .credits h3, .credits a { font: 400 11px/1.5 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+  .ending p { font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.5; max-width: 68ch; margin-top: 14px; }
+  .credits { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 56px; }
+  .credits p { margin-top: 12px; }
+  .credits .font-serif { font-size: 1.18rem; }
+  .credits > div:last-child { text-align: right; display: flex; flex-direction: column; align-items: end; }
+  .credits a { margin-top: auto; padding-top: 28px; }
+  @media (max-width: 640px) {
+    .credits { grid-template-columns: 1fr; }
+    .credits > div:last-child { text-align: left; align-items: start; }
+  }
 }

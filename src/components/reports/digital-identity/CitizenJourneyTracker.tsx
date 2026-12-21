@@ -36,7 +36,7 @@ export function CitizenJourneyTracker({
               : 'border-foreground/20 text-foreground/75 hover:border-foreground/45'
           }`}
         >
-          National ID card · Fig. 3
+          National ID card
         </button>
         <button
           type="button"
@@ -48,7 +48,7 @@ export function CitizenJourneyTracker({
               : 'border-foreground/20 text-foreground/75 hover:border-foreground/45'
           }`}
         >
-          Birth certificate · Fig. 2
+          Birth certificate
         </button>
       </div>
 

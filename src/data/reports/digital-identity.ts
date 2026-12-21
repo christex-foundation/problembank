@@ -741,7 +741,7 @@ export const digitalIdentityReport = {
         detail: 'The officer checks for an existing record before issuing a number. Applicants receive a registration receipt and can pay for a card at the cashier’s desk.',
         wait: '0–1 hr',
         cost: 'NIN Free · Card 145 nLe ($6.33) · Non-national 2,005 nLe ($87.56)',
-        friction: 'People receiving social benefits told the researchers that the cost of the card was a barrier (p. 58).',
+        friction: 'People receiving social benefits told the researchers that the cost of the card was a barrier.',
       },
       {
         step: '3',
