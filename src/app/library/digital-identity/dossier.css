@@ -88,7 +88,7 @@
   .section > h2 { font-size: clamp(2.6rem, 5.6vw, 5rem); max-width: 25ch; line-height: 1; letter-spacing: -.02em; margin-bottom: 34px; }
   .section > h3, .sector h3, .match h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; max-width: 30ch; }
   .section > h3, .sector { margin-top: 60px; }
-  .section > p:not(.annotation), .sector > p, .spread p, .population-stage p {
+  .section > p:not(.annotation), .sector > p, .review p, .population-stage p {
     max-width: 65ch;
     font: 400 clamp(1.16rem, 1.65vw, 1.42rem)/1.6 var(--font-serif, Georgia, serif);
   }
@@ -153,9 +153,8 @@
   .split-row div { display: grid; color: var(--background); text-align: center; font-size: .88rem; }
   .split-row div span { padding-block: 9px; background: var(--foreground); }
   .split-row div span + span { background: #516573; }
-  .spread, .plots { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; }
-  .spread { margin-top: 38px; }
-  .spread p { margin-top: 14px; }
+  .plots { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; }
+
   .profile { transition: transform .6s ease; }
   .profile + .profile { color: var(--rust); }
   .scan { animation: id-scan 1.5s ease-in-out 2 alternate; }
@@ -225,7 +224,7 @@
     #index { gap: 2px 14px; }
     .opening p:nth-child(2) { text-align: left; }
     .opening p { margin-block: 26px; }
-    .spread, .plots, .context-rings, .population-stage, .split-row { grid-template-columns: 1fr; gap: 18px; }
+    .plots, .context-rings, .population-stage, .split-row { grid-template-columns: 1fr; gap: 18px; }
     .split-row { gap: 4px; }
     .split-row div { font-size: 12px; }
     .context-rings > div { grid-template-columns: 106px 1fr; gap: 0 18px; text-align: left; justify-items: start; }
@@ -251,7 +250,7 @@
   }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .history li, .age-row i, .plots svg, .context-rings svg {
+      .age-row i, .plots svg, .context-rings svg {
         animation: id-arrive linear both;
         animation-timeline: view();
         animation-range: entry 0% entry 85%;
@@ -282,3 +281,47 @@
     .credits > div:last-child { text-align: left; align-items: start; }
   }
 }
+
+.id4d-report article {
+  .review { display: grid; grid-template-columns: 42% 1fr; gap: 8%; align-items: start; }
+  .review-picture { position: sticky; top: max(70px, 33vh); text-align: center; background: var(--background); }
+  .review-picture svg { width: 100%; }
+  .review li { padding-block: 40px; border-top: 1px solid var(--line); }
+  .review li[data-active=true] { border-color: var(--rust); }
+  .review button { text-align: left; font: 500 1.9rem/1.15 var(--display); cursor: pointer; margin-bottom: 12px; }
+  .review button span { display: block; margin-bottom: 10px; }
+  .review [data-active=true] button { color: var(--rust); }
+  .review p { font-size: 1.18rem; }
+  @media (max-width: 680px) {
+    .review { display: block; }
+    .review-picture { top: 50px; z-index: 1; padding: 10px 0; }
+    .review-picture svg { max-height: 21svh; }
+    .review li { padding-block: 26px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .history li {
+        animation: id-milestone linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 75%;
+      }
+      .history li > div { border: none; }
+      .history li:not(:last-child) > div::after {
+        content: '';
+        position: absolute;
+        inset: 18px auto -12px 0;
+        width: 1px;
+        background: var(--rust);
+        transform-origin: top;
+        animation: id-line linear both;
+        animation-timeline: view();
+        animation-range: entry 35% entry 100%;
+      }
+    }
+  }
+}
+@keyframes id-milestone {
+  from { opacity: 0; translate: 0 24px; }
+  to { opacity: 1; translate: 0; }
+}
+@keyframes id-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }

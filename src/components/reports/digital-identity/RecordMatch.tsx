@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const steps = [
   ['Flag', 'Two profiles appear to match', 'The first registration becomes the reference record. The system shows the receipt number, name and date of the conflict. A flag alone does not establish that the two people are the same.'],
@@ -11,15 +11,29 @@ const steps = [
 
 export function RecordMatch() {
   const [step, setStep] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const elements = Array.from(list.current!.children);
+    const update = () => {
+      const middle = window.innerHeight * 0.55;
+      const first = elements.findIndex(el => el.getBoundingClientRect().bottom > middle);
+      setStep(first < 0 ? elements.length - 1 : first);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
   return (
     <figure className="match">
       <figcaption>How an officer resolves a possible duplicate</figcaption>
-      <div className="stages" role="group" aria-label="Review a possible match">
-        {steps.map(([label], i) => (
-          <button key={label} aria-pressed={step === i} onClick={() => setStep(i)}>{label}</button>
-        ))}
-      </div>
-      <div className="spread">
+      <div className="review">
+        <div className="review-picture">
         <svg viewBox="0 0 420 205" aria-hidden="true" data-match={step}>
           {[0, 1].map(i => (
             <g key={i} className="profile" style={{ transform: 'translateX(' + (step === 2 ? 133 : 20 + i * 226) + 'px)' }}>
@@ -33,7 +47,22 @@ export function RecordMatch() {
           {step !== 2 && <text x="210" y="110" textAnchor="middle" fontSize="32">{['?', '↔', '', '≠'][step]}</text>}
           {step === 1 && <rect className="scan" x="14" y="42" width="392" height="2" fill="var(--id-signal)" />}
         </svg>
-        <div aria-live="polite"><h3>{steps[step][1]}</h3><p>{steps[step][2]}</p></div>
+          <span className="annotation">{steps[step][0]} · {steps[step][1]}</span>
+        </div>
+        <ol ref={list}>
+          {steps.map(([label, title, copy], i) => (
+            <li key={label} data-active={i === step}>
+              <button type="button" onClick={event => {
+                event.currentTarget.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' });
+                setStep(i);
+              }}>
+                <span className="annotation">{i < 2 ? 'Step ' + (i + 1) : 'Outcome ' + (i === 2 ? 'A' : 'B')} · {label}</span>
+                {title}
+              </button>
+              <p>{copy}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </figure>
   );
