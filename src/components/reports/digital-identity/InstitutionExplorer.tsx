@@ -11,7 +11,7 @@ const GROUPS = [
 ] as const;
 
 /**
- * Section 04 — Filterable Institutional Ecosystem Ledger (Table 6, pp. 30–31)
+ * Filterable Institutional Ecosystem Ledger (Table 6, pp. 30–31)
  * paired with NCRA's 21 Established + 1 Pending Data-Exchange MOUs (Table 7, p. 52).
  */
 export function InstitutionExplorer({

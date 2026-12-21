@@ -511,6 +511,11 @@ function buildDigitalIdentityStructured(): StructuredReportRecord {
       '',
       digitalIdentityReport.lede,
       '',
+      `Authors: ${digitalIdentityReport.colophon.authors}. ${digitalIdentityReport.colophon.timeline}.`,
+      '',
+      '### Registration milestones',
+      ...c.timeline.map((m) => `- **${m.year} · ${m.title}** ${m.detail}`),
+      '',
       '### Headline Figures',
       ...headline.map((h) => `- **${h.key}:** ${h.stat} — ${h.note}`),
       '',
@@ -518,7 +523,7 @@ function buildDigitalIdentityStructured(): StructuredReportRecord {
       `- Population (2023 UN): ${c.population2023.toLocaleString('en-US')} (Female: ${c.populationFemale.toLocaleString('en-US')}, Male: ${c.populationMale.toLocaleString('en-US')})`,
       `- Valid Citizen NINs (deduplicated): ${c.citizenNins.toLocaleString('en-US')} (73% Findex admin coverage)`,
       `- Total NCRA Records: ${c.totalRecords.toLocaleString('en-US')} (Female: ${c.totalRecordsFemale.toLocaleString('en-US')}, Male: ${c.totalRecordsMale.toLocaleString('en-US')}); Duplicates: ${c.duplicates.toLocaleString('en-US')}; Non-citizens: ${c.nonCitizens.total.toLocaleString('en-US')}`,
-      `- Post-2023 Valid National ID Cards: ${c.nidCards.total.toLocaleString('en-US')} (Female: ${c.nidCards.female.toLocaleString('en-US')}, Male: ${c.nidCards.male.toLocaleString('en-US')}); ECOWAS Cards: ${c.ecowasCards.total.toLocaleString('en-US')} (Female: ${c.ecowasCards.female.toLocaleString('en-US')}, Male: ${c.ecowasCards.male.toLocaleString('en-US')})`,
+      `- National ID cards issued since January 2023: ${c.nidCards.total.toLocaleString('en-US')} (Female: ${c.nidCards.female.toLocaleString('en-US')}, Male: ${c.nidCards.male.toLocaleString('en-US')}); ECOWAS Cards: ${c.ecowasCards.total.toLocaleString('en-US')} (Female: ${c.ecowasCards.female.toLocaleString('en-US')}, Male: ${c.ecowasCards.male.toLocaleString('en-US')})`,
       ...c.ageBrackets.map(
         (b) =>
           `- **${b.label}** (${b.capture}): ${b.total.toLocaleString('en-US')} (F: ${b.female.toLocaleString('en-US')}, M: ${b.male.toLocaleString('en-US')})`,

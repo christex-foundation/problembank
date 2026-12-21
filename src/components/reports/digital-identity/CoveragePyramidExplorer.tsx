@@ -18,7 +18,7 @@ function fmtMillions(n: number): string {
 }
 
 /**
- * Section 02 Signature Visual — Coverage Cascade + Annex 3 Age/Gender Registry Ledger.
+ * Coverage Cascade + Annex 3 Age/Gender Registry Ledger.
  * Mobile-first 1:1 HTML/CSS geometry so every raw NCRA 2024 count reads crisply on phones and desktop.
  */
 export function CoveragePyramidExplorer({
@@ -81,7 +81,6 @@ export function CoveragePyramidExplorer({
       label: 'Population (UN 2023)',
       count: population2023.toLocaleString('en-US'),
       pct: 100,
-      pctLabel: '100%',
       color: 'rgba(22,19,14,0.42)',
       note: '4,385,407 female · 4,405,685 male (Annex 3 baseline)',
     },
@@ -90,7 +89,6 @@ export function CoveragePyramidExplorer({
       label: 'Total NCRA Registry Records',
       count: totalRecords.toLocaleString('en-US'),
       pct: (totalRecords / population2023) * 100,
-      pctLabel: '79.1%',
       color: '#46647B',
       note: 'Includes 527,061 duplicate records and 24,418 non-citizens.',
     },
@@ -99,7 +97,6 @@ export function CoveragePyramidExplorer({
       label: 'Valid Citizen NINs (Deduplicated)',
       count: citizenNins.toLocaleString('en-US'),
       pct: (citizenNins / population2023) * 100,
-      pctLabel: '73.1%',
       color: CIVIC,
       note: 'Primary World Bank Findex administrative coverage figure (~73%).',
     },
@@ -108,16 +105,14 @@ export function CoveragePyramidExplorer({
       label: 'Duplicate Records in System',
       count: duplicates.toLocaleString('en-US'),
       pct: (duplicates / population2023) * 100,
-      pctLabel: '6.0%',
       color: BRASS,
-      note: 'Created across 2017–2022 mass campaigns; worked manually by 3–4 NCRA staff.',
+      note: 'This counts records. A person can have more than one duplicate.',
     },
     {
       id: 'cards',
-      label: 'Valid National ID Cards (Post-2023)',
+      label: 'National ID cards since January 2023',
       count: nidCards.total.toLocaleString('en-US'),
-      pct: Math.max(1.2, (nidCards.total / population2023) * 100),
-      pctLabel: '5.2%',
+      pct: (nidCards.total / population2023) * 100,
       color: SIGNAL,
       note: 'Issued since Jan 2023 at 145 nLe ($6.33); all pre-2023 cards invalidated.',
     },
@@ -125,8 +120,7 @@ export function CoveragePyramidExplorer({
       id: 'ecowas',
       label: 'ECOWAS Biometric Cards',
       count: ecowasCards.total.toLocaleString('en-US'),
-      pct: 0.6,
-      pctLabel: '0.1%',
+      pct: (ecowasCards.total / population2023) * 100,
       color: SIGNAL,
       note: '245 nLe citizen / 405 nLe non-citizen · 68.6% held by men.',
     },
@@ -136,7 +130,7 @@ export function CoveragePyramidExplorer({
 
   const genderBars = [
     {
-      label: 'Total NIN Registry',
+      label: 'All registry records',
       femalePct: 51.1,
       malePct: 48.9,
       counts: '3.56M F · 3.40M M',
@@ -164,7 +158,7 @@ export function CoveragePyramidExplorer({
       <div className="border-t border-foreground/20 pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
-            Annex 3 · Raw NCRA 2024 Registry Cascade
+            Annex 3 · 2024 records compared with the 2023 population
           </div>
           <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted">
             Tap or hover any bar to inspect · Base: 8.79M pop.
@@ -200,7 +194,7 @@ export function CoveragePyramidExplorer({
                       className="text-[13px] font-bold min-w-[44px] text-right"
                       style={{ color: row.id === 'pop' ? 'var(--foreground)' : row.color }}
                     >
-                      {row.pctLabel}
+                      {Number(row.pct.toFixed(1))}%
                     </span>
                   </div>
                 </div>
@@ -287,11 +281,11 @@ export function CoveragePyramidExplorer({
 
         {/* Right 5 cols: The Paid-Card Gender Gap */}
         <div className="lg:col-span-5 lg:border-l lg:border-foreground/15 lg:pl-8">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#D4662A]">
+          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#984016]">
             Where the Gender Gap Opens
           </div>
           <h3 className="mt-2 font-black tracking-[-0.025em] leading-[1.12] text-xl sm:text-2xl text-foreground">
-            Free NINs reach parity — paid ID cards skew sharply male.
+            Men held 54.5% of national ID cards and 68.6% of ECOWAS cards.
           </h3>
 
           <div className="mt-5 space-y-5">

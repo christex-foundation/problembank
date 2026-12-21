@@ -32,7 +32,7 @@ const STATUS_STYLE: Record<
 };
 
 /**
- * Section 07 — Comparative Registry of 10 Public Identity Systems
+ * Comparative Registry of 10 Public Identity Systems
  * (5 Credentials + 5 Digital Platforms, §3.3 pp. 46–51 & Box 6).
  */
 export function SystemsInteroperabilityLedger({
@@ -127,7 +127,7 @@ export function SystemsInteroperabilityLedger({
                 <p className="mt-1.5 font-serif text-[15px] leading-[1.56] text-foreground/80">
                   {sys.detail}
                 </p>
-                <p className="mt-2 font-serif text-[14px] leading-[1.5] text-[#D4662A]">
+                <p className="mt-2 font-serif text-[14px] leading-[1.5] text-[#984016]">
                   <strong className="font-mono text-[9.5px] uppercase tracking-[0.15em] mr-1.5">
                     Key Gap:
                   </strong>

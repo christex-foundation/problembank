@@ -14,7 +14,7 @@ const PRIORITIES = ['All', 'High', 'Medium', 'Low'] as const;
 const TIMEFRAMES = ['All', 'Immediate', 'Medium-Term', 'Long-Term'] as const;
 
 /**
- * Section 10 — Interactive 41-Recommendation Filterable Roadmap
+ * Interactive 41-Recommendation Filterable Roadmap
  * unifying Table 9 (pp. 65–68) and §5.1–5.4 (pp. 69–72).
  */
 export function IdRoadmapExplorer({
@@ -45,13 +45,12 @@ export function IdRoadmapExplorer({
       {/* 4 Strategic Goal Selector Cards */}
       <div
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pb-5 border-b border-foreground/15"
-        role="tablist"
+        role="group"
         aria-label="Filter recommendations by strategic goal"
       >
         <button
           type="button"
-          role="tab"
-          aria-selected={goalFilter === 'All'}
+          aria-pressed={goalFilter === 'All'}
           onClick={() => setGoalFilter('All')}
           className={`px-3 py-2.5 text-left border transition-soft cursor-pointer ${
             goalFilter === 'All'
@@ -77,8 +76,7 @@ export function IdRoadmapExplorer({
             <button
               key={g.num}
               type="button"
-              role="tab"
-              aria-selected={sel}
+              aria-pressed={sel}
               onClick={() => setGoalFilter(sel ? 'All' : g.num)}
               className={`px-3 py-2.5 text-left border transition-soft cursor-pointer ${
                 sel
@@ -106,7 +104,7 @@ export function IdRoadmapExplorer({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-1">
             <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted mr-1">
-              Priority:
+              Priority
             </span>
             {PRIORITIES.map((p) => {
               const sel = priorityFilter === p;
@@ -114,6 +112,7 @@ export function IdRoadmapExplorer({
                 <button
                   key={p}
                   type="button"
+                  aria-pressed={sel}
                   onClick={() => setPriorityFilter(p)}
                   className={`min-h-[30px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] border transition-soft cursor-pointer ${
                     sel
@@ -129,7 +128,7 @@ export function IdRoadmapExplorer({
 
           <div className="flex flex-wrap items-center gap-1">
             <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted mr-1">
-              Horizon:
+              Timeframe
             </span>
             {TIMEFRAMES.map((t) => {
               const sel = timeFilter === t;
@@ -137,6 +136,7 @@ export function IdRoadmapExplorer({
                 <button
                   key={t}
                   type="button"
+                  aria-pressed={sel}
                   onClick={() => setTimeFilter(t)}
                   className={`min-h-[30px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] border transition-soft cursor-pointer ${
                     sel
@@ -152,7 +152,7 @@ export function IdRoadmapExplorer({
         </div>
 
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted tabular-nums">
-          <span>
+          <span aria-live="polite">
             Showing <strong className="text-foreground">{visible.length}</strong> of{' '}
             {recommendations.length}
           </span>

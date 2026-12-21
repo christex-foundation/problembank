@@ -5,19 +5,19 @@ import { useState } from 'react';
 const METERS = [
   {
     id: 'nin',
-    label: 'Citizen NINs',
+    label: 'ID numbers',
     display: '73%',
     pct: 73,
     color: '#2F3A2C',
-    finding: '6.42M deduplicated citizen NINs out of 8.79M population (Findex admin).',
+    finding: 'The authors used 2024 registration records and a 2023 population estimate.',
   },
   {
     id: 'cards',
-    label: 'Valid NID Cards',
+    label: 'National ID cards',
     display: '5%',
-    pct: 5.2,
+    pct: 5,
     color: '#D4662A',
-    finding: 'Only 455,591 new biometric cards issued since Jan 2023; prior cards void.',
+    finding: 'The NCRA issued 455,591 new cards from January 2023 through the reporting period.',
   },
   {
     id: 'legal',

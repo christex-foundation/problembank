@@ -6,7 +6,7 @@
  *
  * Source-faithful discipline:
  * - Every statistic, fee, institutional entry, legal status, and recommendation is
- *   drawn verbatim from the 79-page World Bank "Sierra Leone ID4D Diagnostic"
+ *   summarized from the 79-page World Bank "Sierra Leone ID4D Diagnostic"
  *   (October 2025; consultations Sep–Dec 2024, missions Feb–Apr 2025, validation Apr 2025).
  * - Internal source discrepancies (gender counts p. 53 vs Annex 3 p. 79; missing Table 9
  *   priority cell for Rec 17; 40 Table 9 bullets vs 41 numbered §5 recommendations;
@@ -21,7 +21,7 @@ export interface IdHeadlineStat {
   readonly stat: string;
   readonly note: string;
   readonly tone: 'civic' | 'brass' | 'terracotta';
-  readonly fillPct: number;
+  readonly unit: string;
 }
 
 export interface AgeBracketRecord {
@@ -142,45 +142,45 @@ export const digitalIdentityReport = {
   date: 'October 2025',
   status: 'National ID ecosystem diagnostic',
   lede:
-    'Sierra Leone has registered National Identification Numbers for nearly three-quarters of its 8.8 million people, yet only 5% hold a valid National ID card, 527,061 records are duplicates, and public agencies still struggle to verify citizens digitally.',
+    'By 2024, Sierra Leone had issued more than 6.4 million national identification numbers. Only 5% of the population had a new national ID card. What does it take to prove who you are when you apply for a benefit or open an account?',
 
-  // Section 01 — Cover Headline Metrics (pp. 2–3, 14, 33, 55, 79)
+  // Cover Headline Metrics (pp. 2–3, 14, 33, 55, 79)
   headline: [
     {
       code: 'REG-01',
-      key: 'NIN Coverage',
+      key: 'Number coverage',
       stat: '73%',
-      note: '6.42M citizen NINs of 8.79M population (Findex admin)',
+      note: '6,423,448 numbers issued to citizens',
       tone: 'civic',
-      fillPct: 73,
+      unit: '%',
     },
     {
       code: 'REG-02',
-      key: 'Valid NID Cards',
+      key: 'National ID cards',
       stat: '5%',
-      note: '455,591 new biometric cards since Jan 2023; prior cards void',
+      note: '455,591 cards issued since January 2023',
       tone: 'terracotta',
-      fillPct: 5,
+      unit: '%',
     },
     {
       code: 'REG-03',
       key: 'Duplicate Records',
       stat: '527K',
-      note: '527,061 duplicates worked manually by 3–4 NCRA staff',
+      note: '527,061 duplicate records in the national register',
       tone: 'terracotta',
-      fillPct: 76,
+      unit: 'K',
     },
     {
       code: 'REG-04',
       key: 'Card Fee',
       stat: '145 nLe',
-      note: 'US$ 6.33 (0.75% of GNI/capita) under 15-yr PPP concession',
+      note: 'The number was free. The card cost US$6.33.',
       tone: 'brass',
-      fillPct: 63,
+      unit: ' nLe',
     },
   ] as readonly IdHeadlineStat[],
 
-  // Section 02 — Country Context & Annex 3 Raw NCRA 2024 Data (pp. 9–16, 33, 53, 79)
+  // Country Context & Annex 3 Raw NCRA 2024 Data (pp. 9–16, 33, 53, 79)
   context: {
     population2023: 8_791_092,
     populationFemale: 4_385_407,
@@ -247,7 +247,7 @@ export const digitalIdentityReport = {
       {
         id: 'wb-findex-admin',
         source: 'World Bank Findex Admin (Primary)',
-        metric: 'NIN Coverage',
+        metric: 'Number coverage',
         value: '73%',
         basis: '6,423,448 deduplicated citizen NINs ÷ 8,791,092 UN population (2023)',
         note: 'Global standard used throughout this diagnostic; excludes 527,061 duplicate records and non-citizens.',
@@ -258,27 +258,25 @@ export const digitalIdentityReport = {
         metric: 'NIN Enrollment',
         value: '95%',
         basis: 'NCRA administrative records ÷ 2021 mid-term census population',
-        note: 'Higher percentage because the 2021 mid-term census denominator is smaller than 2023 UN population figures.',
+        note: 'The government used a different population baseline from the authors.',
       },
       {
         id: 'findex-survey',
         source: 'Global Findex Survey (2021)',
-        metric: 'Physical Card Ownership (15+)',
+        metric: 'Physical card ownership (over 15)',
         value: '61.5%',
-        basis: 'Representative national survey of 1,000 citizens aged 15+ before 2023 card invalidation',
-        note: 'Measured legacy cards prior to January 2023, when all old National ID cards were invalidated.',
+        basis: 'Findex describes a sample of 1,000 citizens over age 15.',
+        note: 'Annex 3 reports 61.5%. Footnote 33 gives 61.6%. Both refer to cards before the 2023 change.',
       },
     ] as readonly CoverageMethodology[],
     genderNote:
-      'Annex 3 raw NCRA 2024 data shows NIN registration is slightly female-majority (3,555,857 female / 51.1% vs. 3,396,623 male / 48.9%), contrasting with a prose estimate on p. 53. Paid physical cards, however, skew sharply male: 54.5% of National ID cards (248,285 M vs. 207,306 F) and 68.6% of ECOWAS cards (7,848 M vs. 3,589 F).',
+      'Annex 3 raw NCRA 2024 data shows more female than male records, including duplicates. Page 53 gives a different breakdown. Men held 54.5% of National ID cards (248,285 M vs. 207,306 F) and 68.6% of ECOWAS cards (7,848 M vs. 3,589 F).',
     timeline: [
-      { year: '2001', title: 'NASSIT Launches', detail: 'Social security cards become Sierra Leone’s most widely recognized functional government ID.' },
-      { year: '2008', title: 'National Registration Secretariat', detail: 'Issued 475,000 free, non-biometric national ID cards — the first national ID drive.' },
-      { year: '2012', title: 'Biometric Voter Roll', detail: 'National Electoral Commission captures 2.7M biometric voter registrations.' },
-      { year: '2016', title: 'Civil Registration Act & 1st ID4D', detail: 'Establishes NCRA to unify civil registration and national identity under one legal mandate.' },
-      { year: '2017–22', title: 'Mass NIN Campaigns', detail: 'Two mass registration campaigns and one validation drive scale NIN records past 6M — and introduce 500K+ duplicates.' },
-      { year: '2022–23', title: 'PPP Card Concession & Reset', detail: '15-year ID printing concession signed; Smartmatic contract ended; all pre-2023 ID cards invalidated in January 2023.' },
-      { year: '2023–25', title: 'MOSIP Pilot & I-CRVS Upgrade', detail: '1,000-record MOSIP pilot completed Feb 2024; MoCTI–NCRA Data Exchange MOU signed May 2024; open-source I-CRVS targeted for Q4 2025.' },
+      { year: '2016', title: 'One authority for births and identity', detail: 'The National Civil Registration Act established the National Civil Registration Authority (NCRA). Its responsibilities include recording births and deaths and issuing national IDs.' },
+      { year: '2017', title: 'Voter registration builds the database', detail: 'The electoral commission and the NCRA registered voters nationwide using biometrics. They collected 2.7 million identities.' },
+      { year: '2021–22', title: 'A chance to check the records', detail: 'People could check and update their information in 2021. A second registration drive followed in 2022. The campaigns expanded coverage, but some people appeared more than once.' },
+      { year: '2023', title: 'Earlier cards lose their validity', detail: 'In January, Sierra Leone began issuing a new national ID card. People who already had a card needed to pay for a new one.' },
+      { year: '2024', title: 'Two sites in Freetown try a new system', detail: 'The NCRA moved 500 existing records to the Modular Open Source Identity Platform (MOSIP) and enrolled 500 new applicants. The pilot ended in February. The authors recommended assessing readiness for wider use.' },
     ] as readonly HistoryMilestone[],
     id4dPrinciples: [
       'Ensure universal access for individuals, free from discrimination',
@@ -294,7 +292,7 @@ export const digitalIdentityReport = {
     ] as readonly string[],
   },
 
-  // Section 03 — Legal Gap Audit: Table 3 (p. 24) + Annex 2 (pp. 75–78) + Tables 1, 2, 4, 5 (pp. 20–27)
+  // Legal Gap Audit: Table 3 (p. 24) + Annex 2 (pp. 75–78) + Tables 1, 2, 4, 5 (pp. 20–27)
   legal: {
     summaryCounts: {
       total: 23,
@@ -624,7 +622,7 @@ export const digitalIdentityReport = {
     ] as readonly string[],
   },
 
-  // Section 04 — Policy Stack & Institutional Ecosystem (Table 6 pp. 30–31, Table 7 p. 52)
+  // Policy Stack & Institutional Ecosystem (Table 6 pp. 30–31, Table 7 p. 52)
   institutions: {
     list: [
       { name: 'Bank of Sierra Leone (BSL)', group: 'Policy Makers', role: 'Governs unique-identifier policy for commercial banks and mobile money providers (CDD/AML & fraud prevention).' },
@@ -683,7 +681,7 @@ export const digitalIdentityReport = {
     mousPending: ['Ministry of Lands'] as readonly string[],
   },
 
-  // Section 05 — CRVS & Dual Citizen Journeys (pp. 34–39, 43–46; Figs 2 & 3)
+  // CRVS & Dual Citizen Journeys (pp. 34–39, 43–46; Figs 2 & 3)
   journeys: {
     crvsStats: [
       { stat: '10%', label: 'Paper Archive Digitized', note: 'Records dating to late 1800s face water, insect, rodent & tampering risks' },
@@ -696,7 +694,7 @@ export const digitalIdentityReport = {
         step: '1a–1d',
         title: 'Four Entry Scenarios',
         detail: 'Born at one of 58 NCRA-connected facilities (0–4 hrs); born at an unconnected facility (paper slip, up to 1 day); home birth / never registered at local NCRA office (within 90 days free); or lost/destroyed certificate requiring alternative proof.',
-        wait: '0 hrs – 6 days (lost archive)',
+        wait: 'Up to 6 days for a lost record',
         friction: '95%+ of health facilities lack NCRA desks; lost certificates trigger a 3–6 day manual search through fragile paper ledgers.',
       },
       {
@@ -709,7 +707,7 @@ export const digitalIdentityReport = {
       {
         step: '4',
         title: 'Penalty Fee Payment (If Late / Replacement)',
-        detail: 'Free within 90 days of birth. Delayed (>90 days) or late (>1 year) registrations and replacements require paying SLRA cashier via cash, bank transfer, or mobile money.',
+        detail: 'Free within 90 days of birth. After 90 days, the applicant pays a fee at the cashier’s desk. Payment methods vary by office.',
         wait: '0–1 hr',
         cost: 'Free (≤90d) · 20,000–50,000 Le late/delayed',
         friction: 'Mobile money options vary outside NCRA HQ; penalties discourage poor rural families from regularizing records.',
@@ -725,58 +723,58 @@ export const digitalIdentityReport = {
     nidJourney: [
       {
         step: '0',
-        title: 'Obtain Birth Certificate (Prerequisite)',
+        title: 'Bring proof of identity',
         detail: 'Applicants arriving without a birth certificate (or passport, old ID, chief attestation, or JP affidavit) are sent to the Directorate of Births & Deaths first.',
-        wait: '1 day – 6 months',
-        friction: 'The single biggest upstream trap: missing birth records can stall an ID application for months.',
+        wait: '1 day to 6 months if a certificate is needed',
+        friction: 'An applicant without supporting documents may need to obtain a birth certificate first.',
       },
       {
         step: '1',
-        title: 'In-Person Application at NCRA Office',
-        detail: 'No registration in absentia. Applicant visits one of 4 Freetown offices or a district office; officer enters paper or verbal answers into the NID database.',
+        title: 'Apply at an NCRA office',
+        detail: 'The applicant visits one of four Freetown offices or a district office. An officer records the answers and asks the applicant to check them.',
         wait: '0–4 hrs',
         friction: 'Rural residents often face up to a full day of travel plus overnight stays to reach a district office.',
       },
       {
         step: '2a / 2b',
-        title: 'Free NIN — Optional Paid Card',
-        detail: 'NCRA creates a free NIN and receipt (Step 2a). Citizens wanting a physical National ID card pay the SLRA cashier desk (Step 2b).',
+        title: 'Get a free number and decide whether to buy a card',
+        detail: 'The officer checks for an existing record before issuing a number. Applicants receive a registration receipt and can pay for a card at the cashier’s desk.',
         wait: '0–1 hr',
         cost: 'NIN Free · Card 145 nLe ($6.33) · Non-national 2,005 nLe ($87.56)',
-        friction: '93% of NIN holders stop at Step 2a and never buy the 145 nLe physical card.',
+        friction: 'People receiving social benefits told the researchers that the cost of the card was a barrier (p. 58).',
       },
       {
         step: '3',
-        title: 'Biometrics & Photo Capture',
+        title: 'Provide a photo and fingerprints',
         detail: 'Officer captures all 10 fingerprints (ages 12+) and facial photo (ages 6+), issuing an 18-digit sequential application number.',
         wait: '0–1 hr',
         friction: 'Aging legacy Smartmatic VIU capture kits are failing after the 2022 contract exit.',
       },
       {
         step: '4',
-        title: 'Mobile OTP Verification',
+        title: 'Confirm details by phone',
         detail: 'NCRA sends a One-Time Password to the applicant’s phone to verify biodata before transmitting to the central server.',
         wait: '0–1 hr',
         friction: 'Citizens without a phone must bring a phone owner who stays with them through the entire process.',
       },
       {
         step: '5',
-        title: 'Central Printing & SMS Notice',
-        detail: 'SMS confirms receipt within 72 hours. All cards are printed centrally in Freetown and shipped in weekly batches to district offices.',
-        wait: '<72 hrs notice + weekly district batch',
-        friction: 'Centralized printing prevents same-day issuance in districts; rural applicants must make a second journey.',
+        title: 'Wait for a text message',
+        detail: 'The first text confirms that the central server received the application. A second text tells the applicant when the card is ready. Staff in Freetown send cards to district offices weekly.',
+        wait: 'Up to 72 hours for the first text',
+        friction: 'Applicants outside Freetown may need to arrange a second trip.',
       },
       {
         step: '6',
-        title: 'In-Person Card Pickup',
-        detail: 'Applicant returns to the NCRA office with registration receipt and re-verifies identity via mobile OTP to collect the physical card.',
+        title: 'Collect the card',
+        detail: 'The applicant presents the receipt and confirms their identity with a one-time code.',
         wait: '0–1 hr',
-        friction: 'Inactive SIMs recycled after 90 days can break pickup OTP verification.',
+        friction: 'Applicants can authorise someone else to collect the card. That person must bring a valid national ID.',
       },
     ] as readonly JourneyStep[],
   },
 
-  // Section 06 — Technical Architecture, MOSIP Readiness & Security (pp. 39–43, 51–53; Box 5)
+  // Technical Architecture, MOSIP Readiness & Security (pp. 39–43, 51–53; Box 5)
   architecture: {
     strengths: [
       { title: 'Tier 3 NCRA Data Center', detail: '99.982% uptime spec, multiple 4 TB servers, grid power + two 5,000L 150kV diesel generators, 24h military guard, biometric access, and weekly backups (instituted after a 2017 data-loss incident).' },
@@ -812,7 +810,7 @@ export const digitalIdentityReport = {
     ] as readonly string[],
   },
 
-  // Section 07 — Ten Public Identity Systems (§3.3 pp. 46–51, Box 6)
+  // Ten Public Identity Systems (§3.3 pp. 46–51, Box 6)
   publicSystems: [
     {
       code: 'SYS-01',
@@ -916,14 +914,14 @@ export const digitalIdentityReport = {
     },
   ] as readonly PublicIdSystem[],
 
-  // Section 08 — Fees, PPP Printing Concession & Exclusion Barriers (pp. 14, 53–55, 69–70)
+  // Fees, PPP Printing Concession & Exclusion Barriers (pp. 14, 53–55, 69–70)
   exclusion: {
     fees: [
-      { service: 'Birth / Death Registration (≤90 days)', localFee: 'Free', usdApprox: '$0.00', note: 'CSOs recommend extending the free window to at least 1 year.', barrier: 'none' },
+      { service: 'Birth or death within 90 days', localFee: 'Free', usdApprox: '$0.00', note: 'CSOs recommend extending the free window to at least 1 year.', barrier: 'none' },
       { service: 'National Identification Number (NIN)', localFee: 'Free', usdApprox: '$0.00', note: 'Assigned free in person at NCRA offices; paper receipt only.', barrier: 'none' },
-      { service: 'Late Birth / Death Registration (90d–12m)', localFee: '20,000 Le', usdApprox: '~$1.01', note: 'Functions as a penalty fee (old Leones as cited in PDF).', barrier: 'moderate' },
-      { service: 'Delayed Registration (>1 year)', localFee: '50,000 Le', usdApprox: '~$2.53', note: 'Discourages poor rural families from regularizing missed births.', barrier: 'moderate' },
-      { service: 'National ID Card (Citizen · 1st or Replacement)', localFee: '145 nLe', usdApprox: '$6.33', note: '0.75% of GNI per capita; driven by 15-yr PPP concession (30–70 split).', barrier: 'high' },
+      { service: 'Birth or death after 90 days but before one year', localFee: '20,000 Le', usdApprox: '~$1.01', note: 'Functions as a penalty fee (old Leones as cited in PDF).', barrier: 'moderate' },
+      { service: 'Birth or death after one year or more', localFee: '50,000 Le', usdApprox: '~$2.53', note: 'Discourages poor rural families from regularizing missed births.', barrier: 'moderate' },
+      { service: 'National ID card for citizens, first or replacement', localFee: '145 nLe', usdApprox: '$6.33', note: '0.75% of GNI per capita; driven by 15-yr PPP concession (30–70 split).', barrier: 'high' },
       { service: 'ECOWAS Biometric ID (Citizen)', localFee: '245 nLe', usdApprox: '$10.70', note: 'Only 11,437 issued nationwide (68.6% male).', barrier: 'high' },
       { service: 'ECOWAS ID (Non-Citizen)', localFee: '405 nLe', usdApprox: '$17.68', note: 'For ECOWAS nationals resident in Sierra Leone.', barrier: 'high' },
       { service: 'Non-National Resident ID', localFee: '2,005 nLe', usdApprox: '$87.56', note: 'For non-ECOWAS foreign residents.', barrier: 'high' },
@@ -963,72 +961,72 @@ export const digitalIdentityReport = {
     ],
   },
 
-  // Section 09 — Priority Sector Use Cases (§4.1–4.3 pp. 56–64, Table 8)
+  // Priority Sector Use Cases (§4.1–4.3 pp. 56–64, Table 8)
   sectors: [
     {
       id: 'social-protection',
       label: 'Social Protection',
       eyebrow: 'Sector 01 · NaCSA & Social Safety Net',
-      headline: 'Cash transfers still run largely analog — and beneficiaries lack the cards mobile money requires.',
-      lede: 'Sierra Leone’s flagship Social Safety Net has reached over 600,000 extremely poor people since 2014 plus 75,000 informal-worker households during COVID-19. Without integrated NIN verification, NaCSA faces duplicate claims, manual volunteer data handling, and mobile-money KYC waivers.',
+      headline: 'How can a family collect a cash transfer without an ID card?',
+      lede: 'Mobile operators asked for a NIN before opening an account. Few beneficiaries had a national ID card. The National Commission for Social Action often asked operators to waive the usual requirements so families could receive payments.',
       keyMetrics: [
-        { stat: '600K+', label: 'Extremely poor reached since 2014' },
-        { stat: '75K', label: 'Informal COVID expansion households' },
-        { stat: '<13%', label: 'Deaths registered (blocks benefit exit)' },
+        { stat: '600K+', label: 'People who received regular cash transfers' },
+        { stat: '75K', label: 'Additional households targeted during COVID-19' },
+        { stat: '<13%', label: 'Deaths registered' },
       ],
       bottlenecks: [
-        { area: 'Targeting', challenge: 'SPRINT cannot cross-check comprehensive national databases because systems are not interoperable with NID.' },
-        { area: 'Registration', challenge: 'Mostly analog intake accepting assorted IDs; no online self-registration; volunteers handle sensitive beneficiary data.' },
-        { area: 'Payments & CDD', challenge: 'NaCSA must request Customer Due Diligence waivers for mobile-money payouts because vulnerable recipients lack NID cards; a planned voice-recognition e-voucher is unlinked to NID.' },
+        { area: 'Targeting', challenge: 'Staff could not routinely check applicants against national records to spot duplicate claims.' },
+        { area: 'Registration', challenge: 'For most benefits, people could not register online. Volunteers handled personal details on paper.' },
+        { area: 'Payments', challenge: 'The commission planned to check voucher recipients by voice without using the national ID system.' },
       ],
-      momentum: 'Stakeholders emphasize “sanitizing” NCRA’s duplicate records and connecting death registration before automating full SPRINT–NID verification.',
+      momentum: 'Access to accurate birth and death records could help staff add eligible family members and stop or redirect payments after a death.',
     },
     {
       id: 'agriculture',
       label: 'Agriculture (Feed Salone)',
       eyebrow: 'Sector 02 · MAFS & Digital Farmer Registry',
-      headline: 'More than half of Sierra Leone farms — yet only 30% of piloted farmers had a NIN and 60% lacked a phone.',
-      lede: 'Feed Salone depends on reaching real farmers with fertilizer, seeds, extension services, and climate insurance. Paper lists and decennial censuses fail to uniquely link farmers to their plots, while shared phones distorted the 2022–2025 e-voucher pilot.',
+      headline: 'How do you match a farmer to a plot of land?',
+      lede: 'In 2024, a pilot linked 50,000 farmers to their plots. The team used phone numbers to identify farmers, but 60% had no phone number. About 30% had a NIN. The authors caution against applying these results to all farmers.',
       keyMetrics: [
         { stat: '>50%', label: 'Share of population farming' },
         { stat: '30%', label: 'Had a NIN in 50K MAFS–NCRA pilot' },
-        { stat: '60%', label: 'Piloted farmers had no phone number' },
+        { stat: '60%', label: 'Had no phone number in the pilot' },
         { stat: '3.9M', label: 'Target scale for Digital Farmer Registry' },
       ],
       bottlenecks: [
-        { area: 'Farmer Registry & Census', challenge: 'StatSL conducts agricultural censuses only every 10 years; naming conventions and customary land tenure make linking individuals to plots difficult.' },
-        { area: 'Input E-Vouchers', challenge: '2022–2025 USSD OTP pilot reached 90,000+ farmers, but shared family/village phones created duplicate claims and exclusion.' },
+        { area: 'Farmer Registry & Census', challenge: 'Agricultural censuses take place every ten years. Names and customary land ownership arrangements complicate matching people to plots.' },
+        { area: 'Input E-Vouchers', challenge: 'The voucher pilot reached over 90,000 farmers. When farmers shared a phone, several people could register the same number.' },
       ],
-      momentum: 'MAFS’s Digital Farmer Registry (launching end-2025, scaling toward 3.9M people) will pair NCRA NIN referrals with biometrics and geolocated plots — alongside UNCDF agri-insurance (2025) and AfriCell’s pay-over-time smartphone scheme.',
+      momentum: 'The ministry planned a digital farmer register linking farmers to plots and referring people without a NIN to the NCRA.',
     },
     {
       id: 'financial-services',
       label: 'Digital Financial Services',
       eyebrow: 'Sector 03 · Banks, Mobile Money & Instant Switch',
-      headline: 'Only 3 million of 8.8 million people are financially included, and 40% of mobile money users sit stuck in Tier 1.',
-      lede: 'Sierra Leone’s national instant payments switch (scheduled end-2025) makes NIN mandatory, yet commercial banks and MNOs struggle to verify customers against NCRA records filled with “undefined” addresses and spelling mismatches.',
+      headline: 'What happens when a bank cannot match a customer’s details?',
+      lede: 'A bank checking a customer’s identity could encounter a misspelled name or an address recorded as “undefined”. A customer with a valid number could still have trouble opening an account.',
       keyMetrics: [
         { stat: '3M / 8.8M', label: 'Financially included citizens' },
         { stat: '23%', label: 'Ever made a digital payment' },
-        { stat: '~40%', label: 'Mobile money users stuck in Tier 1' },
-        { stat: '70%', label: 'Bank agents concentrated in Freetown' },
+        { stat: '~40%', label: 'Signed up for Tier 1 mobile money' },
+        { stat: '70%', label: 'Access points in Freetown' },
       ],
       bottlenecks: [
-        { area: 'Remote Onboarding (eCDD)', challenge: 'Commercial bank API checks stall on mismatched names, phone numbers, and “undefined” street addresses in NCRA data; <1,000 branches/POS/ATMs and 700 agents sit 70% in Freetown.' },
-        { area: 'Tier-1 Ceiling & Inclusion Gaps', challenge: 'An 8-point gender gap and 17-point urban–rural gap persist; ~40% of mobile money wallets stay in low-limit Tier 1 using Voter IDs rather than NINs.' },
-        { area: 'SIM Recycling & Privacy Risk', challenge: 'Inactive SIMs are recycled after 90 days, breaking OTP authentication — while MNOs are drawn into 80–90% of criminal investigations with no Data Protection Act in place.' },
+        { area: 'Opening an account remotely', challenge: 'Banks reported differences between the names, addresses and phone numbers customers supplied and those in the register.' },
+        { area: 'Account limits', challenge: 'Customers could open a basic mobile money account with a voter ID. These accounts had low transaction limits.' },
+        { area: 'Reassigned phone numbers', challenge: 'After 90 days of inactivity, operators could reassign a number. A code sent to that phone might reach a different person.' },
       ],
-      momentum: 'Mandating NIN on the end-2025 national instant payments switch and cleaning NCRA’s API fields can unlock credit registries, tax integration, and higher-tier mobile wallets nationwide.',
+      momentum: 'The planned instant payments system would require a NIN. Banks needed reliable records to check customer details remotely.',
     },
   ] as readonly SectorUseCase[],
 
-  // Section 10 — Actionable Roadmap: All 41 Recommendations (Table 9 pp. 65–68 + §5.1–5.4 pp. 69–72)
+  // Actionable Roadmap: All 41 Recommendations (Table 9 pp. 65–68 + §5.1–5.4 pp. 69–72)
   roadmap: {
     goals: [
-      { num: 1 as const, short: 'Enabling Environment', title: 'Address constraints in the enabling environment', count: 10 },
-      { num: 2 as const, short: 'Universal Access', title: 'Ensure universal access to birth registration and ID', count: 14 },
-      { num: 3 as const, short: 'System Robustness', title: 'Strengthen robustness, resilience, and administration of CR and ID systems', count: 12 },
-      { num: 4 as const, short: 'Interoperability & Auth', title: 'Expand and standardize interoperability and digital verification', count: 5 },
+      { num: 1 as const, short: 'Laws and oversight', title: 'Address constraints in the enabling environment', count: 10 },
+      { num: 2 as const, short: 'Access for everyone', title: 'Ensure universal access to birth registration and ID', count: 14 },
+      { num: 3 as const, short: 'Reliable records', title: 'Strengthen robustness, resilience, and administration of CR and ID systems', count: 12 },
+      { num: 4 as const, short: 'Identity checks', title: 'Expand and standardize interoperability and digital verification', count: 5 },
     ],
     sourceNote:
       'Numbering follows §5.1–5.4 (41 recommendations). Table 9 merges Recs 4 & 5 into one High/Immediate bullet and omits a Priority/Timeframe cell for Rec 17 — preserved here as “Not specified” rather than guessed.',
@@ -1141,7 +1139,7 @@ export const digitalIdentityReport = {
   ] as readonly string[],
 
   colophon: {
-    authors: 'Kirstin Conti, Satyajit Suri, and Hyea Won Lee (World Bank Digital Unit & ID4D)',
+    authors: 'Kirstin Conti, Satyajit Suri, and Hyea Won Lee',
     counterparts:
       'Ministry of Communication, Technology, and Innovation (MoCTI), National Civil Registration Authority (NCRA), and Sierra Leone Digital Transformation Project (SLDTP)',
     timeline: 'Technical consultations Sep–Dec 2024; World Bank missions Feb–Apr 2025; stakeholder validation Apr 2025; diagnostic dated Oct 2025',

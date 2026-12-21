@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { SectorUseCase } from '@/data/reports/digital-identity';
 
 /**
- * Section 09 — Priority Sector Use Cases Explorer
+ * Priority Sector Use Cases Explorer
  * (Social Protection, Agriculture / Feed Salone, Digital Financial Services — §4.1–4.3 & Table 8).
  */
 export function SectorUseCaseTabs({
@@ -22,7 +22,7 @@ export function SectorUseCaseTabs({
       {/* Sector Selector Tabs */}
       <div
         className="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-5 border-b border-foreground/15"
-        role="tablist"
+        role="group"
         aria-label="Priority sectoral digital identity use cases"
       >
         {sectors.map((sec, idx) => {
@@ -31,8 +31,7 @@ export function SectorUseCaseTabs({
             <button
               key={sec.id}
               type="button"
-              role="tab"
-              aria-selected={sel}
+              aria-pressed={sel}
               onClick={() => setActiveId(sec.id)}
               className={`min-h-[44px] px-4 py-2.5 text-left border transition-soft cursor-pointer flex items-baseline justify-between gap-2 ${
                 sel
@@ -89,7 +88,7 @@ export function SectorUseCaseTabs({
               className="py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-baseline"
             >
               <div className="md:col-span-4 flex items-baseline gap-2.5">
-                <span className="font-mono text-[10px] font-semibold tabular-nums text-[#D4662A]">
+                <span className="font-mono text-[10px] font-semibold tabular-nums text-[#984016]">
                   0{idx + 1}
                 </span>
                 <span className="font-bold text-[15px] text-foreground">
@@ -106,7 +105,7 @@ export function SectorUseCaseTabs({
         {/* Live Momentum Callout */}
         <div className="mt-5 pt-4 border-t border-foreground/15 border-l-2 border-l-accent pl-4">
           <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.18em] text-accent">
-            What Unlocks Next
+            What the authors proposed
           </div>
           <p className="mt-1 font-serif text-[15px] leading-[1.56] text-foreground/82">
             {current.momentum}

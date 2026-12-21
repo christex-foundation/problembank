@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { JourneyStep } from '@/data/reports/digital-identity';
 
 /**
- * Section 05 — Interactive Dual Citizen Journey Tracker
+ * Interactive Dual Citizen Journey Tracker
  * Rebuilt cleanly from Figure 2 (Birth Registration & Certificate, p. 37)
  * and Figure 3 (National ID Card, p. 44).
  */
@@ -23,13 +23,12 @@ export function CitizenJourneyTracker({
       {/* Journey Tab Switcher */}
       <div
         className="flex flex-wrap gap-2 pb-4 border-b border-foreground/15"
-        role="tablist"
+        role="group"
         aria-label="Citizen identity registration journeys"
       >
         <button
           type="button"
-          role="tab"
-          aria-selected={tab === 'nid'}
+          aria-pressed={tab === 'nid'}
           onClick={() => setTab('nid')}
           className={`min-h-[38px] px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] border transition-soft cursor-pointer ${
             tab === 'nid'
@@ -37,12 +36,11 @@ export function CitizenJourneyTracker({
               : 'border-foreground/20 text-foreground/75 hover:border-foreground/45'
           }`}
         >
-          National ID Card Journey (7 Steps · Fig. 3)
+          National ID card · Fig. 3
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={tab === 'birth'}
+          aria-pressed={tab === 'birth'}
           onClick={() => setTab('birth')}
           className={`min-h-[38px] px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] border transition-soft cursor-pointer ${
             tab === 'birth'
@@ -50,7 +48,7 @@ export function CitizenJourneyTracker({
               : 'border-foreground/20 text-foreground/75 hover:border-foreground/45'
           }`}
         >
-          Birth Certificate Journey (5 Steps · Fig. 2)
+          Birth certificate · Fig. 2
         </button>
       </div>
 
@@ -90,7 +88,7 @@ export function CitizenJourneyTracker({
                       Wait: {s.wait}
                     </span>
                     {s.cost && (
-                      <span className="px-2 py-0.5 bg-[#6C7F8A]/12 text-[#5F6F7A] font-semibold">
+                      <span className="px-2 py-0.5 bg-[#6C7F8A]/12 text-[#465044] font-semibold">
                         {s.cost}
                       </span>
                     )}
@@ -102,9 +100,9 @@ export function CitizenJourneyTracker({
                 </p>
 
                 {s.friction && (
-                  <p className="mt-2.5 pl-3 border-l-2 border-[#D4662A] font-serif text-[14px] leading-[1.5] text-[#D4662A]">
+                  <p className="mt-2.5 pl-3 border-l-2 border-[#D4662A] font-serif text-[14px] leading-[1.5] text-[#984016]">
                     <strong className="font-mono text-[9.5px] uppercase tracking-[0.16em] mr-1.5">
-                      Friction:
+                      In practice
                     </strong>
                     {s.friction}
                   </p>

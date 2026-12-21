@@ -72,7 +72,8 @@ const INTER_FONT_CSS = buildInterFontFaceCss();
  * ID4D share card uses the same typography as the report page.
  */
 function buildDossierFontFaceCss() {
-  const chunksDir = join(ROOT, '.next', 'static', 'chunks');
+  const staticDir = join(ROOT, '.next', 'static');
+  const chunksDir = join(staticDir, existsSync(join(staticDir, 'css')) ? 'css' : 'chunks');
   if (!existsSync(chunksDir)) return '';
   const css = readdirSync(chunksDir)
     .filter((file) => file.endsWith('.css'))
@@ -86,13 +87,15 @@ function buildDossierFontFaceCss() {
     ['Space Mono', [400, 700]],
   ]) {
     for (const weight of weights) {
-      const re = new RegExp(
-        `@font-face\\{font-family:${family.replace(/ /g, '\\ ')};font-style:normal;font-weight:${weight};[^}]*src:url\\(\\.\\./media/([^\\)]+\\.woff2)\\)`,
-        'g',
-      );
-      const match = re.exec(css);
-      if (!match) continue;
-      const fullPath = join(ROOT, '.next', 'static', 'media', match[1]);
+      const face = css.split('@font-face').find((block) => {
+        const rule = block.split('}')[0];
+        return rule.includes('font-family:' + family + ';') &&
+          rule.includes('font-weight:' + weight + ';') &&
+          /unicode-range:u\+00(00-00ff|\?\?)/i.test(rule);
+      });
+      const file = face?.match(/media\/([\w.-]+\.woff2)/)?.[1];
+      if (!file) continue;
+      const fullPath = join(staticDir, 'media', file);
       if (!existsSync(fullPath)) continue;
       const base64 = readFileSync(fullPath).toString('base64');
       faces.push(`@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${base64}) format('woff2');}`);
@@ -562,21 +565,13 @@ ${DOSSIER_FONT_CSS}
   text-transform: uppercase;
   color: #586150;
 }
-.dossier-card .dossier-stamp {
-  display: inline-block;
-  padding: 2px 14px 6px;
-  border: 4px solid #D4662A;
-  color: #A94B1C;
-  transform: rotate(-1.6deg);
-  box-shadow: 4px 4px 0 rgba(47,58,44,0.14);
-}
 `;
 
   const stats = [
-    { key: 'NIN Coverage', value: '73%', note: '6.42M deduplicated NINs', pct: 73, color: '#2F3A2C' },
-    { key: 'Valid NID Cards', value: '5%', note: '455,591 issued post-2023', pct: 5, color: '#A94B1C' },
-    { key: 'Duplicates', value: '527K', note: 'Worked manually by 3–4 staff', pct: 76, color: '#A94B1C' },
-    { key: 'Card Fee', value: '145 nLe', note: '$6.33 · 15-yr PPP concession', pct: 63, color: '#4F6070' },
+    { key: 'NIN coverage', value: '73%', note: '6.42M numbers issued to citizens' },
+    { key: 'National ID cards', value: '5%', note: '455,591 issued since January 2023' },
+    { key: 'Duplicates', value: '527K', note: '527,061 records in the register' },
+    { key: 'Card fee', value: '145 nLe', note: 'US$6.33 for a national ID card' },
   ];
 
   return wrapHtml(`
@@ -612,10 +607,10 @@ ${DOSSIER_FONT_CSS}
         <div class="dossier-label" style="color:#A94B1C;margin-bottom:12px;">World Bank ID4D / Sierra Leone</div>
         <h1 class="dossier-display" style="font-size:76px;font-weight:700;letter-spacing:-0.02em;line-height:0.88;color:#2F3A2C;">
           Sierra Leone<br />
-          <span class="dossier-stamp">ID4D Diagnostic</span>
+          ID4D Diagnostic
         </h1>
         <p style="margin-top:20px;font-family:'Chivo',sans-serif;font-size:21px;line-height:1.5;color:#465044;max-width:960px;">
-          Nearly three-quarters of citizens hold a National Identification Number, yet only 5% hold a valid card and 3 of 23 global legal safeguards are fully reflected.
+          In 2024, an estimated 73% of Sierra Leone’s population had an identification number. Only 5% had a new national ID card.
         </p>
       </div>
 
@@ -626,9 +621,9 @@ ${DOSSIER_FONT_CSS}
             <div style="padding:20px 22px;${i > 0 ? 'border-left:1px solid rgba(47,58,44,0.25);' : ''}">
               <div style="display:flex;align-items:center;justify-content:space-between;">
                 <span class="dossier-label">${s.key}</span>
-                ${dialSvg(s.pct, s.color)}
+                <span class="dossier-label">REG-0${i + 1}</span>
               </div>
-              <div class="num dossier-display" style="margin-top:8px;font-size:40px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:${s.color};">${s.value}</div>
+              <div class="num dossier-display" style="margin-top:8px;font-size:40px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:#2F3A2C;">${s.value}</div>
               <div style="margin-top:8px;font-family:'Chivo',sans-serif;font-size:13px;color:#465044;line-height:1.3;">${s.note}</div>
             </div>`,
           )
@@ -666,6 +661,7 @@ try {
   });
 
   for (const card of CARDS) {
+    if (process.argv[2] && card.file !== process.argv[2]) continue;
     const outPath = join(OUT_DIR, card.file);
     await page.setContent(card.html, { waitUntil: 'load' });
     await page.evaluate(async () => {

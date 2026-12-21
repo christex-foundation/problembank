@@ -59,7 +59,7 @@ function StatusBadge({ status }: { status: LegalStatus }) {
 }
 
 /**
- * Section 03 Signature Visual — Interactive 23-Indicator Legal Gap Audit Matrix
+ * Interactive 23-Indicator Legal Gap Audit Matrix
  * combining Table 3 (p. 24) and Annex 2 (pp. 75–78).
  */
 export function LegalGapMatrix({
@@ -93,7 +93,7 @@ export function LegalGapMatrix({
         <div>
           <div className="flex items-baseline justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.18em]">
             <span className="font-bold text-foreground">2016 Civil Registration Act</span>
-            <span className="text-[#D4662A] font-bold tabular-nums">
+            <span className="text-[#984016] font-bold tabular-nums">
               {act2016Full} / 23 Full
             </span>
           </div>
@@ -113,8 +113,8 @@ export function LegalGapMatrix({
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] tabular-nums text-muted">
             <span className="text-[#5E7A57] font-semibold">{act2016Full} Full</span>
-            <span className="text-[#5F6F7A] font-semibold">{act2016Partial} Partial</span>
-            <span className="text-[#D4662A] font-semibold">{act2016None} Absent</span>
+            <span className="text-[#465044] font-semibold">{act2016Partial} Partial</span>
+            <span className="text-[#984016] font-semibold">{act2016None} Absent</span>
           </div>
         </div>
 
@@ -148,8 +148,8 @@ export function LegalGapMatrix({
           </div>
           <div className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-[10px] tabular-nums text-muted">
             <span className="text-[#5E7A57] font-semibold">{amendFull} Full</span>
-            <span className="text-[#5F6F7A] font-semibold">{amendPartial} Partial</span>
-            <span className="text-[#D4662A] font-semibold">{amendNone} Absent</span>
+            <span className="text-[#465044] font-semibold">{amendPartial} Partial</span>
+            <span className="text-[#984016] font-semibold">{amendNone} Absent</span>
             <span>{amendNoneProposed} No Amend.</span>
           </div>
         </div>
@@ -289,7 +289,7 @@ export function LegalGapMatrix({
                     </p>
                   </div>
                   <div className="pt-2.5">
-                    <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#D4662A]">
+                    <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#984016]">
                       Remaining Gap
                     </div>
                     <p className="mt-1 font-serif text-[13.5px] leading-relaxed text-foreground/82">
