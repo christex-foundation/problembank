@@ -23,37 +23,37 @@ export function CitizenJourneyTracker({ birthJourney, nidJourney }: {
     <figure className="journey">
       <figcaption>Follow both routes or select a stop. For national ID, you can stop at the free receipt or pay 145 nLe for a card.</figcaption>
       <ScrollGuide count={nidJourney.length + birthJourney.length} onStep={select}>
-      <div className="stages" role="group" aria-label="Registration route">
-        {routes.map(({ label }, i) => (
-          <button key={label} aria-pressed={route === i} onClick={() => select(i ? nidJourney.length : 0)}>{label}</button>
-        ))}
-      </div>
-      <div className="rail-map">
-        <ol>
-          {steps.map(({ step }, i) => (
-            <li key={step} data-extra={route === 0 && i > 2}>
-              <button aria-pressed={i === stop} onClick={() => setStop(i)}>
-                <span>{routes[route].stops[i]}</span>
-              </button>
-              {route === 0 && i === 2 && <span className="rail-branch">Finish with a receipt</span>}
-              {route === 0 && i === 3 && <small>Optional card · 145 nLe</small>}
-            </li>
+        <div className="stages" role="group" aria-label="Registration route">
+          {routes.map(({ label }, i) => (
+            <button key={label} aria-pressed={route === i} onClick={() => select(i ? nidJourney.length : 0)}>{label}</button>
           ))}
-        </ol>
-        <div className="stop-info">
-          <span className="annotation">{routes[route].label} · Stop {stop + 1} of {steps.length}</span>
-          <h3>{current.title}</h3>
-          <p>{current.detail}</p>
-          <dl>
-            <div><dt>Time</dt><dd>{current.wait}</dd></div>
-            {current.cost && <div><dt>Cost</dt><dd>{current.cost}</dd></div>}
-          </dl>
-          {current.friction && <p>{current.friction}</p>}
-          <button onClick={() => setStop((stop + 1) % steps.length)}>
-            {stop === steps.length - 1 ? 'Start again' : 'Next · ' + routes[route].stops[stop + 1]} →
-          </button>
         </div>
-      </div>
+        <div className="rail-map">
+          <ol>
+            {steps.map(({ step }, i) => (
+              <li key={step} data-extra={route === 0 && i > 2}>
+                <button aria-pressed={i === stop} onClick={() => setStop(i)}>
+                  <span>{routes[route].stops[i]}</span>
+                </button>
+                {route === 0 && i === 2 && <span className="rail-branch">Finish with a receipt</span>}
+                {route === 0 && i === 3 && <small>Optional card · 145 nLe</small>}
+              </li>
+            ))}
+          </ol>
+          <div className="stop-info">
+            <span className="annotation">{routes[route].label} · Stop {stop + 1} of {steps.length}</span>
+            <h3>{current.title}</h3>
+            <p>{current.detail}</p>
+            <dl>
+              <div><dt>Time</dt><dd>{current.wait}</dd></div>
+              {current.cost && <div><dt>Cost</dt><dd>{current.cost}</dd></div>}
+            </dl>
+            {current.friction && <p>{current.friction}</p>}
+            <button onClick={() => setStop((stop + 1) % steps.length)}>
+              {stop === steps.length - 1 ? 'Start again' : 'Next · ' + routes[route].stops[stop + 1]} →
+            </button>
+          </div>
+        </div>
       </ScrollGuide>
     </figure>
   );

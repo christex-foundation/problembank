@@ -18,16 +18,16 @@ export function CoveragePyramidExplorer({ ageBrackets, groups }: {
     <figure className="pyramid">
       <figcaption>Records by age and sex · NCRA, 2024</figcaption>
       <ScrollGuide count={ageBrackets.length} onStep={setSelected}>
-      <div className="age-row"><span>Female</span><span>Age</span><span>Male</span></div>
-      {ageBrackets.map((b, i) => (
-        <button key={b.id} className="age-row" aria-pressed={i === selected} onClick={() => setSelected(i)}
-          aria-label={b.label + ', female ' + format(b.female) + ', male ' + format(b.male)}>
-          <i style={{ width: b.female / max * 100 + '%' }} />
-          <span>{b.label.split(' ')[1]}</span>
-          <i style={{ width: b.male / max * 100 + '%' }} />
-        </button>
-      ))}
-      <p>{active.label} · {format(active.total)} records · {format(active.female)} female and {format(active.male)} male</p>
+        <div className="age-row"><span>Female</span><span>Age</span><span>Male</span></div>
+        {ageBrackets.map((b, i) => (
+          <button key={b.id} className="age-row" aria-pressed={i === selected} onClick={() => setSelected(i)}
+            aria-label={b.label + ', female ' + format(b.female) + ', male ' + format(b.male)}>
+            <i style={{ width: b.female / max * 100 + '%' }} />
+            <span>{b.label.split(' ')[1]}</span>
+            <i style={{ width: b.male / max * 100 + '%' }} />
+          </button>
+        ))}
+        <p>{active.label} · {format(active.total)} records · {format(active.female)} female and {format(active.male)} male</p>
       </ScrollGuide>
       <figcaption>Share of each group by sex</figcaption>
       {groups.map(({ name, counts }) => (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 
 export function ScrollGuide({ count, onStep, children }: {
   count: number;
@@ -8,6 +8,8 @@ export function ScrollGuide({ count, onStep, children }: {
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+
+  const show = useEffectEvent(onStep);
 
   useEffect(() => {
     const track = ref.current!;
@@ -24,12 +26,12 @@ export function ScrollGuide({ count, onStep, children }: {
       // A manual choice lasts until the reader crosses another boundary.
       if (last !== step) {
         last = step;
-        onStep(step);
+        show(step);
       }
     }
 
     function measure() {
-      stride = motion.matches ? 0 : Math.round(Math.max(180, innerHeight * .36));
+      stride = motion.matches || count < 2 ? 0 : Math.round(Math.max(180, innerHeight * .36));
       pin = Math.min(Math.round(innerHeight * .16), innerHeight - panel.offsetHeight - 24);
       track.style.setProperty('--guide-top', pin + 'px');
       track.style.setProperty('--guide-distance', stride * (count - 1) + 'px');
@@ -45,7 +47,7 @@ export function ScrollGuide({ count, onStep, children }: {
       window.removeEventListener('resize', measure);
       motion.removeEventListener('change', measure);
     };
-  }, [count, onStep]);
+  }, [count]);
 
   return <div className="scroll-guide" ref={ref}><div>{children}</div></div>;
 }

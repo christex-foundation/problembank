@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ScrollGuide } from './ScrollGuide';
 import type { RoadmapRecommendation } from '@/data/reports/digital-identity';
 
 interface GoalMeta {
@@ -32,58 +33,61 @@ export function IdRoadmapExplorer({ goals, recommendations }: {
   return (
     <figure className="actions">
       <figcaption>One square per recommendation · Colour shows the authors’ priority</figcaption>
-      <div className="action-key">
-        {priorities.map(label => (
-          <span key={label}><i data-priority={label} />
-            {recommendations.filter(item => item.priority === label).length} {label.toLowerCase()}
-          </span>
-        ))}
-      </div>
-      <div className="action-controls">
-        <select aria-label="Goal" value={goal} onChange={e => setGoal(e.target.value)}>
-          <option value="">All goals</option>
-          {goals.map(g => <option key={g.num} value={g.num}>{g.short}</option>)}
-        </select>
-        <select aria-label="Priority" value={priority} onChange={e => setPriority(e.target.value)}>
-          <option value="">All priorities</option>
-          {priorities.map(label => <option key={label}>{label}</option>)}
-        </select>
-        <select aria-label="Timeframe" value={time} onChange={e => setTime(e.target.value)}>
-          <option value="">All timeframes</option>
-          {times.map(label => <option key={label}>{label}</option>)}
-        </select>
-        <button onClick={() => { setGoal(''); setPriority(''); setTime(''); choose(1); }}>Reset</button>
-      </div>
-      {goals.map(g => {
-        const members = recommendations.filter(item => item.goalNum === g.num);
-        return (
-          <div className="action-row" key={g.num}>
-            <span>{g.short} · {members.length}</span>
-            <div>
-              {members.map(item => (
-                <button key={item.num} disabled={!visible.includes(item)} aria-pressed={active === item}
-                  data-priority={item.priority} onClick={() => choose(item.num)}
-                  aria-label={'Recommendation ' + item.num + ', ' + item.priority + ', ' + item.improvementArea}>
-                  {item.num}
-                </button>
-              ))}
+      <ScrollGuide count={goal || priority || time ? 1 : goals.length}
+          onStep={i => choose(recommendations.find(item => item.goalNum === goals[i].num)!.num)}>
+        <div className="action-key">
+          {priorities.map(label => (
+            <span key={label}><i data-priority={label} />
+              {recommendations.filter(item => item.priority === label).length} {label.toLowerCase()}
+            </span>
+          ))}
+        </div>
+        <div className="action-controls">
+          <select aria-label="Goal" value={goal} onChange={e => setGoal(e.target.value)}>
+            <option value="">All goals</option>
+            {goals.map(g => <option key={g.num} value={g.num}>{g.short}</option>)}
+          </select>
+          <select aria-label="Priority" value={priority} onChange={e => setPriority(e.target.value)}>
+            <option value="">All priorities</option>
+            {priorities.map(label => <option key={label}>{label}</option>)}
+          </select>
+          <select aria-label="Timeframe" value={time} onChange={e => setTime(e.target.value)}>
+            <option value="">All timeframes</option>
+            {times.map(label => <option key={label}>{label}</option>)}
+          </select>
+          <button onClick={() => { setGoal(''); setPriority(''); setTime(''); choose(1); }}>Reset</button>
+        </div>
+        {goals.map(g => {
+          const members = recommendations.filter(item => item.goalNum === g.num);
+          return (
+            <div className="action-row" key={g.num}>
+              <span>{g.short} · {members.length}</span>
+              <div>
+                {members.map(item => (
+                  <button key={item.num} disabled={!visible.includes(item)} aria-pressed={active === item}
+                    data-priority={item.priority} onClick={() => choose(item.num)}
+                    aria-label={'Recommendation ' + item.num + ', ' + item.priority + ', ' + item.improvementArea}>
+                    {item.num}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        );
-      })}
-      <div className="action-detail" aria-live="polite">
-        {active ? (
-          <>
-            <span className="annotation">Recommendation {active.num} · {active.priority === 'Not specified' ? 'Priority and timeframe unspecified' : active.priority + ' priority · ' + active.timeframe}</span>
-            <p>{active.text}</p>
-            <div>
-              <button disabled={!position} onClick={() => choose(visible[position - 1].num)}>← Previous</button>
-              <span>{position + 1} of {visible.length}</span>
-              <button disabled={position === visible.length - 1} onClick={() => choose(visible[position + 1].num)}>Next →</button>
-            </div>
-          </>
-        ) : <p>No action matches all three filters. Reset to see every recommendation.</p>}
-      </div>
+          );
+        })}
+        <div className="action-detail">
+          {active ? (
+            <>
+              <span className="annotation">Recommendation {active.num} · {active.priority === 'Not specified' ? 'Priority and timeframe unspecified' : active.priority + ' priority · ' + active.timeframe}</span>
+              <p>{active.text}</p>
+              <div>
+                <button disabled={!position} onClick={() => choose(visible[position - 1].num)}>← Previous</button>
+                <span>{position + 1} of {visible.length}</span>
+                <button disabled={position === visible.length - 1} onClick={() => choose(visible[position + 1].num)}>Next →</button>
+              </div>
+            </>
+          ) : <p>No action matches all three filters. Reset to see every recommendation.</p>}
+        </div>
+      </ScrollGuide>
       <details>
         <summary>Read all matching recommendations ({visible.length})</summary>
         <ol>{visible.map(item => <li key={item.num} value={item.num}>{item.text} <span className="annotation">{item.priority} · {item.timeframe}</span></li>)}</ol>
