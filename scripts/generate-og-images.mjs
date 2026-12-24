@@ -67,6 +67,45 @@ function buildInterFontFaceCss() {
 
 const INTER_FONT_CSS = buildInterFontFaceCss();
 
+/**
+ * Embed the cached next/font woff2 files for the Field Dossier fonts so the
+ * ID4D share card uses the same typography as the report page.
+ */
+function buildDossierFontFaceCss() {
+  const staticDir = join(ROOT, '.next', 'static');
+  const chunksDir = join(staticDir, existsSync(join(staticDir, 'css')) ? 'css' : 'chunks');
+  if (!existsSync(chunksDir)) return '';
+  const css = readdirSync(chunksDir)
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => readFileSync(join(chunksDir, file), 'utf8'))
+    .join('\n');
+
+  const faces = [];
+  for (const [family, weights] of [
+    ['Barlow Condensed', [500, 600, 700]],
+    ['Chivo', [400, 500, 600, 700]],
+    ['Space Mono', [400, 700]],
+  ]) {
+    for (const weight of weights) {
+      const face = css.split('@font-face').find((block) => {
+        const rule = block.split('}')[0];
+        return rule.includes('font-family:' + family + ';') &&
+          rule.includes('font-weight:' + weight + ';') &&
+          /unicode-range:u\+00(00-00ff|\?\?)/i.test(rule);
+      });
+      const file = face?.match(/media\/([\w.-]+\.woff2)/)?.[1];
+      if (!file) continue;
+      const fullPath = join(staticDir, 'media', file);
+      if (!existsSync(fullPath)) continue;
+      const base64 = readFileSync(fullPath).toString('base64');
+      faces.push(`@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${base64}) format('woff2');}`);
+    }
+  }
+  return faces.join('\n');
+}
+
+const DOSSIER_FONT_CSS = buildDossierFontFaceCss();
+
 const BASE_CSS = `
 ${INTER_FONT_CSS}
 :root {
@@ -179,7 +218,7 @@ function renderSiteCard() {
 
         <div style="display:flex;align-items:center;justify-content:space-between;padding-top:18px;border-top:1px solid var(--ink);">
           <span class="micro num" style="color:var(--muted);">Research &middot; Fieldwork &middot; Open Evidence</span>
-          <span class="micro" style="color:var(--ink);">problem-bankv2.vercel.app</span>
+          <span class="micro" style="color:var(--ink);">research.christex.foundation</span>
         </div>
       </div>
 
@@ -221,10 +260,10 @@ function renderSiteCard() {
 
 function renderLibraryCard() {
   const rows = [
-    { num: '01', sector: 'Economy', title: 'Gig Economy Feasibility Report', status: 'Published', tone: 'var(--oxblood)', upcoming: false },
-    { num: '02', sector: 'Infrastructure', title: 'Community Survey 2026', status: 'Published', tone: 'var(--infra)', upcoming: false },
-    { num: '03', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
-    { num: '04', sector: 'Infrastructure', title: 'Digital Identity', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
+    { num: '01', sector: 'Infrastructure', title: 'Community Survey 2026', status: 'Published', tone: 'var(--infra)', upcoming: false },
+    { num: '02', sector: 'Infrastructure', title: 'Sierra Leone ID4D Diagnostic', status: 'Published', tone: '#2F3A2C', upcoming: false },
+    { num: '03', sector: 'Economy', title: 'Gig Economy Feasibility Report', status: 'Published', tone: 'var(--emerald)', upcoming: false },
+    { num: '04', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
   ];
 
   return wrapHtml(`
@@ -250,12 +289,12 @@ function renderLibraryCard() {
 
           <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);padding-top:18px;gap:24px;">
             <div>
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">02</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">03</div>
               <div class="micro" style="color:var(--muted);margin-top:8px;">Entries Published</div>
             </div>
             <div style="border-left:1px solid var(--line);padding-left:24px;">
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">02</div>
-              <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Reports</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">01</div>
+              <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Report</div>
             </div>
           </div>
         </div>
@@ -283,7 +322,7 @@ function renderLibraryCard() {
 
       ${footerBar({
         leftText: 'Filter by Sector, Urgency, or Origin',
-        rightText: 'problem-bankv2.vercel.app/library',
+        rightText: 'research.christex.foundation/library',
       })}
     </div>
   `);
@@ -353,7 +392,7 @@ function renderGigEconomyCard() {
 
       ${footerBar({
         leftText: '700+ Surveys &middot; 50+ Interviews &middot; NatCA 2019&ndash;2023',
-        rightText: 'problem-bankv2.vercel.app/library/gig-economy-feasibility',
+        rightText: 'research.christex.foundation/library/gig-economy-feasibility',
       })}
     </div>
   `);
@@ -440,7 +479,7 @@ function renderCommunitySurveyCard() {
 
       ${footerBar({
         leftText: 'Preliminary Report &middot; English &amp; Krio Fieldwork',
-        rightText: 'problem-bankv2.vercel.app/library/community-needs-assessment',
+        rightText: 'research.christex.foundation/library/community-needs-assessment',
       })}
     </div>
   `);
@@ -495,10 +534,100 @@ function renderSuggestCard() {
 
       ${footerBar({
         leftText: 'Only the Topic is Required &middot; Private to Christex',
-        rightText: 'problem-bankv2.vercel.app/suggest',
+        rightText: 'research.christex.foundation/suggest',
       })}
     </div>
   `);
+}
+
+function renderDigitalIdentityCard() {
+  const dossierCss = `
+${DOSSIER_FONT_CSS}
+.dossier-card {
+  font-family: 'Chivo', sans-serif;
+  background: #EDE8DC;
+}
+.dossier-card h1, .dossier-card .dossier-display {
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+}
+.dossier-card .eyebrow, .dossier-card .micro {
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.12em;
+}
+.dossier-card .dossier-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #586150;
+}
+`;
+
+  const stats = [
+    { key: 'NIN coverage', value: '73%', note: '6.42M numbers issued to citizens' },
+    { key: 'National ID cards', value: '5%', note: '455,591 issued since January 2023' },
+    { key: 'Duplicates', value: '527K', note: '527,061 records in the register' },
+    { key: 'Card fee', value: '145 nLe', note: 'US$6.33 for a national ID card' },
+  ];
+
+  return wrapHtml(`
+    <div class="dossier-card" style="width:1200px;height:630px;display:flex;flex-direction:column;justify-content:space-between;padding:46px 64px 40px;position:relative;overflow:hidden;">
+      <!-- Field-survey contour underlay -->
+      <svg aria-hidden="true" viewBox="0 0 1200 630" style="position:absolute;inset:0;width:1200px;height:630px;opacity:0.18;pointer-events:none;">
+        <g fill="none" stroke="#6C7F8A" stroke-width="1">
+          ${Array.from({ length: 32 }, (_, i) => `<path transform="translate(${-i * 13} ${-i * 8})" d="M450 710 C 1300 340 820 80 1290 30 S 1670 300 1900 0" />`).join('')}
+        </g>
+      </svg>
+
+      <div style="position:absolute;top:0;left:0;right:0;height:6px;display:flex;">
+        <div style="flex:6;background:#2F3A2C;"></div>
+        <div style="flex:4;background:#D4662A;"></div>
+      </div>
+
+      <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:2px solid rgba(47,58,44,0.42);">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img src="${MARK_URI}" width="32" height="32" style="display:block;" alt="" />
+          <span class="eyebrow dossier-display" style="font-size:20px;font-weight:500;color:#2F3A2C;">Problem Bank</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span class="micro" style="padding:5px 10px;border:1px solid #2F3A2C;color:#2F3A2C;">Infrastructure</span>
+          <span class="micro" style="color:#586150;">October 2025</span>
+        </div>
+      </div>
+
+      <div style="position:relative;z-index:1;padding:18px 0 8px;">
+        <div class="dossier-label" style="color:#A94B1C;margin-bottom:12px;">World Bank ID4D / Sierra Leone</div>
+        <h1 class="dossier-display" style="font-size:76px;font-weight:500;letter-spacing:-0.02em;line-height:0.88;color:#2F3A2C;">
+          Sierra Leone<br />
+          <span style="color:#586751">ID4D Diagnostic</span>
+        </h1>
+        <p style="margin-top:20px;font-family:Georgia,serif;font-size:23px;line-height:1.5;color:#465044;max-width:960px;">
+          In 2024, an estimated 73% of Sierra Leone’s population had an identification number. Only 5% had a new national ID card.
+        </p>
+      </div>
+
+      <div style="position:relative;z-index:1;display:grid;grid-template-columns:repeat(4, 1fr);border-top:2px solid #2F3A2C;border-bottom:1px solid rgba(47,58,44,0.35);">
+        ${stats
+          .map(
+            (s, i) => `
+            <div style="padding:20px 22px;${i > 0 ? 'border-left:1px solid rgba(47,58,44,0.25);' : ''}">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="dossier-label">${s.key}</span>
+              </div>
+              <div class="num dossier-display" style="margin-top:8px;font-size:40px;font-weight:500;letter-spacing:-0.02em;line-height:1;color:#2F3A2C;">${s.value}</div>
+              <div style="margin-top:8px;font-family:'Chivo',sans-serif;font-size:13px;color:#465044;line-height:1.3;">${s.note}</div>
+            </div>`,
+          )
+          .join('')}
+      </div>
+
+      <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid rgba(47,58,44,0.35);color:#586150;">
+        <span class="micro num">79-Page Diagnostic · 23 Legal Indicators · 41 Recommendations</span>
+        <span class="micro" style="color:#2F3A2C;">research.christex.foundation/library/digital-identity</span>
+      </div>
+    </div>
+  `, dossierCss);
 }
 
 const CARDS = [
@@ -506,6 +635,7 @@ const CARDS = [
   { file: 'library.png', html: renderLibraryCard() },
   { file: 'gig-economy-feasibility.png', html: renderGigEconomyCard() },
   { file: 'community-needs-assessment.png', html: renderCommunitySurveyCard() },
+  { file: 'digital-identity.png', html: renderDigitalIdentityCard() },
   { file: 'suggest.png', html: renderSuggestCard() },
 ];
 
@@ -523,6 +653,7 @@ try {
   });
 
   for (const card of CARDS) {
+    if (process.argv[2] && card.file !== process.argv[2]) continue;
     const outPath = join(OUT_DIR, card.file);
     await page.setContent(card.html, { waitUntil: 'load' });
     await page.evaluate(async () => {

@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.TEST_URL || 'http://localhost:3000';
-const reports = ['community-needs-assessment', 'gig-economy-feasibility'];
+const reports = [
+  'community-needs-assessment',
+  'gig-economy-feasibility',
+  'digital-identity',
+  'ai-readiness-diagnostic',
+];
 const publicRoutes = ['/', '/library', '/suggest', '/terms', ...reports.map((s) => `/library/${s}`)];
 const checkedOgImages = new Set();
 
@@ -82,7 +87,7 @@ for (const path of [
 
 const sitemap = await (await fetch(new URL('/sitemap.xml', base))).text();
 const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname).sort();
-assert.deepEqual(paths, ['/', '/library', '/library/ai-readiness-diagnostic', ...reports.map((s) => `/library/${s}`), '/terms'].sort());
+assert.deepEqual(paths, ['/', '/library', ...reports.map((s) => `/library/${s}`), '/terms'].sort());
 const robots = await (await fetch(new URL('/robots.txt', base))).text();
 assert.match(robots, /Disallow: \/api\//);
 assert.match(robots, /Sitemap: https?:\/\/.*\/sitemap.xml/);
@@ -188,7 +193,13 @@ try {
   });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
+    if (msg.type() !== 'error') return;
+    // Vercel Web Analytics injects /_vercel/insights/script.js, which is only
+    // served on Vercel's platform. Locally it 404s; ignore that known noise.
+    const url = msg.location().url || '';
+    if (url.includes('/_vercel/insights/script.js')) return;
+    if (msg.text().includes('/_vercel/insights/script.js')) return;
+    consoleErrors.push(msg.text());
   });
   page.on('request', (request) => {
     if (new URL(request.url()).pathname.startsWith('/api/auth')) authRequests.push(request.url());
@@ -211,26 +222,20 @@ try {
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
   const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });
   const upcomingList = page.locator('ul[aria-label="Upcoming reports"]');
-  assert.ok(await upcomingList.evaluate((upcoming, published) =>
-    Boolean(published.compareDocumentPosition(upcoming) & Node.DOCUMENT_POSITION_FOLLOWING),
-    await shelf.elementHandle()), 'Upcoming reports follow published reports');
+  assert.equal(await upcomingList.count(), 0, 'No upcoming reports are accepting alerts');
+  const shelfTitles = await shelf.locator('h2').allInnerTexts();
+  assert.deepEqual(shelfTitles, [
+    'Community Survey 2026',
+    'Gig Economy Feasibility Report',
+    'Sierra Leone ID4D Diagnostic',
+    'AI Readiness Diagnostic',
+  ]);
   const aiLink = shelf.getByRole('link', { name: /AI Readiness Diagnostic/ });
   assert.equal(await aiLink.getAttribute('href'), '/library/ai-readiness-diagnostic');
-  assert.match(await aiLink.innerText(), /^№\s*03\b/);
-  assert.equal(await upcomingList.getByRole('heading', { name: 'AI Readiness Diagnostic' }).count(), 0);
+  assert.match(await aiLink.innerText(), /^№\s*04\b/);
   await aiLink.click();
   await page.waitForURL(new URL('/library/ai-readiness-diagnostic', base).href);
   assert.ok(await page.getByRole('heading', { level: 1, name: 'AI Readiness Diagnostic' }).isVisible());
-  await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
-  const heading = upcomingList.getByRole('heading', { name: 'Digital Identity' });
-  assert.ok(await heading.isVisible(), 'Digital Identity is still upcoming');
-  assert.equal(await heading.evaluate((el) => Boolean(el.closest('a'))), false, 'Upcoming title is not a link');
-  const notifyButtons = upcomingList.getByRole('button', { name: 'Notify me when published' });
-  assert.equal(await notifyButtons.count(), 1, 'One upcoming notification button renders');
-  await notifyButtons.click();
-  const dialog = page.getByRole('dialog');
-  assert.match(await dialog.innerText(), /Digital Identity/);
-  await dialog.getByRole('button', { name: 'Close notification signup' }).click();
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Library fits ${width}px`);

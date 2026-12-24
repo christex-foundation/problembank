@@ -37,7 +37,7 @@ const PATHWAYS = [
 export function AiPathwayExplorer() {
   return (
     <div>
-      <header className={styles.pathwayOpening}>
+      <div className={styles.pathwayOpening}>
         <div className={styles.pathwayLead}>
           <h2 id="pathway-title">Use what exists. Adapt where needed.</h2>
           <p>The World Bank recommends using existing AI tools in Sierra Leone and tailoring them to local languages, data, and workflows where needed.</p>
@@ -62,17 +62,17 @@ export function AiPathwayExplorer() {
             </ul>
           </div>
         </figure>
-      </header>
+      </div>
       <div className={styles.pathwayLedger}>
         {PATHWAYS.map((pathway) => (
           <section key={pathway.name} aria-labelledby={`pathway-${pathway.name}`} className={styles.pathwayRow}>
-            <header className={styles.pathwayHeading}>
+            <div className={styles.pathwayHeading}>
               <h3 id={`pathway-${pathway.name}`}>{pathway.name}</h3>
               <p>{pathway.priority}</p>
               <dl className={styles.pathwayCost}>
                 <dt>Relative cost</dt><dd>{pathway.cost}</dd>
               </dl>
-            </header>
+            </div>
             <div className={styles.pathwayExplanation}>
               <p>{pathway.definition}</p>
               <p>{pathway.relevance}</p>

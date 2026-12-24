@@ -23,10 +23,10 @@ export function AiConnectivity({ children }: { children: ReactNode }) {
   return (
     <div className={styles.story}>
       <figure className={styles.scene} aria-labelledby="connectivity-scene-title">
-        <header>
+        <div>
           <h3 id="connectivity-scene-title">Follow the signal.</h3>
           <p>Imagine a health worker opening an online tool at a rural clinic. Three things have to go right before the tool can answer.</p>
-        </header>
+        </div>
         <AiSignalSteps>
           <li>
             <svg viewBox="0 0 240 158" aria-hidden="true">

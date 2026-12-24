@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './AiReadiness.module.css';
 
 const THEMES = ['Rules', 'Records', 'Staff', 'Access'] as const;
@@ -13,8 +13,49 @@ export type Dependency = {
 };
 
 export function AiDependencyMap({ dependencies }: { dependencies: readonly Dependency[] }) {
-  const [selected, setSelected] = useState(dependencies.find((item) => item.theme === 'Access')!);
-  const [trace, setTrace] = useState(false);
+  const figureRef = useRef<HTMLElement>(null);
+  const [selected, setSelected] = useState<Dependency>(() => dependencies.find((item) => item.theme === THEMES[0])!);
+  const [traceKey, setTraceKey] = useState(0);
+  const [manual, setManual] = useState(false);
+  const [guidedActive, setGuidedActive] = useState(false);
+
+  // Replay the trace whenever the selected chain changes (scroll or keyboard).
+  // Reduced motion suppresses the animation in CSS.
+  useEffect(() => {
+    setTraceKey((key) => key + 1);
+  }, [selected]);
+
+  // Demonstrate one dependency chain per theme automatically as readers scroll,
+  // unless the reader has taken manual control.
+  useEffect(() => {
+    const figure = figureRef.current;
+    if (!figure || manual) {
+      setGuidedActive(false);
+      return;
+    }
+    setGuidedActive(true);
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = figure.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.75 - rect.top) / Math.max(1, rect.height)));
+      const theme = THEMES[Math.min(THEMES.length - 1, Math.floor(progress * THEMES.length))];
+      setSelected((previous) => previous.theme === theme ? previous : dependencies.find((item) => item.theme === theme) ?? previous);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [dependencies, manual]);
+
   const actions = dependencies.filter(({ theme }) => theme === selected.theme);
   const start = (actions.indexOf(selected) + 0.5) * 100 / actions.length;
   const routes = selected.outcomes.map((_, index) => {
@@ -22,31 +63,42 @@ export function AiDependencyMap({ dependencies }: { dependencies: readonly Depen
     return `M0 ${start} C47 ${start} 53 ${end} 100 ${end}`;
   });
 
-  function select(item: Dependency, animate: boolean) {
+  function select(item: Dependency) {
+    setManual(true);
     setSelected(item);
-    setTrace(animate);
   }
 
   return (
-    <figure className={styles.dependencyMap} aria-labelledby="dependency-map-caption">
+    <figure ref={figureRef} className={styles.dependencyMap} aria-labelledby="dependency-map-caption">
       <figcaption id="dependency-map-caption">Dependency map</figcaption>
       <div className={styles.dependencyFilters} role="group" aria-label="Dependency theme">
         {THEMES.map((theme) => (
           <button key={theme} type="button" aria-pressed={theme === selected.theme}
             onClick={(event) => {
-              if (theme !== selected.theme) select(dependencies.find((item) => item.theme === theme)!, event.detail > 0);
+              if (theme !== selected.theme) select(dependencies.find((item) => item.theme === theme)!);
             }}>
             {theme}
           </button>
         ))}
+        {manual && (
+          <button type="button" className={styles.dependencyResume} onClick={() => setManual(false)}>
+            Resume guided sequence
+          </button>
+        )}
       </div>
 
+      <p className={styles.dependencyMode}>
+        {guidedActive
+          ? 'Follow one chain per theme as you scroll, or choose any prerequisite below.'
+          : 'Manual selection — choose any theme and prerequisite.'}
+      </p>
+
       <div className={styles.dependencyStage}>
-        <p className={styles.dependencyActionLabel} id="dependency-action-label">Choose a prerequisite</p>
+        <p className={styles.dependencyActionLabel} id="dependency-action-label">Prerequisite</p>
         <div className={styles.dependencyActions} role="group" aria-labelledby="dependency-action-label">
           {actions.map((item) => (
             <button key={item.action} type="button" aria-pressed={item === selected}
-              onClick={(event) => select(item, event.detail > 0)}>
+              onClick={() => select(item)}>
               {item.action}
             </button>
           ))}
@@ -55,8 +107,8 @@ export function AiDependencyMap({ dependencies }: { dependencies: readonly Depen
         <div className={styles.dependencyRoutes} aria-hidden="true">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
             {routes.map((route) => <path key={route} d={route} vectorEffect="non-scaling-stroke" />)}
-            {trace && (
-              <g key={selected.action} className={styles.dependencyTrace}>
+            {traceKey > 0 && (
+              <g key={traceKey} className={styles.dependencyTrace}>
                 {routes.map((route) => <path key={route} d={route} vectorEffect="non-scaling-stroke" />)}
               </g>
             )}

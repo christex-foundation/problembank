@@ -26,11 +26,11 @@ export function PeerBarChart({
   const limit = max ?? Math.max(...data.map((d) => d.value));
   return (
     <figure className={styles.peerChart} aria-labelledby={id}>
-      <header>
+      <div>
         <h3 id={id}>{title}</h3>
         <p>{subtitle}</p>
         <strong>{caveat}</strong>
-      </header>
+      </div>
       <ul role="list">
         {data.map((d) => (
           <li key={d.label}>

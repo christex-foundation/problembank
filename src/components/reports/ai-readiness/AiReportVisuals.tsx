@@ -51,7 +51,15 @@ export function ReadinessLandscape() {
 export function AccessChart() {
   return (
     <figure className={styles.accessChart} aria-label="4G population coverage: approximately 82 percent. Internet use: 25.1 percent. Both indicators refer to 2024; they are not a tracked cohort.">
-      <figcaption>Separate indicators, not a tracked group. Each full square represents 1% of the population; the final filled square may be partial.</figcaption>
+      <figcaption>
+        Each full square represents 1% of the population; the final filled square may be partial.
+        Sources: <abbr title="International Telecommunication Union">ITU</abbr> via World Bank
+        Data360 (4G coverage, 2024) and World Bank WDI (internet use, 2024; Figure 5.1, 25.1%) —
+        separate indicators, not a tracked group. The 3.29 million adults living inside coverage who
+        do not use the internet come from World Bank staff calculations based on the Global Findex
+        2025, which uses a different adult population base and coverage measure (Table 1.1; PDF
+        p. 59, printed p. 41, footnote 12).
+      </figcaption>
       <div className={styles.populationComparison}>
         {[
           { label: 'Within 4G coverage', value: 82, display: '≈82%', className: styles.coveragePopulation },
@@ -65,7 +73,7 @@ export function AccessChart() {
                 const x = index % 20 * 20;
                 const y = Math.floor(index / 20) * 20;
                 const share = Math.max(0, Math.min(1, indicator.value - index));
-                return <g key={index}><rect x={x} y={y} width="12" height="12" className={styles.populationEmpty} /><rect x={x} y={y} width={12 * share} height="12" fill="currentColor" /></g>;
+                return <g key={index}><rect x={x} y={y} width="12" height="12" className={styles.populationEmpty} /><rect x={x} y={y} width={12 * share} height="12" fill="currentColor" className={styles.populationFill} /></g>;
               })}
             </svg>
           </div>

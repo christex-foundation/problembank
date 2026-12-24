@@ -48,24 +48,26 @@ const catalogRes = await fetch(new URL('/api/library', base));
 assert.equal(catalogRes.status, 200, 'GET /api/library status');
 assert.equal(catalogRes.headers.get('access-control-allow-origin'), '*', 'GET /api/library CORS');
 const catalog = await catalogRes.json();
-assert.equal(catalog.count, 3, 'Published entry count');
-assert.equal(catalog.upcomingCount, 1, 'Upcoming report count');
+assert.equal(catalog.count, 4, 'Published entry count');
+assert.equal(catalog.upcomingCount, 0, 'Upcoming report count');
 assert.deepEqual(
-  catalog.entries.map((e) => e.slug).sort(),
-  ['ai-readiness-diagnostic', 'community-needs-assessment', 'gig-economy-feasibility'],
+  catalog.entries.map((e) => e.slug),
+  [
+    'community-needs-assessment',
+    'gig-economy-feasibility',
+    'digital-identity',
+    'ai-readiness-diagnostic',
+  ],
 );
-assert.deepEqual(
-  catalog.upcoming.map((u) => u.id).sort(),
-  ['digital-identity'],
-);
+assert.deepEqual(catalog.upcoming, []);
 for (const entry of catalog.entries) {
   assert.ok(entry.title && entry.summary && entry.sector && entry.urgency && entry.origin);
   assert.ok(entry.url.endsWith(`/library/${entry.slug}`), `Canonical URL for ${entry.slug}`);
   assert.ok(entry.apiUrl.endsWith(`/api/library/${entry.slug}`), `API URL for ${entry.slug}`);
-  const hasStructuredReport = entry.slug !== 'ai-readiness-diagnostic';
-  assert.equal(entry.hasStructuredReport, hasStructuredReport, `Structured report flag for ${entry.slug}`);
-  assert.equal(entry.headline.length > 0, hasStructuredReport, `Headline stats for ${entry.slug}`);
+  assert.equal(entry.hasStructuredReport, true, `Structured report flag for ${entry.slug}`);
+  assert.ok(entry.headline.length > 0, `Headline stats for ${entry.slug}`);
 }
+assert.equal(catalog.origin, 'https://research.christex.foundation', 'Canonical site origin');
 
 const economyRes = await fetch(new URL('/api/library?sector=economy', base));
 assert.equal(economyRes.status, 200);
@@ -76,14 +78,18 @@ assert.equal(economy.upcoming.length, 0);
 const criticalRes = await fetch(new URL('/api/library?urgency=critical', base));
 assert.equal(criticalRes.status, 200);
 const critical = await criticalRes.json();
-assert.deepEqual(critical.entries.map((e) => e.slug), ['ai-readiness-diagnostic', 'community-needs-assessment']);
-assert.equal(critical.upcoming.length, 1);
+assert.deepEqual(critical.entries.map((e) => e.slug), [
+  'community-needs-assessment',
+  'digital-identity',
+  'ai-readiness-diagnostic',
+]);
+assert.equal(critical.upcoming.length, 0);
 
 const searchKroobay = await (await fetch(new URL('/api/library?q=Kroobay', base))).json();
 assert.deepEqual(searchKroobay.entries.map((e) => e.slug), ['community-needs-assessment']);
 
 const searchNassit = await (await fetch(new URL('/api/library?q=NASSIT', base))).json();
-assert.deepEqual(searchNassit.entries.map((e) => e.slug), ['gig-economy-feasibility']);
+assert.deepEqual(searchNassit.entries.map((e) => e.slug).sort(), ['digital-identity', 'gig-economy-feasibility']);
 
 const searchEmpty = await (await fetch(new URL('/api/library?q=zzz-no-such-match-xyz', base))).json();
 assert.equal(searchEmpty.count, 0);
@@ -129,11 +135,26 @@ const cnaJsonText = JSON.stringify(cna);
 assert.doesNotMatch(cnaJsonText, /bg-accent/, 'No Tailwind UI classes in API payload');
 assert.doesNotMatch(cnaJsonText, /Enumerator Name|Respondent Age/, 'No raw responses.tsv leakage');
 
+const id4dRes = await fetch(new URL('/api/library/digital-identity', base));
+assert.equal(id4dRes.status, 200);
+assert.equal(id4dRes.headers.get('access-control-allow-origin'), '*');
+const id4d = await id4dRes.json();
+assert.equal(id4d.entry.slug, 'digital-identity');
+assert.equal(id4d.report.headline.length, 4, 'ID4D cover strip has four headline figures');
+assert.equal(id4d.report.roadmap.goals.length, 4, 'ID4D roadmap preserves all 4 strategic goals');
+assert.equal(id4d.report.roadmap.recommendations.length, 41, 'ID4D roadmap preserves all 41 recommendations');
+assert.equal('arcPct' in id4d.report.headline[0], false, 'UI presentation tokens stripped');
+const id4dJsonText = JSON.stringify(id4d);
+assert.doesNotMatch(id4dJsonText, /bg-accent|text-accent|md:grid-cols/, 'No Tailwind UI classes in API payload');
+
 const missingRes = await fetch(new URL('/api/library/nonexistent-slug', base));
 assert.equal(missingRes.status, 404);
 const missing = await missingRes.json();
 assert.ok(missing.availableSlugs.includes('gig-economy-feasibility'));
 assert.ok(missing.availableSlugs.includes('community-needs-assessment'));
+assert.ok(missing.availableSlugs.includes('digital-identity'));
+assert.ok(missing.availableSlugs.includes('ai-readiness-diagnostic'));
+assert.deepEqual(missing.upcomingIds, []);
 assert.equal(missing.upcomingMatch, undefined);
 
 const aiRes = await fetch(new URL('/api/library/ai-readiness-diagnostic', base));
@@ -141,12 +162,12 @@ assert.equal(aiRes.status, 200);
 const ai = await aiRes.json();
 assert.equal(ai.entry.slug, 'ai-readiness-diagnostic');
 assert.equal(ai.citation.organization, 'World Bank');
-
-const upcomingSlugRes = await fetch(new URL('/api/library/digital-identity', base));
-assert.equal(upcomingSlugRes.status, 404);
-const upcomingSlug = await upcomingSlugRes.json();
-assert.equal(upcomingSlug.upcomingMatch?.id, 'digital-identity');
-assert.equal(upcomingSlug.upcomingMatch?.title, 'Digital Identity');
+assert.equal(ai.citation.date, '2026');
+assert.equal(ai.report.headline.length, 3, 'AI readiness cover strip has three headline figures');
+assert.equal(ai.report.methodStages.length, 4, 'AI readiness methodology has four stages');
+assert.equal(ai.report.benchmarks.length, 3, 'AI readiness has three Context benchmarks');
+assert.equal(ai.report.useCases.length, 3, 'AI readiness has three illustrative use cases');
+assert.match(ai.report.citation, /World Bank\. 2026\. Sierra Leone AI Readiness Diagnostic\. © World Bank\./);
 
 // Retired sub-path under /api/library/ still returns 404.
 assert.equal((await fetch(new URL('/api/library/retired/build-registry', base))).status, 404);
@@ -170,6 +191,8 @@ assert.match(llmsFullRes.headers.get('content-type') || '', /^text\/plain\b/i);
 const llmsFull = await llmsFullRes.text();
 assert.match(llmsFull, /Community Survey 2026/);
 assert.match(llmsFull, /Gig Economy Feasibility Report/);
+assert.match(llmsFull, /Sierra Leone ID4D Diagnostic/);
+assert.match(llmsFull, /527,061/);
 assert.match(llmsFull, /Kroobay/);
 assert.match(llmsFull, /\$0\.71/);
 assert.match(llmsFull, /AI Readiness Diagnostic/);
@@ -231,7 +254,7 @@ assert.match(helpOut.stdout, /Problem Bank CLI/);
 const listOut = await runCli(['list', '--json']);
 assert.equal(listOut.code, 0, `CLI list exits 0: ${listOut.stderr}`);
 const listJson = JSON.parse(listOut.stdout);
-assert.equal(listJson.count, 3);
+assert.equal(listJson.count, 4);
 
 const searchOut = await runCli(['search', 'Kroobay', '--json']);
 assert.equal(searchOut.code, 0, `CLI search exits 0: ${searchOut.stderr}`);
@@ -239,11 +262,15 @@ assert.deepEqual(JSON.parse(searchOut.stdout).entries.map((e) => e.slug), ['comm
 
 const upcomingOut = await runCli(['upcoming', '--json']);
 assert.equal(upcomingOut.code, 0);
-assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 1);
+assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 0);
 
 const getOut = await runCli(['get', 'gig-economy-feasibility', '--json']);
 assert.equal(getOut.code, 0, `CLI get exits 0: ${getOut.stderr}`);
 assert.equal(JSON.parse(getOut.stdout).entry.slug, 'gig-economy-feasibility');
+
+const id4dGetOut = await runCli(['get', 'digital-identity', '--json']);
+assert.equal(id4dGetOut.code, 0, `CLI get digital-identity exits 0: ${id4dGetOut.stderr}`);
+assert.equal(JSON.parse(id4dGetOut.stdout).entry.slug, 'digital-identity');
 
 const unknownOut = await runCli(['get', 'does-not-exist']);
 assert.equal(unknownOut.code, 1, 'CLI unknown slug exits 1');
@@ -251,10 +278,9 @@ assert.match(unknownOut.stderr, /No published library entry found/);
 assert.match(unknownOut.stderr, /gig-economy-feasibility/);
 assert.doesNotMatch(unknownOut.stderr, /at async|Error: Error:/, 'No raw stack trace');
 
-const upcomingGetOut = await runCli(['get', 'digital-identity']);
-assert.equal(upcomingGetOut.code, 1, 'CLI upcoming slug exits 1 with helpful hint');
-assert.match(upcomingGetOut.stderr, /upcoming report/i);
-assert.match(upcomingGetOut.stderr, /Digital Identity/);
+const aiGetOut = await runCli(['get', 'ai-readiness-diagnostic', '--json']);
+assert.equal(aiGetOut.code, 0, `CLI get ai-readiness-diagnostic exits 0: ${aiGetOut.stderr}`);
+assert.equal(JSON.parse(aiGetOut.stdout).entry.slug, 'ai-readiness-diagnostic');
 
 const healthOut = await runCli(['health', '--json']);
 assert.equal(healthOut.code, 0);
@@ -276,15 +302,9 @@ assert.equal(suggestDryJson.dryRun, true);
 assert.equal(suggestDryJson.payload.topic, 'Coastal cold-chain storage');
 
 const subscribeDry = await runCli(['subscribe', '--report-id', 'digital-identity', '--email', 'reader@example.com', '--json']);
-assert.equal(subscribeDry.code, 0, `CLI subscribe dry-run exits 0: ${subscribeDry.stderr}`);
-const subscribeDryJson = JSON.parse(subscribeDry.stdout);
-assert.equal(subscribeDryJson.dryRun, true);
-assert.equal(subscribeDryJson.reportTitle, 'Digital Identity');
-
-const subscribeBadId = await runCli(['subscribe', '--report-id', 'not-upcoming', '--email', 'reader@example.com']);
-assert.equal(subscribeBadId.code, 1);
-assert.match(subscribeBadId.stderr, /Unknown upcoming reportId/);
-assert.match(subscribeBadId.stderr, /digital-identity/);
+assert.equal(subscribeDry.code, 1, 'CLI subscribe exits 1 when no upcoming reports are active');
+assert.match(subscribeDry.stderr, /Unknown upcoming reportId/);
+assert.match(subscribeDry.stderr, /Active upcoming reports: none/);
 
 // Offline case returns a plain human-readable message rather than a stack trace.
 const offlineOut = await runCli(['list'], { PROBLEM_BANK_BASE_URL: 'http://127.0.0.1:1' });

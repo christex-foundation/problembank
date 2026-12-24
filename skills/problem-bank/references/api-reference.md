@@ -1,6 +1,6 @@
 # Problem Bank Public API Reference
 
-Base URL: `https://problem-bankv2.vercel.app` (override with `PROBLEM_BANK_BASE_URL` for local dev or another deployment).
+Base URL: `https://research.christex.foundation` (override with `PROBLEM_BANK_BASE_URL` for local dev or another deployment).
 
 All endpoints below are public and require **no authentication**.
 
@@ -26,9 +26,9 @@ Returns all published library entries and upcoming reports, with optional filter
 
 ```json
 {
-  "origin": "https://problem-bankv2.vercel.app",
-  "count": 3,
-  "upcomingCount": 1,
+  "origin": "https://research.christex.foundation",
+  "count": 4,
+  "upcomingCount": 0,
   "entries": [
     {
       "id": "lib-community-needs-assessment",
@@ -40,8 +40,8 @@ Returns all published library entries and upcoming reports, with optional filter
       "urgencyLabel": "Critical",
       "origin": "research",
       "publishedAt": "2026-05-20",
-      "url": "https://problem-bankv2.vercel.app/library/community-needs-assessment",
-      "apiUrl": "https://problem-bankv2.vercel.app/api/library/community-needs-assessment",
+      "url": "https://research.christex.foundation/library/community-needs-assessment",
+      "apiUrl": "https://research.christex.foundation/api/library/community-needs-assessment",
       "hasStructuredReport": true,
       "headline": [{ "key": "Water", "stat": "~7 in 10", "note": "named water or sanitation, every group" }],
       "kitUrl": null,
@@ -49,31 +49,20 @@ Returns all published library entries and upcoming reports, with optional filter
       "infographicUrl": null
     }
   ],
-  "upcoming": [
-    {
-      "id": "digital-identity",
-      "title": "Digital Identity",
-      "summary": "How people in Sierra Leone could prove who they are online and choose what personal information they share.",
-      "sector": "Infrastructure",
-      "urgency": "critical",
-      "urgencyLabel": "Critical",
-      "subscribeEndpoint": "https://problem-bankv2.vercel.app/api/report-subscriptions",
-      "pageUrl": "https://problem-bankv2.vercel.app/library"
-    }
-  ],
+  "upcoming": []
   "filters": {
     "availableSectors": ["Economy", "Health", "Education", "Agriculture", "Finance", "Logistics", "Energy", "Infrastructure", "Other"],
     "availableUrgencies": ["critical", "high", "medium", "low"],
     "applied": { "sector": null, "urgency": null, "q": null }
   },
   "endpoints": {
-    "library": "https://problem-bankv2.vercel.app/api/library",
-    "entryTemplate": "https://problem-bankv2.vercel.app/api/library/{slug}",
-    "suggestions": "https://problem-bankv2.vercel.app/api/suggestions",
-    "reportSubscriptions": "https://problem-bankv2.vercel.app/api/report-subscriptions",
-    "health": "https://problem-bankv2.vercel.app/api/health",
-    "llmsTxt": "https://problem-bankv2.vercel.app/llms.txt",
-    "llmsFullTxt": "https://problem-bankv2.vercel.app/llms-full.txt"
+    "library": "https://research.christex.foundation/api/library",
+    "entryTemplate": "https://research.christex.foundation/api/library/{slug}",
+    "suggestions": "https://research.christex.foundation/api/suggestions",
+    "reportSubscriptions": "https://research.christex.foundation/api/report-subscriptions",
+    "health": "https://research.christex.foundation/api/health",
+    "llmsTxt": "https://research.christex.foundation/llms.txt",
+    "llmsFullTxt": "https://research.christex.foundation/llms-full.txt"
   }
 }
 ```
@@ -90,14 +79,14 @@ Returns full catalog metadata, citation metadata, and the curated structured rep
 
 ```json
 {
-  "origin": "https://problem-bankv2.vercel.app",
+  "origin": "https://research.christex.foundation",
   "entry": { "...same shape as /api/library entries[] item..." },
   "citation": {
     "title": "Gig Economy Feasibility Report",
     "organization": "Ministry of Communication, Technology & Innovation (MoCTI), Government of Sierra Leone",
     "date": "April 2025",
     "status": "National feasibility study",
-    "url": "https://problem-bankv2.vercel.app/library/gig-economy-feasibility"
+    "url": "https://research.christex.foundation/library/gig-economy-feasibility"
   },
   "report": { "...full curated structured figures, methodology, tables, quotes, recommendations..." }
 }
@@ -111,13 +100,13 @@ Note: If a future entry has not yet been given a bespoke structured report modul
 {
   "error": "Library entry not found.",
   "slug": "missing-report",
-  "availableSlugs": ["ai-readiness-diagnostic", "community-needs-assessment", "gig-economy-feasibility"],
-  "upcomingIds": ["digital-identity"],
-  "hint": "Fetch GET https://problem-bankv2.vercel.app/api/library to list all published entries and upcoming reports."
+  "availableSlugs": ["community-needs-assessment", "gig-economy-feasibility", "digital-identity", "ai-readiness-diagnostic"],
+  "upcomingIds": [],
+  "hint": "Fetch GET https://research.christex.foundation/api/library to list all published entries and upcoming reports."
 }
 ```
 
-If `{slug}` matches an upcoming report ID (for example `digital-identity`), the `404` payload also includes an `upcomingMatch` object with its title, summary, and subscription instructions.
+If `{slug}` matches an active upcoming report ID, the `404` payload also includes an `upcomingMatch` object with its title, summary, and subscription instructions.
 
 ---
 
@@ -156,7 +145,7 @@ Submits a private research topic suggestion to Christex Foundation's Airtable re
 **`curl` example (run only after user confirmation):**
 
 ```bash
-curl -sS -X POST "https://problem-bankv2.vercel.app/api/suggestions" \
+curl -sS -X POST "https://research.christex.foundation/api/suggestions" \
   -H "Content-Type: application/json" \
   -d '{"topic":"Clean cold-chain storage for artisanal fishers","elaboration":"Investigate post-harvest losses along coastal landing sites in Western Area."}'
 ```
@@ -179,9 +168,9 @@ Subscribes an email address to receive a publication notice when an upcoming rep
 **`curl` example (run only after user confirmation):**
 
 ```bash
-curl -sS -X POST "https://problem-bankv2.vercel.app/api/report-subscriptions" \
+curl -sS -X POST "https://research.christex.foundation/api/report-subscriptions" \
   -H "Content-Type: application/json" \
-  -d '{"email":"reader@example.com","reportId":"digital-identity"}'
+  -d '{"email":"reader@example.com","reportId":"<active-upcoming-report-id>"}'
 ```
 
 **Status codes:** `200` (`{ "ok": true }`), `400` (invalid email or inactive `reportId`), `403`, `413`, `415`, `429`, `503`, `504` (**do not auto-retry**).

@@ -1,11 +1,13 @@
+import { aiReadinessReport } from '@/data/reports/ai-readiness-diagnostic';
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
+import { digitalIdentityReport } from '@/data/reports/digital-identity';
 import { gigEconomyReport } from '@/data/reports/gig-economy-feasibility';
 import {
   SAMPLE_LIBRARY_ENTRIES,
   type Origin,
   type SampleLibraryEntry,
 } from '@/data/sampleLibraryEntries';
-import { UPCOMING_REPORTS } from '@/data/upcomingReports';
+import { UPCOMING_REPORTS, type UpcomingReport } from '@/data/upcomingReports';
 import { SECTORS, URGENCY_LABELS, type Sector, type UrgencyKey } from '@/lib/enums';
 import { getSiteOrigin } from '@/lib/site';
 
@@ -460,16 +462,168 @@ function buildGigEconomyStructured(): StructuredReportRecord {
   };
 }
 
+function buildDigitalIdentityStructured(): StructuredReportRecord {
+  const headline: PublicHeadlineStat[] = digitalIdentityReport.headline.map((h) => ({
+    key: h.key,
+    stat: h.stat,
+    note: h.note,
+  }));
+
+  const data = {
+    slug: digitalIdentityReport.slug,
+    eyebrow: digitalIdentityReport.eyebrow,
+    programme: digitalIdentityReport.programme,
+    title: digitalIdentityReport.title,
+    date: digitalIdentityReport.date,
+    status: digitalIdentityReport.status,
+    lede: digitalIdentityReport.lede,
+    headline,
+    context: digitalIdentityReport.context,
+    legal: digitalIdentityReport.legal,
+    institutions: digitalIdentityReport.institutions,
+    journeys: digitalIdentityReport.journeys,
+    architecture: digitalIdentityReport.architecture,
+    publicSystems: digitalIdentityReport.publicSystems,
+    exclusion: {
+      fees: digitalIdentityReport.exclusion.fees.map(({ service, localFee, usdApprox, note }) => ({
+        service,
+        localFee,
+        usdApprox,
+        note,
+      })),
+      barriers: digitalIdentityReport.exclusion.barriers,
+    },
+    sectors: digitalIdentityReport.sectors,
+    roadmap: digitalIdentityReport.roadmap,
+    acronyms: digitalIdentityReport.acronyms.map(([acronym, meaning]) => ({ acronym, meaning })),
+    references: digitalIdentityReport.references,
+    colophon: digitalIdentityReport.colophon,
+  };
+
+  const toMarkdown = (canonicalUrl: string): string => {
+    const c = digitalIdentityReport.context;
+    const lines: string[] = [
+      `## ${digitalIdentityReport.title}`,
+      '',
+      `- **Slug:** \`${digitalIdentityReport.slug}\``,
+      `- **Source:** ${digitalIdentityReport.eyebrow} (${digitalIdentityReport.programme})`,
+      `- **Date:** ${digitalIdentityReport.date} (${digitalIdentityReport.status})`,
+      `- **URL:** ${canonicalUrl}`,
+      '',
+      digitalIdentityReport.lede,
+      '',
+      `Authors: ${digitalIdentityReport.colophon.authors}. ${digitalIdentityReport.colophon.timeline}.`,
+      '',
+      '### Registration milestones',
+      ...c.timeline.map((m) => `- **${m.year} · ${m.title}** ${m.detail}`),
+      '',
+      '### Headline Figures',
+      ...headline.map((h) => `- **${h.key}:** ${h.stat} — ${h.note}`),
+      '',
+      '### Coverage Reality & Annex 3 Raw NCRA 2024 Data',
+      `- Population (2023 UN): ${c.population2023.toLocaleString('en-US')} (Female: ${c.populationFemale.toLocaleString('en-US')}, Male: ${c.populationMale.toLocaleString('en-US')})`,
+      `- Valid Citizen NINs (deduplicated): ${c.citizenNins.toLocaleString('en-US')} (73% Findex admin coverage)`,
+      `- Total NCRA Records: ${c.totalRecords.toLocaleString('en-US')} (Female: ${c.totalRecordsFemale.toLocaleString('en-US')}, Male: ${c.totalRecordsMale.toLocaleString('en-US')}); Duplicates: ${c.duplicates.toLocaleString('en-US')}; Non-citizens: ${c.nonCitizens.total.toLocaleString('en-US')}`,
+      `- National ID cards issued since January 2023: ${c.nidCards.total.toLocaleString('en-US')} (Female: ${c.nidCards.female.toLocaleString('en-US')}, Male: ${c.nidCards.male.toLocaleString('en-US')}); ECOWAS Cards: ${c.ecowasCards.total.toLocaleString('en-US')} (Female: ${c.ecowasCards.female.toLocaleString('en-US')}, Male: ${c.ecowasCards.male.toLocaleString('en-US')})`,
+      ...c.ageBrackets.map(
+        (b) =>
+          `- **${b.label}** (${b.capture}): ${b.total.toLocaleString('en-US')} (F: ${b.female.toLocaleString('en-US')}, M: ${b.male.toLocaleString('en-US')})`,
+      ),
+      `- ${c.genderNote}`,
+      ...c.methodologies.map((m) => `- **${m.source} (${m.metric}):** ${m.value} — ${m.basis}. ${m.note}`),
+      '',
+      '### Legal Gap Audit (23 Global Good Practices — Table 3 & Annex 2)',
+      `- 2016 Civil Registration Act: 3 Fully Reflected, 6 Partially Reflected, 14 Not Reflected.`,
+      `- If Proposed Amendments Pass: 6 Fully Reflected, 3 Partially Reflected, 1 Not Reflected (Independent Institutional Oversight), 13 No Amendment Proposed.`,
+      ...digitalIdentityReport.legal.indicators.map(
+        (i) =>
+          `- **${i.code} [${i.pillar}] ${i.practice}:** 2016=${i.status2016}, Amended=${i.statusAmended}. Gap: ${i.remainingGap}`,
+      ),
+      '',
+      '### Ten Public Identity Systems',
+      ...digitalIdentityReport.publicSystems.map(
+        (s) => `- **${s.name} (${s.agency} · ${s.integration}):** ${s.scale}. ${s.detail} Gap: ${s.risk}`,
+      ),
+      '',
+      '### Fees & Exclusion Barriers',
+      ...digitalIdentityReport.exclusion.fees.map(
+        (f) => `- **${f.service}:** ${f.localFee} (${f.usdApprox}) — ${f.note}`,
+      ),
+      ...digitalIdentityReport.exclusion.barriers.map(
+        (b) => `- **${b.title} (${b.stat}):** ${b.body}`,
+      ),
+      '',
+      '### Priority Sector Use Cases',
+      ...digitalIdentityReport.sectors.map(
+        (sec) => `- **${sec.label}:** ${sec.headline} ${sec.lede} Momentum: ${sec.momentum}`,
+      ),
+      '',
+      '### Actionable Roadmap (41 Recommendations — Table 9 & §5.1–5.4)',
+      ...digitalIdentityReport.roadmap.recommendations.map(
+        (r) =>
+          `- **REC-${String(r.num).padStart(2, '0')} [Goal ${r.goalNum} · ${r.priority} · ${r.timeframe}]:** ${r.text}`,
+      ),
+    ];
+    return lines.join('\n');
+  };
+
+  return {
+    slug: digitalIdentityReport.slug,
+    organization: 'World Bank (ID4D) in collaboration with MoCTI, NCRA & SLDTP',
+    date: digitalIdentityReport.date,
+    status: digitalIdentityReport.status,
+    headline,
+    data,
+    toMarkdown,
+  };
+}
+
+function buildAiReadinessStructured(): StructuredReportRecord {
+  const headline: PublicHeadlineStat[] = aiReadinessReport.headline.map((h) => ({
+    key: h.key,
+    stat: h.stat,
+    note: `${h.note} [${h.source}; ${h.page}]`,
+  }));
+
+  return {
+    slug: aiReadinessReport.slug,
+    organization: aiReadinessReport.organization,
+    date: aiReadinessReport.citationYear,
+    status: aiReadinessReport.status,
+    headline,
+    data: {
+      slug: aiReadinessReport.slug,
+      title: aiReadinessReport.fullTitle,
+      citation: aiReadinessReport.citation,
+      sitePublishedAt: aiReadinessReport.sitePublishedAt,
+      organization: aiReadinessReport.organization,
+      partner: aiReadinessReport.partner,
+      team: aiReadinessReport.team,
+      purpose: aiReadinessReport.purpose,
+      framework: aiReadinessReport.framework,
+      sourceLocation: aiReadinessReport.sourceLocation,
+      headline,
+      methodStages: aiReadinessReport.methodStages,
+      benchmarks: aiReadinessReport.benchmarks,
+      benchmarkCaveat: aiReadinessReport.benchmarkCaveat,
+      useCases: aiReadinessReport.useCases,
+      useCaseNote: aiReadinessReport.useCaseNote,
+      kanoStepTitle: aiReadinessReport.kanoStepTitle,
+      kanoStepDetail: aiReadinessReport.kanoStepDetail,
+      expansionCriteria: aiReadinessReport.expansionCriteria,
+      acronyms: aiReadinessReport.acronyms,
+      references: aiReadinessReport.references,
+    },
+    toMarkdown: aiReadinessReport.toMarkdown,
+  };
+}
+
 const STRUCTURED_REPORTS: Record<string, StructuredReportRecord> = {
   [communityNeedsReport.slug]: buildCommunityNeedsStructured(),
   [gigEconomyReport.slug]: buildGigEconomyStructured(),
+  [digitalIdentityReport.slug]: buildDigitalIdentityStructured(),
+  [aiReadinessReport.slug]: buildAiReadinessStructured(),
 };
-
-function sortPublishedEntries(entries: SampleLibraryEntry[]): SampleLibraryEntry[] {
-  return [...entries].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-  );
-}
 
 export function resolveSectorParam(raw: string | null): Sector | null | 'invalid' {
   if (!raw || !raw.trim()) return null;
@@ -512,7 +666,7 @@ function serializeLibrarySummary(
 }
 
 function serializeUpcomingReport(
-  report: (typeof UPCOMING_REPORTS)[number],
+  report: UpcomingReport,
   siteOrigin: string,
 ): PublicUpcomingReport {
   return {
@@ -560,7 +714,7 @@ export function getPublicLibraryCatalog(options: {
   const query = options.q?.trim() ?? '';
   const tokens = query ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
 
-  const published = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES).filter((entry) => {
+  const published = SAMPLE_LIBRARY_ENTRIES.filter((entry) => {
     if (options.sector && entry.sector !== options.sector) return false;
     if (options.urgency && entry.urgency !== options.urgency) return false;
     if (tokens.length > 0 && !matchesSearchTokens(entrySearchCorpus(entry, siteOrigin), tokens)) {
@@ -620,7 +774,7 @@ export function getPublicLibraryDetail(rawSlug: string) {
 
   if (!match) {
     const upcomingMatch = UPCOMING_REPORTS.find((report) => report.id.toLowerCase() === slug);
-    const availableSlugs = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES).map((e) => e.slug);
+    const availableSlugs = SAMPLE_LIBRARY_ENTRIES.map((e) => e.slug);
     const upcomingIds = UPCOMING_REPORTS.map((r) => r.id);
     return {
       found: false as const,
@@ -664,7 +818,7 @@ export function getPublicLibraryDetail(rawSlug: string) {
 
 export function buildLlmsTxt(): string {
   const siteOrigin = getSiteOrigin();
-  const entries = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES);
+  const entries = SAMPLE_LIBRARY_ENTRIES;
 
   const lines: string[] = [
     '# Problem Bank',
@@ -711,7 +865,7 @@ export function buildLlmsTxt(): string {
 
 export function buildLlmsFullTxt(): string {
   const siteOrigin = getSiteOrigin();
-  const entries = sortPublishedEntries(SAMPLE_LIBRARY_ENTRIES);
+  const entries = SAMPLE_LIBRARY_ENTRIES;
 
   const sections: string[] = [
     '# Problem Bank — Full Research Digest',

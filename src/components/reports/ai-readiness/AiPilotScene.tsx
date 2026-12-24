@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { aiReadinessReport } from '@/data/reports/ai-readiness-diagnostic';
 import styles from './AiReadiness.module.css';
 
 type PilotStep = { index: string; title: string; detail: string; note?: string };
@@ -11,7 +12,7 @@ const PILOT_STEPS: PilotStep[] = [
   { index: '02', title: 'GPT-4 second opinion', detail: 'Text-based guidance on diagnosis and laboratory testing entered the clinical workflow.' },
   { index: '03', title: 'Plausible, but too many tests', detail: 'Recommendations were often clinically plausible, but frequently called for too many laboratory tests, reflecting high-income diagnostic norms.' },
   { index: '04', title: 'Prompt narrowed to the clinic', detail: 'The team limited suggestions to tests actually available in the clinic, emphasizing cost-effectiveness and necessity.' },
-  { index: '05', title: 'Fit improved; the limit remained', detail: 'Output became more relevant and practical, but the changes did not fully eliminate inappropriate suggestions and did not establish better patient outcomes.', note: 'Box 8.1 reports no patient-outcome result.' },
+  { index: '05', title: aiReadinessReport.kanoStepTitle, detail: 'Prompt engineering narrowed recommendations to the tests actually available and emphasized cost-effectiveness. Relevance and practicality improved, but inappropriate suggestions were not fully eliminated and better patient outcomes were not established.', note: 'Box 8.1 reports no patient-outcome result.' },
 ];
 
 type SatelliteCase = { figure: string; place: string; title: string; detail: string };
@@ -22,9 +23,9 @@ const SATELLITE_CASES: SatelliteCase[] = [
   // Health pilot: full-text.txt:1653–1677. Voice and text percentages are omitted.
   { figure: '3,000 QUESTIONS', title: 'RBC-Mbaza', place: 'Health · Rwanda', detail: "Community health workers' questions in an external evaluation. Text queries were preferred; voice errors were mainly transcription. Evidence for patient outcomes remains limited and mixed." },
   // Procurement pilot: full-text.txt:1625–1650.
-  { figure: '100% OF PROCESSES', title: 'ChileCompra', place: 'Procurement', detail: 'Automated monitoring covers all published procurement processes using 15 business rules. The LLM layer came later; the reported results predate it.' },
+  { figure: '100% OF PROCESSES', title: 'ChileCompra Observatory', place: 'Procurement · Chile', detail: 'Automated monitoring covers all published procurement processes using 15 business rules. In 2023, 36.6% of roughly 4,000 processes were flagged, representing over $250 million; these results predate the later LLM-based tools.' },
   // Agriculture pilot: full-text.txt:1594–1614. The comparison with agents and farmers is omitted.
-  { figure: '65% CASSAVA DIAGNOSIS ACCURACY', title: 'PlantVillage Nuru', place: 'Crops', detail: 'The 2020 model achieved this accuracy at identifying cassava disease symptoms in an East African field study. Adapting it for local use would require locally representative, labeled crop images.' },
+  { figure: '65% CASSAVA DIAGNOSIS ACCURACY', title: 'PlantVillage Nuru', place: 'Crops · Kenya / Tanzania', detail: 'The 2020 model achieved 65% identifying cassava disease symptoms, versus 40–58% for agricultural extension agents and 18–31% for farmers (74–88% with six leaves per plant). Deploying the offline app requires modest competencies; adapting it to new crop varieties, agroecological conditions and symptom patterns requires collecting and expert-labeling additional field images.' },
 ];
 
 // Cost considerations before piloting or scaling: full-text.txt:4480–4488.
@@ -174,7 +175,7 @@ export function AiPilotScene(): ReactElement {
               </div>
               <p className={styles.illustrationNote}>Illustration shows the sequence, not a count of tests or patients.</p>
             </div>
-            <p className={`${styles.figureNotes} ${styles.sceneSource}`}>Source: <cite>AI Readiness Diagnostic Sierra Leone</cite>, Box 8.1, pp. 66–67; McPeak et al. (2024), as cited there.</p>
+            <p className={`${styles.figureNotes} ${styles.sceneSource}`}>Source: <cite>World Bank. 2026. Sierra Leone AI Readiness Diagnostic</cite>, Box 8.1, printed pp. 66–67 (PDF pp. 84–85); McPeak et al. (2024), as cited there.</p>
             <div className={styles.readout} data-scene-readout data-revealed={progress >= READOUT_AT}>
               <p className={styles.calloutLabel}>WHAT LOCAL FIT REQUIRED</p>
               <p>Human supervision<br />Contextual calibration<br />Local validation</p>
@@ -188,11 +189,8 @@ export function AiPilotScene(): ReactElement {
 
 export function AiPilotCases({ children }: { children: ReactNode }) {
   return (
-    <details className={styles.nearbyCases}>
-      <summary>
-        <h3 id="nearby-title">Other cases, same question</h3>
-        <span className={styles.roadmapToggle} aria-hidden="true" />
-      </summary>
+    <section className={styles.nearbyCases} aria-labelledby="nearby-title">
+      <h3 id="nearby-title">Other cases, same question</h3>
       <div className={styles.caseGrid}>
         {SATELLITE_CASES.map(({ figure, title, place, detail }) => (
           <div className={styles.caseCard} key={title}>
@@ -202,9 +200,9 @@ export function AiPilotCases({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
-      <p className={styles.figureNotes}>Sources: <cite>AI Readiness Diagnostic Sierra Leone</cite>, Box 8.2 and Chapter 2 use-case notes. Figures are from the cited studies, not Sierra Leone pilot results.</p>
+      <p className={styles.figureNotes}>Sources: <cite>World Bank. 2026. Sierra Leone AI Readiness Diagnostic</cite>, Box 8.2 and Chapter 2 use-case notes. Figures are from the cited studies, not Sierra Leone pilot results.</p>
       {children}
-    </details>
+    </section>
   );
 }
 

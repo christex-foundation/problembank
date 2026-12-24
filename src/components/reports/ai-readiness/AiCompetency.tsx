@@ -64,10 +64,10 @@ export function AiCompetency() {
       </section>
 
       <figure aria-labelledby="ai-hackathon-title" className={styles.hackathon}>
-        <header>
+        <div>
           <h3 id="ai-hackathon-title">Big Five hackathon</h3>
           <p><strong>About 250 participants</strong> joined the beginner and developer tracks.</p>
-        </header>
+        </div>
         <ol role="list" aria-label="Hackathon stages">
           <li><span>10 days</span><strong>Bootcamp</strong><p>Beginners practiced Python and data cleaning. Developers worked on model optimization and deployment.</p></li>
           <li><span>5 weeks</span><strong>Mentored development</strong><p>Teams worked on solutions with help from mentors.</p></li>

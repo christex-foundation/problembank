@@ -22,6 +22,11 @@ const ROADMAP = [
       ],
       ['Address policy gaps.', 'Establish regional rules for cross-border data transfers.', 'Safeguard access to sensitive data.'],
     ],
+    rationales: [
+      'Named ownership lets agencies act on data rules and safeguards rather than waiting for a new institution.',
+      'Legal clarity and coordinated regulators give pilots a lawful basis for data use and transfers.',
+      'Cross-border rules and sensitive-data safeguards protect people as services mature.',
+    ],
   },
   {
     objective: 'Data',
@@ -41,6 +46,11 @@ const ROADMAP = [
       ],
       ['Build a federated national data exchange.', 'Expand the open-data platform with richer datasets, better metadata, and API access.'],
     ],
+    rationales: [
+      'Start with a few agency-to-agency exchanges and digitized records where demand is concrete.',
+      'Shared identifiers, formats, and quality work make records reusable across services.',
+      'A federated exchange and richer open data expand reuse without centralizing every record.',
+    ],
   },
   {
     objective: 'Infrastructure',
@@ -58,6 +68,11 @@ const ROADMAP = [
         'Consider targeted device programs and use the compute study to assess gaps in access.',
       ],
       ['Improve conditions for a sustainable cloud-services market in Sierra Leone.'],
+    ],
+    rationales: [
+      'Widen affordable access and map real compute demand before buying capacity.',
+      'Broadband and electrification must be planned together; unreliable power leaves assets underused.',
+      'Sustainable local cloud conditions follow demonstrated demand and a strong network.',
     ],
   },
   {
@@ -79,6 +94,11 @@ const ROADMAP = [
         'Test and adapt tools for local use rather than training frontier models.',
       ],
     ],
+    rationales: [
+      'Put AI and data skills under existing digital transformation units rather than creating new bodies.',
+      'Placements and workplace training build staff who can check tools and adapt them.',
+      'Local instructors and applied research keep adaptation in the country rather than importing models.',
+    ],
   },
 ] as const;
 
@@ -99,10 +119,10 @@ const DEPENDENCIES: readonly Dependency[] = [
 export function AiRoadmap() {
   return (
     <section id="roadmap" className={styles.section} aria-labelledby="roadmap-title">
-      <header className={styles.sectionIntro}>
+      <div className={styles.sectionIntro}>
         <h2 id="roadmap-title">What happens first, and who carries it forward?</h2>
-        <p>Start by assigning responsibility, preparing records and widening access. Later work builds on those foundations. The World Bank groups its recommendations into short, medium and long term; these are proposed horizons, not funded commitments. Open any action for details.</p>
-      </header>
+        <p>Start by assigning responsibility, preparing records and widening access. Later work builds on those foundations. The World Bank groups its recommendations into short, medium and long term; these are proposed horizons, not funded commitments. Each horizon shows its key action and rationale up front, with the full action list on demand.</p>
+      </div>
 
       <div className={styles.roadmapPlan}>
         {HORIZONS.map((horizon, index) => (
@@ -114,17 +134,26 @@ export function AiRoadmap() {
               <span>0{index + 1}</span>
             </div>
             <h3 id={`roadmap-horizon-${index}`}><span aria-hidden="true">0{index + 1}</span>{horizon}</h3>
-            <div className={styles.roadmapActions}>
-              {ROADMAP.map(({ objective, headlines, actions }) => (
-                <details key={objective}>
-                  <summary>
-                    <span><span className={styles.roadmapObjectiveLabel}>{objective}</span>{' '}{headlines[index]}</span>
-                    <span className={styles.roadmapToggle} aria-hidden="true" />
-                  </summary>
-                  <ul>{actions[index].map((action) => <li key={action}>{action}</li>)}</ul>
-                </details>
+            <div className={styles.roadmapHighlights}>
+              {ROADMAP.map(({ objective, headlines, actions, rationales }) => (
+                <div key={objective} className={styles.roadmapHighlight}>
+                  <p className={styles.roadmapObjectiveLabel}>{objective} · {headlines[index]}</p>
+                  <p className={styles.roadmapKeyAction}><strong>Key action:</strong> {actions[index][0]}</p>
+                  <p className={styles.roadmapRationale}><strong>Why now:</strong> {rationales[index]}</p>
+                </div>
               ))}
             </div>
+            <details className={styles.roadmapFullList}>
+              <summary>See all actions for this horizon <span className={styles.roadmapToggle} aria-hidden="true" /></summary>
+              <div className={styles.roadmapActions}>
+                {ROADMAP.map(({ objective, actions }) => (
+                  <div key={objective}>
+                    <p className={styles.roadmapObjectiveLabel}>{objective}</p>
+                    <ul>{actions[index].map((action) => <li key={action}>{action}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            </details>
           </section>
         ))}
       </div>
@@ -132,18 +161,21 @@ export function AiRoadmap() {
       <section className={styles.dependencyBlock} aria-labelledby="dependency-title">
         <div className={styles.dependencyIntro}>
           <h3 id="dependency-title">What has to come first?</h3>
-          <p>Some recommendations depend on earlier legal, data, infrastructure, or institutional work. Explore what each action makes possible and why.</p>
+          <p>Some recommendations depend on earlier legal, data, infrastructure, or institutional work. One chain per theme plays as you scroll; choose any theme or prerequisite to inspect it directly.</p>
         </div>
 
         <AiDependencyMap dependencies={DEPENDENCIES} />
-        <div className={styles.dependencyReference}>
-          <table aria-labelledby="dependency-title">
-            <thead><tr><th scope="col">Prerequisite</th><th scope="col">What depends on it and why</th></tr></thead>
-            <tbody>{DEPENDENCIES.map(({ action, result }) => (
-              <tr key={action}><th scope="row">{action}</th><td>{result}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
+        <details className={styles.dependencyDetails}>
+          <summary>See all prerequisite chains and rationale</summary>
+          <div className={styles.dependencyReference}>
+            <table aria-labelledby="dependency-title">
+              <thead><tr><th scope="col">Prerequisite</th><th scope="col">What depends on it and why</th></tr></thead>
+              <tbody>{DEPENDENCIES.map(({ action, result }) => (
+                <tr key={action}><th scope="row">{action}</th><td>{result}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </details>
       </section>
 
       <p className={styles.figureNotes}>Adapted from the World Bank’s 2026 AI Readiness Diagnostic, Tables 9.1 and 9.4. The horizons show a suggested order, and some actions can run in parallel.</p>

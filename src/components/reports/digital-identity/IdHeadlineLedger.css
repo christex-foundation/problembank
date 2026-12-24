@@ -1,0 +1,13 @@
+.figures {
+  text-align: left;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  & dt { font-size: 15px; }
+  & dd:last-child { color: var(--muted); font-size: 14px; max-width: 25ch; }
+  .figure-value { display: flex; align-items: center; justify-content: space-between; font: 500 clamp(3.4rem, 6vw, 5rem)/1.1 var(--display); margin: 4px 0 10px; }
+  .figure-value small { font-size: .55em; }
+  .figure-value svg { width: 24%; max-width: 54px; stroke: currentColor; stroke-width: 2; fill: none; }
+  & > div:nth-child(-n+2) svg { stroke-width: 5; }
+  & > div:nth-child(2) svg, & > div:nth-child(3) svg { color: var(--rust); }
+}

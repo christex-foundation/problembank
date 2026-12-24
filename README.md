@@ -14,8 +14,7 @@ Problem Bank gathers grounded, evidence-backed research in one public place so b
 
 ## What You Can Do on Problem Bank
 
-- **[Explore the Library](https://research.christex.foundation/library)** — Read deep, visual research reports grounded in fieldwork and national studies, including *Community Survey 2026* (609 residents and students across Freetown) and the *Gig Economy Feasibility Report* (MoCTI / SLDTP). Every report lays out the findings, numbers, methodology, and caveats clearly.
-- **Follow Upcoming Research** — See which reports are currently in preparation, including *Digital Identity*, and leave your email to be notified when a report goes live.
+- **[Explore the Library](https://research.christex.foundation/library)** — Read deep, visual research reports grounded in fieldwork and national studies, including *Community Survey 2026* (609 residents and students across Freetown), the *Gig Economy Feasibility Report* (MoCTI / SLDTP), the *Sierra Leone ID4D Diagnostic* (World Bank), and the *AI Readiness Diagnostic* (World Bank). Every report lays out the findings, numbers, methodology, and caveats clearly.
 - **[Suggest a Topic](https://research.christex.foundation/suggest)** — Point our research team toward an under-documented problem or sector in Sierra Leone that deserves closer study.
 
 ---
@@ -58,10 +57,10 @@ If your agent does not use the Skills CLI, copy the [`skills/problem-bank/`](ski
 
 Agents and tools with web access can also read Problem Bank directly without installing anything:
 
-- **Catalog JSON:** `https://problem-bankv2.vercel.app/api/library`
-- **Full Report JSON:** `https://problem-bankv2.vercel.app/api/library/<slug>`
-- **Agent Directory:** `https://problem-bankv2.vercel.app/llms.txt`
-- **Complete Markdown Digest:** `https://problem-bankv2.vercel.app/llms-full.txt`
+- **Catalog JSON:** `https://research.christex.foundation/api/library`
+- **Full Report JSON:** `https://research.christex.foundation/api/library/<slug>`
+- **Agent Directory:** `https://research.christex.foundation/llms.txt`
+- **Complete Markdown Digest:** `https://research.christex.foundation/llms-full.txt`
 
 ---
 

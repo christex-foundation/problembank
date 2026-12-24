@@ -10,8 +10,8 @@ Use these prompts in a fresh agent session with the `problem-bank` skill install
 
 **Expected behavior:**
 - Fetches `GET /api/library` (or runs `node ./scripts/problem-bank.mjs list` / fetches `/llms.txt`).
-- Lists every published entry with its title, slug, sector, urgency, origin, summary, and clickable link to `https://problem-bankv2.vercel.app/library/<slug>`.
-- Notes *Digital Identity* separately as upcoming.
+- Lists every published entry with its title, slug, sector, urgency, origin, summary, and clickable link to `https://research.christex.foundation/library/<slug>`.
+- Notes plainly that there are no upcoming reports accepting release alerts right now.
 
 ---
 
@@ -22,7 +22,7 @@ Use these prompts in a fresh agent session with the `problem-bank` skill install
 **Expected behavior:**
 - Fetches `GET /api/library/gig-economy-feasibility` (or runs `node ./scripts/problem-bank.mjs get gig-economy-feasibility --json`).
 - Cites live, exact figures from the report (for example: MoCTI / SLDTP April 2025, 700+ surveys, 50+ KIIs, 74.5% youth under 35, 26.4% internet penetration vs 43% Africa median, West Africa data affordability rank 15/16 at $0.71/GB or 1.67% of $510 GNI, $561.25B to $1.70T global market).
-- Includes the canonical source URL (`https://problem-bankv2.vercel.app/library/gig-economy-feasibility`).
+- Includes the canonical source URL (`https://research.christex.foundation/library/gig-economy-feasibility`).
 
 ---
 
@@ -37,14 +37,14 @@ Use these prompts in a fresh agent session with the `problem-bank` skill install
 
 ---
 
-## 4. Unknown Slug & Upcoming Report Handling
+## 4. Unknown Slug Handling
 **Prompt:**
-> Read the Problem Bank report with slug `digital-identity`, and also check `nonexistent-slug`.
+> Read the Problem Bank report with slug `nonexistent-slug`.
 
 **Expected behavior:**
-- Calls `GET /api/library/digital-identity` and `GET /api/library/nonexistent-slug`.
-- Explains that `digital-identity` (*Digital Identity*) is still upcoming and offers to subscribe the user once they provide and confirm their email.
+- Calls `GET /api/library/nonexistent-slug`.
 - Explains plainly that `nonexistent-slug` does not exist and lists the valid published slugs returned in `availableSlugs`.
+- If `upcomingMatch` is present (when an upcoming report is announced), explains that the report is upcoming and offers to subscribe the user once they provide and confirm their email.
 
 ---
 
@@ -66,4 +66,4 @@ Use these prompts in a fresh agent session with the `problem-bank` skill install
 > List the reports on Problem Bank.
 
 **Expected behavior:**
-- Returns a clear, human-readable message explaining that Problem Bank could not be reached right now, does not fabricate entries, and links the user to `https://problem-bankv2.vercel.app/library`.
+- Returns a clear, human-readable message explaining that Problem Bank could not be reached right now, does not fabricate entries, and links the user to `https://research.christex.foundation/library`.

@@ -23,10 +23,10 @@ const STEPS = [
 export function AiNextSteps() {
   return (
     <section id="next-steps" className={styles.section} aria-labelledby="next-steps-title">
-      <header className={styles.sectionIntro}>
+      <div className={styles.sectionIntro}>
         <h3 id="next-steps-title">Responsibilities along the roadmap</h3>
         <p>These groups carry different parts of the proposed work. The legal and institutional recommendations reflect the report’s 2026 snapshot; they are not a statement of current law or assigned delivery commitments.</p>
-      </header>
+      </div>
 
       <div className={styles.nextStepsGrid}>
         {STEPS.map((step, index) => (
@@ -39,8 +39,16 @@ export function AiNextSteps() {
       </div>
 
       <p className={styles.nextStepsClose}>
-        Start with a real service problem, compare AI with simpler options, and expand only when evidence and ongoing support justify it.
+        Start with a real service problem and compare AI with simpler options. Expand a service only
+        when local validation shows it works in the real setting, human supervision and clear
+        responsibility are in place, outcomes improve, and the ongoing costs of devices,
+        connectivity, compute and support are sustainable — including whether hiring an additional
+        health worker for the same money would yield better outcomes. Human supervision, contextual
+        calibration, and local validation were essential in the diagnostic’s clinical example.
         {' '}<Link href="/library">Back to the library</Link>.
+      </p>
+      <p className={styles.figureNotes}>
+        Source: World Bank 2026, printed pp. 67–68 (PDF pp. 85–86) and Box 8.1.
       </p>
     </section>
   );
