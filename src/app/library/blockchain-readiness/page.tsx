@@ -231,38 +231,31 @@ export default function Report() {
             />
           </details>
         </Chapter>
-        <div className={s.dark}>
-          <Chapter n={4}>
-            <div id="chapter-8">
-              <p>
-                In April 2026, Sierra Leone still lacked two laws that would protect people using
-                digital services. One would govern how institutions handle personal data. The other
-                would establish when courts can recognise electronic signatures and records.
-              </p>
-              <Gaps />
-              <details>
-                <summary>Legal readiness · {r.laws.length} enacted laws</summary>
-                <div className={s.laws}>
-                  {r.laws.map(([name, year, what, who]) => (
-                    <details key={name}>
-                      <summary>
-                        <span>{year}</span>
-                        <span>{name}</span>
-                        <span>{who}</span>
-                      </summary>
-                      <p>{what}</p>
-                    </details>
-                  ))}
-                </div>
-                <p>{r.ambiguity}</p>
-                <p>{r.dependency}</p>
-                {r.regional.map((line) => (
-                  <p key={line}>{line}</p>
+        <section id="chapter-4" aria-label="Policy gaps">
+          <Gaps />
+          <div className={s.lawNotes}>
+            <details>
+              <summary>Legal readiness · {r.laws.length} enacted laws</summary>
+              <div className={s.laws}>
+                {r.laws.map(([name, year, what, who]) => (
+                  <details key={name}>
+                    <summary>
+                      <span>{year}</span>
+                      <span>{name}</span>
+                      <span>{who}</span>
+                    </summary>
+                    <p>{what}</p>
+                  </details>
                 ))}
-              </details>
-            </div>
-          </Chapter>
-        </div>
+              </div>
+              <p>{r.ambiguity}</p>
+              <p>{r.dependency}</p>
+              {r.regional.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </details>
+          </div>
+        </section>
         <PilotProvider>
           <Chapter n={5}>
             <p className="font-serif">

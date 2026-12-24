@@ -941,42 +941,6 @@
 .chapter:has(.intro) + .chapter {
   padding-top: 18px;
 }
-.dark {
-  width: min(94%, 1200px);
-  margin: 2em auto;
-  border-radius: 10px;
-}
-.reader {
-  margin-bottom: 2em;
-  scroll-margin-top: 0;
-}
-.reader .gapIndex {
-  position: sticky;
-  top: 0;
-  background: var(--ink);
-  padding: 14px 0 22px;
-  z-index: 2;
-}
-.reader .buttons {
-  margin: 0 0 20px;
-}
-.reader .finding {
-  background: var(--paper);
-  color: var(--ink);
-  margin: 0 0 24px;
-  scroll-margin-top: 165px;
-  min-height: clamp(300px, 42svh, 440px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.finding h3 {
-  margin: 0.35em 0 0;
-  font-size: clamp(25px, 3vw, 40px);
-}
-.reader .finding a:focus-visible {
-  outline-color: #952822;
-}
 .caseRow {
   margin: 1.4em 0;
 }
@@ -1097,19 +1061,6 @@
   .dial circle {
     transition: stroke-dashoffset 0.4s ease;
   }
-  @supports (animation-timeline: view()) {
-    .reader .finding {
-      animation: enterGap linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 65%;
-    }
-    @keyframes enterGap {
-      from {
-        opacity: 0.4;
-        transform: translateY(22px);
-      }
-    }
-  }
 }
 @media (max-width: 760px) {
   .ledger,
@@ -1119,9 +1070,7 @@
   .ledger b {
     font-size: 8vw;
   }
-  .reader .finding {
-    scroll-margin-top: 220px;
-  }
+
   .reader .buttons {
     gap: 4px;
   }
@@ -1151,11 +1100,138 @@
     border-radius: 0;
   }
 }
-@media (max-height: 500px) {
-  .reader .gapIndex {
-    position: static;
+
+.reader {
+  position: relative;
+  height: calc(100svh + var(--steps) * clamp(180px, 36svh, 390px));
+  overflow-anchor: none;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  align-items: center;
+}
+.reader .dark {
+  width: min(94%, 1200px);
+  margin: auto;
+  padding: clamp(22px, 3vw, 42px) min(6vw, 80px);
+  border-radius: 10px;
+}
+.gapStage {
+  display: grid;
+  align-items: center;
+  min-height: 285px;
+}
+.overview h2 {
+  margin: 0 0 0.4em;
+}
+.overview p {
+  margin: 0;
+  max-width: 72ch;
+}
+.reader .finding {
+  position: relative;
+  margin: 0;
+  padding: 22px clamp(20px, 3vw, 38px);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px #0003;
+}
+.finding > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.finding small {
+  color: #942d25;
+}
+.finding h3 {
+  margin: 0;
+  font-size: clamp(25px, 2.6vw, 38px);
+}
+.finding p {
+  font-size: clamp(16px, 1.15vw, 18px);
+  margin: 0.65em 0;
+  line-height: 1.5;
+  max-width: 76ch;
+}
+.finding a {
+  font-size: 15px;
+}
+.reader .finding button {
+  background: none;
+  border: 0;
+  font-size: 26px;
+  line-height: 1;
+  width: 44px;
+  padding: 0;
+  color: var(--ink);
+}
+.reader .finding button:hover {
+  background: #0001;
+}
+.reader .finding :focus-visible {
+  outline-color: #952822;
+}
+.reader .buttons {
+  margin: 20px 0;
+}
+.lawNotes {
+  width: min(88%, 1040px);
+  margin: 24px auto 0;
+}
+.lawNotes > details {
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader .finding {
+    animation: lift 0.26s ease-out;
+  }
+  @keyframes lift {
+    from {
+      opacity: 0.35;
+      transform: translateY(10px);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .reader .dark {
+    padding: 16px;
+    width: 96%;
+  }
+  .gapStage {
+    min-height: 345px;
   }
   .reader .finding {
-    scroll-margin-top: 8px;
+    padding: 12px 16px 18px;
+  }
+  .reader .finding p {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .reader .buttons {
+    margin: 14px 0 18px;
+  }
+  .reader .segments button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 620px) {
+  .reader .dark {
+    padding-block: 10px;
+  }
+  .reader .gapStage {
+    min-height: 0;
+    max-height: calc(100svh - 180px);
+    overflow: auto;
+  }
+  .reader .buttons {
+    margin: 8px 0 12px;
+  }
+  .reader .segments button {
+    min-height: 40px;
   }
 }

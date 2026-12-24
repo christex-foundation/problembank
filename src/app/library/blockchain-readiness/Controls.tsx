@@ -55,18 +55,40 @@ export function Progress() {
 }
 
 const related = [3, 3, 6, 3, 3, 1, 2, 3, 6, 7, 4, 4];
+
+const filters = ['All', 'Missing', 'Partial'];
+const gapIndices = report.gaps.map((_, i) => i);
+function matching(label: string) {
+  return gapIndices.filter((i) => label === 'All' || report.gaps[i][2] === label.toUpperCase());
+}
+
 export function Gaps() {
-  const [filter, setFilter] = useState('All');
-  const [selected, select] = useState(0);
   const reader = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState('All');
+  const [step, setStep] = useState(0);
+  const indices = matching(filter);
+  const selected = indices[step - 1];
+  const gap = report.gaps[selected];
+  const action = related[selected];
+
+  // Give the overview and each gap one full interval inside the pinned track.
+  function jump(next: number) {
+    const root = reader.current!;
+    const distance = (root.offsetHeight - stage.current!.offsetHeight) / (indices.length + 1);
+    window.scrollBy({
+      top: root.getBoundingClientRect().top + (next + 0.5) * distance,
+      behavior: 'instant',
+    });
+    setStep(next);
+  }
   useEffect(() => {
     const root = reader.current!;
-    const cards = Array.from(root.querySelectorAll<HTMLElement>('article'));
+    const panel = stage.current!;
     function sync() {
-      const line = root.firstElementChild!.getBoundingClientRect().bottom + innerHeight * 0.17;
-      const current =
-        cards.filter((card) => card.getBoundingClientRect().top <= line).pop() ?? cards[0];
-      select(Number(current.dataset.index));
+      const travel = Math.max(1, root.offsetHeight - panel.offsetHeight);
+      const progress = -root.getBoundingClientRect().top / travel;
+      setStep(Math.min(indices.length, Math.max(0, Math.floor(progress * (indices.length + 1)))));
     }
     sync();
     window.addEventListener('scroll', sync, { passive: true });
@@ -75,73 +97,85 @@ export function Gaps() {
       window.removeEventListener('scroll', sync);
       window.removeEventListener('resize', sync);
     };
-  }, [filter]);
-  const indices = report.gaps.map((_, i) => i);
-  const matching = (label: string) =>
-    indices.filter((i) => label === 'All' || report.gaps[i][2] === label.toUpperCase());
+  }, [indices.length]);
+
   return (
-    <div ref={reader} className={s.reader}>
-      <div className={s.gapIndex}>
-        <div className={s.buttons} role="group" aria-label="Framework status">
-          {['All', 'Missing', 'Partial'].map((label) => (
-            <button
-              key={label}
-              aria-pressed={filter === label}
-              onClick={() => {
-                setFilter(label);
-                reader.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
-              }}
-            >
-              {label !== 'All' && <i aria-hidden="true" className={s.key} data-kind={label} />}
-              {label} · {matching(label).length}
-            </button>
-          ))}
-        </div>
-        <div className={s.segments} role="group" aria-label="Explore policy gaps">
-          {matching(filter).map((i) => (
-            <button
-              key={i}
-              data-status={report.gaps[i][2]}
-              aria-label={report.gaps[i][0] + ' · ' + report.gaps[i][2]}
-              title={report.gaps[i][0]}
-              aria-pressed={selected === i}
-              onClick={() => {
-                document
-                  .getElementById('gap-' + i)
-                  ?.scrollIntoView({ block: 'start', behavior: 'instant' });
-              }}
-            >
-              {String(i + 1).padStart(2, '0')}
-            </button>
-          ))}
+    <div
+      id="chapter-8"
+      ref={reader}
+      className={s.reader}
+      style={{ '--steps': indices.length + 1 } as React.CSSProperties}
+    >
+      <div
+        ref={stage}
+        className={s.pin}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') jump(0);
+        }}
+      >
+        <div className={s.dark}>
+          <div className={s.gapStage} aria-live="polite">
+            {gap ? (
+              <article key={selected} className={s.finding}>
+                <div>
+                  <small>
+                    Gap {String(selected + 1).padStart(2, '0')} ·{' '}
+                    {gap[2] === 'MISSING' ? 'Missing' : 'Partial'}
+                  </small>
+                  <button aria-label="Return to overview" onClick={() => jump(0)}>
+                    ×
+                  </button>
+                </div>
+                <h3>{gap[0]}</h3>
+                <p>{gap[1]}</p>
+                <a href={'#action-' + action} title={report.actions[action - 1][0]}>
+                  See action 0{action} ↓
+                </a>
+              </article>
+            ) : (
+              <div className={s.overview}>
+                <h2>What stands in the way?</h2>
+                <p>
+                  In April 2026, Sierra Leone still lacked two laws that would protect people using
+                  digital services. One would govern how institutions handle personal data. The
+                  other would establish when courts can recognise electronic signatures and records.
+                </p>
+              </div>
+            )}
+          </div>
+          <div className={s.buttons} role="group" aria-label="Framework status">
+            {filters.map((label) => (
+              <button
+                key={label}
+                aria-pressed={label === filter}
+                onClick={() => {
+                  setFilter(label);
+                  jump(1);
+                }}
+              >
+                {label !== 'All' && <i aria-hidden className={s.key} data-kind={label} />}
+                {label} · {matching(label).length}
+              </button>
+            ))}
+          </div>
+          <div className={s.segments} role="group" aria-label="Explore policy gaps">
+            {indices.map((i, index) => (
+              <button
+                key={i}
+                data-status={report.gaps[i][2]}
+                aria-label={report.gaps[i][0] + ' · ' + report.gaps[i][2]}
+                aria-pressed={selected === i}
+                onClick={() => jump(index + 1)}
+              >
+                {String(i + 1).padStart(2, '0')}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      {matching(filter).map((i) => {
-        const [name, reason, status] = report.gaps[i];
-        const action = related[i];
-        return (
-          <article
-            id={'gap-' + i}
-            key={name}
-            data-index={i}
-            aria-current={selected === i ? 'step' : undefined}
-            className={s.finding}
-          >
-            <small>
-              Gap {i + 1} of 12 · {status === 'MISSING' ? 'Missing framework' : 'Partial framework'}
-            </small>
-            <h3>{name}</h3>
-            <p>{reason}</p>
-            <a href={'#action-' + action}>
-              Action 0{action} · {report.actions[action - 1][0]} ↓
-            </a>
-          </article>
-        );
-      })}
     </div>
   );
 }
-
 const topics = ['Identity', 'Wallets', 'Public payments', 'Remittances'];
 const PilotContext = createContext<[number, (index: number) => void]>([0, () => {}]);
 export function PilotProvider({ children }: { children: React.ReactNode }) {
