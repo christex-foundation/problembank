@@ -48,11 +48,11 @@ const catalogRes = await fetch(new URL('/api/library', base));
 assert.equal(catalogRes.status, 200, 'GET /api/library status');
 assert.equal(catalogRes.headers.get('access-control-allow-origin'), '*', 'GET /api/library CORS');
 const catalog = await catalogRes.json();
-assert.equal(catalog.count, 3, 'Published entry count');
+assert.equal(catalog.count, 4, 'Published entry count');
 assert.equal(catalog.upcomingCount, 1, 'Upcoming report count');
 assert.deepEqual(
   catalog.entries.map((e) => e.slug).sort(),
-  ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'],
+  ['blockchain-readiness', 'community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'],
 );
 assert.deepEqual(
   catalog.upcoming.map((u) => u.id).sort(),
@@ -75,7 +75,7 @@ assert.equal(economy.upcoming.length, 0);
 const criticalRes = await fetch(new URL('/api/library?urgency=critical', base));
 assert.equal(criticalRes.status, 200);
 const critical = await criticalRes.json();
-assert.deepEqual(critical.entries.map((e) => e.slug).sort(), ['community-needs-assessment', 'digital-identity']);
+assert.deepEqual(critical.entries.map((e) => e.slug).sort(), ['blockchain-readiness', 'community-needs-assessment', 'digital-identity']);
 assert.equal(critical.upcoming.length, 1);
 
 const searchKroobay = await (await fetch(new URL('/api/library?q=Kroobay', base))).json();
@@ -127,6 +127,12 @@ assert.equal(typeof cna.report.leaderConversations.entries[0].summary, 'string',
 const cnaJsonText = JSON.stringify(cna);
 assert.doesNotMatch(cnaJsonText, /bg-accent/, 'No Tailwind UI classes in API payload');
 assert.doesNotMatch(cnaJsonText, /Enumerator Name|Respondent Age/, 'No raw responses.tsv leakage');
+
+const brief = await (await fetch(new URL('/api/library/blockchain-readiness', base))).json();
+assert.equal(brief.report.gaps.length, 12);
+assert.equal(brief.report.gaps.filter((gap) => gap[2] === 'MISSING').length, 7);
+assert.equal(brief.report.cases.length, 4);
+assert.equal(brief.report.actions.length, 8);
 
 const id4dRes = await fetch(new URL('/api/library/digital-identity', base));
 assert.equal(id4dRes.status, 200);
@@ -239,7 +245,7 @@ assert.match(helpOut.stdout, /Problem Bank CLI/);
 const listOut = await runCli(['list', '--json']);
 assert.equal(listOut.code, 0, `CLI list exits 0: ${listOut.stderr}`);
 const listJson = JSON.parse(listOut.stdout);
-assert.equal(listJson.count, 3);
+assert.equal(listJson.count, 4);
 
 const searchOut = await runCli(['search', 'Kroobay', '--json']);
 assert.equal(searchOut.code, 0, `CLI search exits 0: ${searchOut.stderr}`);

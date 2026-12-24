@@ -38,6 +38,13 @@ export const SUGGEST_OG_IMAGE: SocialImage = {
 };
 
 export const REPORT_OG_IMAGES = {
+  'blockchain-readiness': {
+    url: '/og/blockchain-readiness.png',
+    width: 1200,
+    height: 630,
+    alt: 'Sierra Leone Blockchain Readiness and Policy Gap Assessment — 12 policy gaps, four priority uses and eight actions',
+    type: 'image/png',
+  },
   'digital-identity': {
     url: '/og/digital-identity.png',
     width: 1200,

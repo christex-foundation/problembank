@@ -490,6 +490,13 @@ function getMobileKeyFigures(slug: string): Array<{ value: string; label: string
       { value: active?.display ?? '9.0%', label: 'active' },
     ];
   }
+  if (slug === 'blockchain-readiness') {
+    return [
+      { value: '12', label: 'Policy gaps' },
+      { value: '4', label: 'Priority uses' },
+      { value: '8', label: 'Actions' },
+    ];
+  }
   if (slug === 'digital-identity') {
     return [
       { value: '73%', label: 'NINs' },
@@ -657,6 +664,18 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
         <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">
           <GigShelfPreview />
         </div>
+      )}
+      {entry.slug === 'blockchain-readiness' && (
+        <Link href="/library/blockchain-readiness#chapter-8"
+          className="hidden md:flex w-1/2 flex-col justify-center p-10 bg-[#f8f2df] text-[#1e1a16] group">
+          <span className="font-mono text-xs uppercase tracking-widest">Framework status · April 2026</span>
+          <span className="text-4xl tracking-tight mt-4 mb-6">12 policy gaps</span>
+          <span className="grid grid-cols-12 gap-1" aria-hidden="true">
+            {Array.from({length: 12}, (_, i) => <span key={i} className={i < 7 ? 'bg-[#ff4c4d] h-16' : 'bg-[#1e1a16] h-16'} />)}
+          </span>
+          <span className="flex justify-between mt-2 font-mono text-sm"><span>7 missing</span><span>5 partial</span></span>
+          <span className="mt-7 group-hover:underline">Explore the gaps →</span>
+        </Link>
       )}
       {isIdReport && (
         <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">

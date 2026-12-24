@@ -76,4 +76,17 @@ export const SAMPLE_LIBRARY_ENTRIES: SampleLibraryEntry[] = [
     demoUrl: null,
     infographicUrl: null,
   },
+  {
+    id: 'lib-blockchain-readiness',
+    slug: 'blockchain-readiness',
+    title: 'Sierra Leone Blockchain Readiness & Policy Gap Assessment',
+    problemStatement: 'What must Sierra Leone put in place before blockchain pilots begin?',
+    sector: 'Infrastructure',
+    urgency: 'critical',
+    origin: 'research',
+    publishedAt: '2026-04',
+    kitUrl: null,
+    demoUrl: null,
+    infographicUrl: null,
+  },
 ];
