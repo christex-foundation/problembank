@@ -27,8 +27,8 @@ Returns all published library entries and upcoming reports, with optional filter
 ```json
 {
   "origin": "https://research.christex.foundation",
-  "count": 3,
-  "upcomingCount": 1,
+  "count": 4,
+  "upcomingCount": 0,
   "entries": [
     {
       "id": "lib-community-needs-assessment",
@@ -49,18 +49,7 @@ Returns all published library entries and upcoming reports, with optional filter
       "infographicUrl": null
     }
   ],
-  "upcoming": [
-    {
-      "id": "ai-readiness-diagnostic",
-      "title": "AI Readiness Diagnostic",
-      "summary": "Where Sierra Leone stands on AI adoption and what needs to change to put it to work.",
-      "sector": "Infrastructure",
-      "urgency": "critical",
-      "urgencyLabel": "Critical",
-      "subscribeEndpoint": "https://research.christex.foundation/api/report-subscriptions",
-      "pageUrl": "https://research.christex.foundation/library"
-    }
-  ],
+  "upcoming": []
   "filters": {
     "availableSectors": ["Economy", "Health", "Education", "Agriculture", "Finance", "Logistics", "Energy", "Infrastructure", "Other"],
     "availableUrgencies": ["critical", "high", "medium", "low"],
@@ -111,13 +100,13 @@ Note: If a future entry has not yet been given a bespoke structured report modul
 {
   "error": "Library entry not found.",
   "slug": "missing-report",
-  "availableSlugs": ["community-needs-assessment", "digital-identity", "gig-economy-feasibility"],
-  "upcomingIds": ["ai-readiness-diagnostic"],
+  "availableSlugs": ["community-needs-assessment", "gig-economy-feasibility", "digital-identity", "ai-readiness-diagnostic"],
+  "upcomingIds": [],
   "hint": "Fetch GET https://research.christex.foundation/api/library to list all published entries and upcoming reports."
 }
 ```
 
-If `{slug}` matches an upcoming report ID (for example `ai-readiness-diagnostic`), the `404` payload also includes an `upcomingMatch` object with its title, summary, and subscription instructions.
+If `{slug}` matches an active upcoming report ID, the `404` payload also includes an `upcomingMatch` object with its title, summary, and subscription instructions.
 
 ---
 
@@ -181,7 +170,7 @@ Subscribes an email address to receive a publication notice when an upcoming rep
 ```bash
 curl -sS -X POST "https://research.christex.foundation/api/report-subscriptions" \
   -H "Content-Type: application/json" \
-  -d '{"email":"reader@example.com","reportId":"ai-readiness-diagnostic"}'
+  -d '{"email":"reader@example.com","reportId":"<active-upcoming-report-id>"}'
 ```
 
 **Status codes:** `200` (`{ "ok": true }`), `400` (invalid email or inactive `reportId`), `403`, `413`, `415`, `429`, `503`, `504` (**do not auto-retry**).

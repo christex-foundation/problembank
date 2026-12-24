@@ -1,3 +1,4 @@
+import { aiReadinessReport } from '@/data/reports/ai-readiness-diagnostic';
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
 import { digitalIdentityReport } from '@/data/reports/digital-identity';
 import { gigEconomyReport } from '@/data/reports/gig-economy-feasibility';
@@ -6,7 +7,7 @@ import {
   type Origin,
   type SampleLibraryEntry,
 } from '@/data/sampleLibraryEntries';
-import { UPCOMING_REPORTS } from '@/data/upcomingReports';
+import { UPCOMING_REPORTS, type UpcomingReport } from '@/data/upcomingReports';
 import { SECTORS, URGENCY_LABELS, type Sector, type UrgencyKey } from '@/lib/enums';
 import { getSiteOrigin } from '@/lib/site';
 
@@ -577,10 +578,51 @@ function buildDigitalIdentityStructured(): StructuredReportRecord {
   };
 }
 
+function buildAiReadinessStructured(): StructuredReportRecord {
+  const headline: PublicHeadlineStat[] = aiReadinessReport.headline.map((h) => ({
+    key: h.key,
+    stat: h.stat,
+    note: `${h.note} [${h.source}; ${h.page}]`,
+  }));
+
+  return {
+    slug: aiReadinessReport.slug,
+    organization: aiReadinessReport.organization,
+    date: aiReadinessReport.citationYear,
+    status: aiReadinessReport.status,
+    headline,
+    data: {
+      slug: aiReadinessReport.slug,
+      title: aiReadinessReport.fullTitle,
+      citation: aiReadinessReport.citation,
+      sitePublishedAt: aiReadinessReport.sitePublishedAt,
+      organization: aiReadinessReport.organization,
+      partner: aiReadinessReport.partner,
+      team: aiReadinessReport.team,
+      purpose: aiReadinessReport.purpose,
+      framework: aiReadinessReport.framework,
+      sourceLocation: aiReadinessReport.sourceLocation,
+      headline,
+      methodStages: aiReadinessReport.methodStages,
+      benchmarks: aiReadinessReport.benchmarks,
+      benchmarkCaveat: aiReadinessReport.benchmarkCaveat,
+      useCases: aiReadinessReport.useCases,
+      useCaseNote: aiReadinessReport.useCaseNote,
+      kanoStepTitle: aiReadinessReport.kanoStepTitle,
+      kanoStepDetail: aiReadinessReport.kanoStepDetail,
+      expansionCriteria: aiReadinessReport.expansionCriteria,
+      acronyms: aiReadinessReport.acronyms,
+      references: aiReadinessReport.references,
+    },
+    toMarkdown: aiReadinessReport.toMarkdown,
+  };
+}
+
 const STRUCTURED_REPORTS: Record<string, StructuredReportRecord> = {
   [communityNeedsReport.slug]: buildCommunityNeedsStructured(),
   [gigEconomyReport.slug]: buildGigEconomyStructured(),
   [digitalIdentityReport.slug]: buildDigitalIdentityStructured(),
+  [aiReadinessReport.slug]: buildAiReadinessStructured(),
 };
 
 export function resolveSectorParam(raw: string | null): Sector | null | 'invalid' {
@@ -624,7 +666,7 @@ function serializeLibrarySummary(
 }
 
 function serializeUpcomingReport(
-  report: (typeof UPCOMING_REPORTS)[number],
+  report: UpcomingReport,
   siteOrigin: string,
 ): PublicUpcomingReport {
   return {
@@ -757,7 +799,7 @@ export function getPublicLibraryDetail(rawSlug: string) {
   const summary = serializeLibrarySummary(match, siteOrigin);
   const citation: PublicCitation = {
     title: match.title,
-    organization: structured?.organization ?? 'Christex Foundation',
+    organization: structured?.organization ?? match.source ?? 'Christex Foundation',
     date: structured?.date ?? match.publishedAt,
     status: structured?.status ?? 'Published library entry',
     url: summary.url,

@@ -22,6 +22,7 @@ import { ReportSignup } from '@/components/library/ReportSignup';
 import { UpcomingPreview } from '@/components/library/UpcomingPreview';
 import { GigShelfPreview } from '@/components/library/GigShelfPreview';
 import { DigitalIdentityShelfPreview } from '@/components/library/DigitalIdentityShelfPreview';
+import { AiShelfPreview } from '@/components/library/AiShelfPreview';
 import { Reveal } from '@/design/motion';
 import { CommunityProblemMatrix } from '@/components/reports/CommunityProblemMatrix';
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
@@ -497,6 +498,13 @@ function getMobileKeyFigures(slug: string): Array<{ value: string; label: string
       { value: '527K', label: 'dupes' },
     ];
   }
+  if (slug === 'ai-readiness-diagnostic') {
+    return [
+      { value: '≈82%', label: '4G coverage' },
+      { value: '25.1%', label: 'internet use' },
+      { value: '3.29M', label: 'offline adults' },
+    ];
+  }
   return null;
 }
 
@@ -510,19 +518,18 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
   const urgency = urgencyBadge(entry.urgency);
   const preview = problemStatementPreview(entry.problemStatement, 320);
   const originLabel =
-    entry.slug === 'gig-economy-feasibility'
+    entry.source ?? (entry.slug === 'gig-economy-feasibility'
       ? 'MoCTI · GoSL'
-      : entry.slug === 'digital-identity'
-        ? 'World Bank'
-        : entry.origin === 'community'
-          ? 'Community'
-          : 'Christex research';
+      : entry.origin === 'community'
+        ? 'Community'
+        : 'Christex research');
   const bubbles =
     entry.slug === 'community-needs-assessment'
       ? communityNeedsReport.communityProblems
       : null;
   const isGigReport = entry.slug === 'gig-economy-feasibility';
   const isIdReport = entry.slug === 'digital-identity';
+  const isAiReport = entry.slug === 'ai-readiness-diagnostic';
   const mobileFigures = getMobileKeyFigures(entry.slug);
 
   return (
@@ -661,6 +668,11 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
       {isIdReport && (
         <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">
           <DigitalIdentityShelfPreview />
+        </div>
+      )}
+      {isAiReport && (
+        <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">
+          <AiShelfPreview />
         </div>
       )}
     </article>

@@ -11,6 +11,7 @@ export interface SampleLibraryEntry {
   sector: Sector;
   urgency: UrgencyKey;
   origin: Origin;
+  source?: string;
   publishedAt: string;
   kitUrl: string | null;
   demoUrl: string | null;
@@ -71,7 +72,23 @@ export const SAMPLE_LIBRARY_ENTRIES: SampleLibraryEntry[] = [
     sector: 'Infrastructure',
     urgency: 'critical',
     origin: 'research',
+    source: 'World Bank',
     publishedAt: '2025-10-01',
+    kitUrl: null,
+    demoUrl: null,
+    infographicUrl: null,
+  },
+  {
+    id: 'lib-ai-readiness-diagnostic',
+    slug: 'ai-readiness-diagnostic',
+    title: 'AI Readiness Diagnostic',
+    problemStatement:
+      '<p>Where Sierra Leone stands on AI adoption and what needs to change to put it to work.</p>',
+    sector: 'Infrastructure',
+    urgency: 'critical',
+    origin: 'research',
+    source: 'World Bank',
+    publishedAt: '2026-12-16',
     kitUrl: null,
     demoUrl: null,
     infographicUrl: null,

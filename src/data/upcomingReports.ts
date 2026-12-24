@@ -1,6 +1,6 @@
 import type { Sector, UrgencyKey } from '@/lib/enums';
 
-interface UpcomingReport {
+export interface UpcomingReport {
   id: string;
   title: string;
   summary: string;
@@ -9,14 +9,5 @@ interface UpcomingReport {
   source: string;
 }
 
-export const UPCOMING_REPORTS: UpcomingReport[] = [
-  {
-    id: 'ai-readiness-diagnostic',
-    title: 'AI Readiness Diagnostic',
-    summary:
-      'Where Sierra Leone stands on AI adoption and what needs to change to put it to work.',
-    sector: 'Infrastructure',
-    urgency: 'critical',
-    source: 'World Bank',
-  },
-];
+// All announced reports are published; no upcoming reports are accepting alerts yet.
+export const UPCOMING_REPORTS: UpcomingReport[] = [];
