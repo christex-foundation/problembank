@@ -1,4 +1,5 @@
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
+import blockchain from '@/data/reports/blockchain-readiness.json';
 import { digitalIdentityReport } from '@/data/reports/digital-identity';
 import { gigEconomyReport } from '@/data/reports/gig-economy-feasibility';
 import {
@@ -581,6 +582,27 @@ const STRUCTURED_REPORTS: Record<string, StructuredReportRecord> = {
   [communityNeedsReport.slug]: buildCommunityNeedsStructured(),
   [gigEconomyReport.slug]: buildGigEconomyStructured(),
   [digitalIdentityReport.slug]: buildDigitalIdentityStructured(),
+  [blockchain.slug]: {
+    slug: blockchain.slug,
+    organization: blockchain.organization,
+    date: blockchain.date,
+    status: 'Government action brief',
+    headline: [
+      { key: 'gaps', stat: '12', note: 'Policy gaps identified' },
+      { key: 'cases', stat: '4', note: 'Priority use cases' },
+      { key: 'actions', stat: '8', note: 'Immediate government actions' },
+    ],
+    data: blockchain,
+    toMarkdown: (url) => [
+      '## ' + blockchain.title, blockchain.organization + ' · ' + blockchain.date, url,
+      blockchain.summary, blockchain.caveat,
+      ...['gaps', 'cases', 'actions'].flatMap((key) => [
+        '### ' + ({ gaps: 'Policy gaps', cases: 'Priority use cases', actions: 'Immediate government actions' })[key],
+        ...blockchain[key as 'gaps' | 'cases' | 'actions'].map(row => '- ' + row.join(' — ')),
+      ]),
+      blockchain.closing,
+    ].join('\n\n'),
+  },
 };
 
 export function resolveSectorParam(raw: string | null): Sector | null | 'invalid' {

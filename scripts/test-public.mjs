@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.TEST_URL || 'http://localhost:3000';
-const reports = ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'];
+const reports = ['blockchain-readiness', 'community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'];
 const publicRoutes = ['/', '/library', '/suggest', '/terms', ...reports.map((s) => `/library/${s}`)];
 const checkedOgImages = new Set();
 
@@ -214,6 +214,19 @@ try {
     assert.equal(a11y.footerInsideMain, false, `Footer outside main: ${path}`);
     assert.equal(a11y.h1Count, 1, `Single h1 present: ${path}`);
   }
+  await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
+  await page.locator('a[href="/library/blockchain-readiness"]').first().click();
+  await page.waitForURL('**/library/blockchain-readiness');
+  await page.setViewportSize({ width: 320, height: 680 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('button', { name: 'Partial · 5' }).click();
+  assert.equal(await page.locator('#chapter-8 [data-status]').count(), 5);
+  await page.getByLabel('Budget owner').check();
+  await page.getByRole('button', { name: 'Wallets', exact: true }).press('Enter');
+  assert.equal(await page.getByLabel('Budget owner').isChecked(), false);
+  await page.locator('#chapter-12 summary').click();
+  assert.ok(await page.locator('#chapter-12 dt').filter({ hasText: 'Stablecoin' }).isVisible());
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
   const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });
   const upcomingList = page.locator('ul[aria-label="Upcoming reports"]');
