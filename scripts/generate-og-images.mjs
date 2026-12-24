@@ -264,6 +264,8 @@ function renderLibraryCard() {
     { num: '02', sector: 'Infrastructure', title: 'Sierra Leone ID4D Diagnostic', status: 'Published', tone: '#2F3A2C', upcoming: false },
     { num: '03', sector: 'Economy', title: 'Gig Economy Feasibility Report', status: 'Published', tone: 'var(--emerald)', upcoming: false },
     { num: '04', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
+    { num: '05', sector: 'Infrastructure', title: 'Blockchain Readiness & Policy Gap', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
+    { num: '06', sector: 'Finance', title: 'State of the SL Fintech Ecosystem', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
   ];
 
   return wrapHtml(`
@@ -293,27 +295,27 @@ function renderLibraryCard() {
               <div class="micro" style="color:var(--muted);margin-top:8px;">Entries Published</div>
             </div>
             <div style="border-left:1px solid var(--line);padding-left:24px;">
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">01</div>
-              <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Report</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">03</div>
+              <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Reports</div>
             </div>
           </div>
         </div>
 
-        <div style="background:var(--raised);border:1px solid var(--line);padding:20px 26px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--ink);">
+        <div style="background:var(--raised);border:1px solid var(--line);padding:16px 24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--ink);">
             <span class="micro" style="color:var(--ink);">Shelf Index</span>
-            <span class="micro num" style="color:var(--muted);">01 &ndash; 04</span>
+            <span class="micro num" style="color:var(--muted);">01 &ndash; 06</span>
           </div>
           ${rows
             .map(
               (row, i) => `
-              <div style="display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:15px 0;${i < rows.length - 1 ? 'border-bottom:1px solid var(--line);' : ''}opacity:${row.upcoming ? '0.62' : '1'};">
-                <span class="num" style="font-size:14px;font-weight:700;color:${row.upcoming ? 'var(--muted)' : 'var(--brass)'};">${row.num}</span>
+              <div style="display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:10px 0;${i < rows.length - 1 ? 'border-bottom:1px solid var(--line);' : ''}opacity:${row.upcoming ? '0.62' : '1'};">
+                <span class="num" style="font-size:13px;font-weight:700;color:${row.upcoming ? 'var(--muted)' : 'var(--brass)'};">${row.num}</span>
                 <div>
-                  <div style="font-size:18px;font-weight:700;letter-spacing:-0.015em;color:var(--ink);line-height:1.2;">${row.title}</div>
-                  <div class="micro" style="font-size:10px;color:${row.tone};margin-top:5px;">${row.sector}</div>
+                  <div style="font-size:15.5px;font-weight:700;letter-spacing:-0.015em;color:var(--ink);line-height:1.2;">${row.title}</div>
+                  <div class="micro" style="font-size:9.5px;color:${row.tone};margin-top:3px;">${row.sector}</div>
                 </div>
-                <span class="micro" style="font-size:10px;padding:4px 8px;border:1px solid ${row.upcoming ? 'var(--line)' : 'rgba(22,19,14,0.28)'};color:${row.upcoming ? 'var(--muted)' : 'var(--ink)'};">${row.status}</span>
+                <span class="micro" style="font-size:9.5px;padding:3px 7px;border:1px solid ${row.upcoming ? 'var(--line)' : 'rgba(22,19,14,0.28)'};color:${row.upcoming ? 'var(--muted)' : 'var(--ink)'};">${row.status}</span>
               </div>`,
             )
             .join('')}

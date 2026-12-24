@@ -112,7 +112,7 @@ Note: If a future entry has not yet been given a bespoke structured report modul
   "error": "Library entry not found.",
   "slug": "missing-report",
   "availableSlugs": ["community-needs-assessment", "digital-identity", "gig-economy-feasibility"],
-  "upcomingIds": ["ai-readiness-diagnostic"],
+  "upcomingIds": ["ai-readiness-diagnostic", "blockchain-readiness-policy-gap", "sierra-leone-fintech-ecosystem"],
   "hint": "Fetch GET https://research.christex.foundation/api/library to list all published entries and upcoming reports."
 }
 ```
