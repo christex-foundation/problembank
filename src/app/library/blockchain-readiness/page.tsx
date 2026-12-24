@@ -3,7 +3,7 @@ import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import r from '@/data/reports/blockchain-readiness.json';
-import { Contents, Gaps, Glossary, Pilot } from './Controls';
+import { Contents, Progress, PilotProvider, Cases, Gaps, Glossary, Pilot } from './Controls';
 import s from './brief.module.css';
 
 export const metadata = buildPageMetadata({
@@ -15,19 +15,15 @@ export const metadata = buildPageMetadata({
   path: '/library/' + r.slug,
   image: REPORT_OG_IMAGES['blockchain-readiness'],
 });
+
 const chapters = [
-  ['Summary', '3', 'Preparation can begin. Pilots need safeguards.'],
+  ['Why now?', '3', 'What would a digital identity let people do?'],
   ['Foundations', '4–5', 'Who can use the infrastructure?'],
-  ['Strategy', '6–7', 'Where blockchain fits'],
-  ['Law', '8', 'Which rules already apply?'],
-  ['Institutions', '9', 'Who owns delivery?'],
-  ['Partnerships', '10', 'What is already funded?'],
-  ['History', '11', 'From hackathons to government action'],
-  ['Policy gaps', '12–13', '12 gaps blocking execution'],
-  ['Use cases', '14', 'Where a shared record helps'],
-  ['Actions', '15', 'Eight actions before a pilot'],
-  ['References', '16', 'Documents and sources'],
-  ['Glossary', '17', 'Glossary'],
+  ['History', '6–7, 11', 'How did blockchain become a national priority?'],
+  ['Policy gaps', '8, 12–13', 'What stands in the way?'],
+  ['Use cases', '14', 'Where would a shared record help?'],
+  ['Actions', '9, 15', 'What should government do first?'],
+  ['Pilot review', '15', 'Is a pilot ready to begin?'],
 ];
 const pdf = '/blockchain-readiness.pdf';
 function Chapter({ n, children }: { n: number; children: React.ReactNode }) {
@@ -36,9 +32,9 @@ function Chapter({ n, children }: { n: number; children: React.ReactNode }) {
     <section id={'chapter-' + n} tabIndex={-1} className={s.chapter}>
       <div className={s.meta}>
         <span>
-          {String(n).padStart(2, '0')} / 12 · {title}
+          {String(n).padStart(2, '0')} / 07 · {title}
         </span>
-        <a href={pdf + '#page=' + pages.split('–')[0]}>PDF p. {pages}</a>
+        <a href={pdf + '#page=' + pages.split(/[,–]/)[0]}>PDF p. {pages}</a>
       </div>
       <h2>{heading}</h2>
       {children}
@@ -76,247 +72,311 @@ export default function Report() {
       <SiteNav active="library" variant="overlay" />
       <main id="main-content" className={s.brief}>
         <div className={s.cover} tabIndex={-1} id="opening">
-          <div className={s.label}>Sierra Leone · Government action brief</div>
-          <h1 aria-label={r.title}>
-            Blockchain readiness
-            <br />
-            <em>&amp; policy gaps.</em>
-          </h1>
-          <p>
-            Build on national digital identity first. Connect wallets to existing payment systems
-            next. Before any pilot, settle the legal basis and decide when to stop.
-          </p>
-          <div className={s.byline}>Christex Foundation · April 2026</div>
-          <div className={s.links}>
-            <a href={pdf}>Original PDF</a>
-            <a href="#scope">Scope</a>
-            <a href="#chapter-11">Sources</a>
+          <div className={s.title}>
+            <span className={s.label}>Sierra Leone · Government action brief</span>
+            <h1 aria-label={r.title}>
+              Blockchain
+              <br />
+              readiness,
+              <br />
+              <em>
+                and the gaps
+                <br />
+                blocking execution.
+              </em>
+            </h1>
+            <p>
+              Millions of people have an ID number. Can they use it to prove who they are, receive a
+              payment or send money home?
+            </p>
+            <div className={s.links}>
+              <a href={pdf}>Original PDF ↗</a>
+              <a href="#chapter-11">Sources</a>
+              <a href="#chapter-12">Glossary</a>
+            </div>
           </div>
-          <div className={s.figures}>
-            {[
-              ['12', 'Policy gaps', 8],
-              ['4', 'Priority use cases', 9],
-              ['8', 'Government actions', 10],
-            ].map(([value, name, n]) => (
-              <a key={name} href={'#chapter-' + n}>
-                <strong>{value}</strong>
-                {name}
-              </a>
-            ))}
+          <a className={s.poster} href="#chapter-8">
+            <span>12</span> Policy gaps
+            <div aria-hidden="true">
+              {r.gaps.map(([name, , status]) => (
+                <i key={name} data-kind={status} />
+              ))}
+            </div>
+            <small>7 missing · 5 partial ↓</small>
+          </a>
+          <div className={s.credit}>
+            Christex Foundation <small>April 2026</small>
           </div>
         </div>
         <Contents titles={chapters.map((c) => c[0])} />
         <Chapter n={1}>
-          <p>{r.summary}</p>
-          <p>{r.caveat}</p>
-          <aside id="scope">
-            <h3>Scope of the assessment</h3>
-            <p>{r.scope}</p>
-          </aside>
+          <p>
+            By December 2025, Sierra Leone had assigned 6.4 million national identification numbers.
+            Yet card issuance lagged, and around four in five people remained unbanked.
+          </p>
           <div className={s.metrics}>
             {[
-              [
-                '6.4M',
-                'people assigned a national ID number by December 2025. Card issuance lagged.',
-              ],
-              ['~80%', 'of the population unbanked. Mobile money dominates.'],
-              ['$300M+', 'in annual diaspora remittances through often costly channels.'],
-              ['75%', 'of the population under 35.'],
-            ].map(([number, note]) => (
-              <div key={number}>
-                <strong>{number}</strong>
-                {note}
+              ['6.4M', 'People with an ID number'],
+              ['~21%', 'Internet penetration'],
+              ['$300M+', 'Annual diaspora remittances'],
+            ].map(([v, l]) => (
+              <div key={l}>
+                <span>{v}</span>
+                {l}
               </div>
             ))}
           </div>
+          <p>
+            For families receiving money from abroad, a cheaper transfer could make a difference.
+            But who protects the recipient if a wallet fails? And how does someone without reliable
+            internet claim a payment?
+          </p>
+          <blockquote>
+            Start with identity. Connect wallets to existing payments next. Set the rules before a
+            pilot begins.
+          </blockquote>
+          <details id="scope">
+            <summary>Executive summary and scope</summary>
+            <p>{r.summary}</p>
+            <p>{r.caveat}</p>
+            <p>{r.scope}</p>
+            <p>Three in four people are under 35.</p>
+          </details>
         </Chapter>
         <Chapter n={2}>
           <p>
-            Mobile voice coverage reached 93%. Internet penetration stood at about 21%. A service
-            that requires continuous internet access would leave many people out.
+            Mobile voice coverage reached 93%. Internet penetration stood at about 21%. Requiring a
+            continuous data connection would leave many people out.
           </p>
-          <figure>
-            <figcaption>Coverage and access · 2018 to 2025–26</figcaption>
-            {r.progress.slice(0, 2).map(([name, base, now, target], i) => (
-              <div key={name}>
-                <h3>{name}</h3>
-                {[base, now].map((value, j) => (
-                  <div className={s.bar} key={value}>
-                    <span>{j ? '2025–26' : '2018'}</span>
-                    <i>
-                      <b
-                        style={{
-                          width:
-                            [
-                              [13, 21],
-                              [79, 93],
-                            ][i][j] + '%',
-                        }}
-                      />
-                    </i>
-                    <span>{value.split(' ')[0]}</span>
-                  </div>
-                ))}
-                {!i && <small>About 1.85 million unique users in 2025–26 · Target {target}</small>}
-              </div>
-            ))}
-            <small>
-              World Bank · MTNDP 2024–2030 · State House · DataReportal 2026 · NCRA/MOSIP · p. 5
-            </small>
-          </figure>
-          <Matrix headers={['Indicator', '2018', '2025–26', 'Target']} rows={r.progress.slice(2)} />
-          <aside>
-            <h3>Design for intermittent power</h3>
+          <Progress />
+          <p>
+            Design for intermittent power. Give people a way to use services offline and through SMS
+            or USSD where possible.
+          </p>
+          <details>
+            <summary>Infrastructure figures and design constraints</summary>
+            <Matrix headers={['Indicator', '2018', '2025–26', 'Target']} rows={r.progress} />
             <p>{r.constraint}</p>
-          </aside>
+          </details>
           {r.foundations.map(([name, body]) => (
             <details key={name}>
               <summary>{name}</summary>
               <p>{body}</p>
             </details>
           ))}
+          <h3>Who is funding the digital foundations?</h3>
+          <p>
+            Existing projects already support broadband, payments and identity. The SIGN Foundation
+            agreement addresses blockchain infrastructure directly.
+          </p>
+          <figure className={s.funds}>
+            <figcaption>
+              Digital investments · <a href={pdf + '#page=10'}>PDF p. 10</a>
+            </figcaption>
+            {r.partners
+              .filter(([, v]) => v.startsWith('$'))
+              .map(([name, value, focus]) => (
+                <div key={name}>
+                  <span>{name}</span>
+                  <span>{value}</span>
+                  <meter
+                    min="0"
+                    max="137"
+                    value={parseInt(value.slice(1))}
+                    aria-label={name + ' in millions of US dollars'}
+                  />
+                  <small>{focus}</small>
+                </div>
+              ))}
+            <p>Euro funding · EU / UNCDF €352M</p>
+            <p>
+              Technical partners · MOSIP / IIITB and SIGN Foundation. UNICEF provides technical and
+              funding support.
+            </p>
+          </figure>
+          <details>
+            <summary>Partnerships, project dates and funding</summary>
+            <p>{r.partnership}</p>
+            <Matrix headers={['Partner', 'Investment', 'Focus', 'Period']} rows={r.partners} />
+          </details>
         </Chapter>
         <Chapter n={3}>
-          <p>{r.vision}</p>
-          <div className={s.pillars}>
-            {r.pillars.map(([title, body], i) => (
-              <div key={title}>
-                <span>0{i + 1}</span>
-                <h3>{title}</h3>
-                {body}
-              </div>
+          <p>
+            The National Innovation and Digital Strategy linked digital wallets to national identity
+            in 2019. Local developers then began building skills through hackathons. By 2025,
+            government had made blockchain a strategic priority.
+          </p>
+          <ol className={s.timeline}>
+            {r.history.map(([date, name, body]) => (
+              <li key={name}>
+                <small>{date}</small>
+                <details>
+                  <summary>{name}</summary>
+                  <p>{body}</p>
+                </details>
+              </li>
             ))}
-          </div>
-          <p>{r.wallets} A strategy reference alone gives no implementation mandate.</p>
-          <p>{r.blueprint}</p>
-          <p>
-            The Medium-Term National Development Plan elevates technology to a Big Five Game
-            Changer.
-          </p>
-          <Matrix
-            headers={['Strategy', 'Year', 'Digital priority', 'Blockchain relevance']}
-            rows={r.strategies}
-          />
-        </Chapter>
-        <Chapter n={4}>
-          <p>{r.ambiguity}</p>
-          <Matrix
-            headers={['Enacted law', 'Year', 'Key provisions', 'Implementing body']}
-            rows={r.laws}
-          />
-          <h3>Regional and continental obligations</h3>
-          {r.regional.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </Chapter>
-        <Chapter n={5}>
-          <p>
-            Sierra Leone needs a clearer division of responsibility for policy, infrastructure,
-            supervision, enforcement and pilot ownership.
-          </p>
-          <Matrix headers={['Institution', 'Role in digital governance']} rows={r.institutions} />
-        </Chapter>
-        <Chapter n={6}>
-          <p>{r.partnership}</p>
-          <Matrix headers={['Partner', 'Investment', 'Focus', 'Period']} rows={r.partners} />
-        </Chapter>
-        <Chapter n={7}>
-          {r.history.map(([date, name, body]) => (
-            <div className={s.event} key={name}>
-              <span>{date}</span>
-              <div>
-                <h3>{name}</h3>
-                <p>{body}</p>
-              </div>
+          </ol>
+          <details>
+            <summary>National strategy and sector priorities</summary>
+            <p>{r.vision}</p>
+            <div className={s.pillars}>
+              {r.pillars.map(([title, body], i) => (
+                <div key={title}>
+                  <span>0{i + 1}</span>
+                  <h3>{title}</h3>
+                  {body}
+                </div>
+              ))}
             </div>
-          ))}
+            <p>{r.wallets} A strategy reference alone gives no implementation mandate.</p>
+            <p>{r.blueprint}</p>
+            <p>
+              The Medium-Term National Development Plan elevates technology to a Big Five Game
+              Changer.
+            </p>
+            <Matrix
+              headers={['Strategy', 'Year', 'Digital priority', 'Blockchain relevance']}
+              rows={r.strategies}
+            />
+          </details>
         </Chapter>
-        <Chapter n={8}>
-          <p>{r.dependency}</p>
-          <Gaps />
-        </Chapter>
-        <Chapter n={9}>
-          <p>
-            Blockchain is most defensible where multiple institutions need a shared record, trust
-            between actors is weak, and verification crosses organisational boundaries.
-          </p>
-          {r.cases.map(([area, name, benefit, blocker], i) => (
-            <div className={s.use} key={area}>
-              <div className={s.label}>
-                0{i + 1} · {area}
-              </div>
-              <h3>{name}</h3>
-              <p>{benefit}</p>
+        <div className={s.dark}>
+          <Chapter n={4}>
+            <div id="chapter-8">
               <p>
-                <b>What stands in the way</b> {blocker}
+                As of April 2026, two bills still awaited enactment. Without data protection,
+                citizens have limited recourse if someone misuses their information. Without
+                electronic transactions law, the legal standing of a digital signature remains
+                uncertain.
               </p>
+              <Gaps />
             </div>
-          ))}
-          <a href="#pilot">Check a use case against the pilot conditions ↓</a>
-        </Chapter>
-        <Chapter n={10}>
-          {r.actions.map(([action, why], i) => (
-            <div key={action} id={'action-' + (i + 1)}>
-              {[0, 3, 6].includes(i) && (
-                <div className={s.phase}>
+          </Chapter>
+        </div>
+        <div className={s.archive}>
+          <h3>Which laws already apply?</h3>
+          <p>
+            Existing laws cover banking, payments and communications. The assessment found no
+            specific provisions for digital asset custody or cryptocurrency exchanges.
+          </p>
+          <details>
+            <summary>Legal readiness · {r.laws.length} enacted laws</summary>
+            <a href={pdf + '#page=8'}>Laws and implementing bodies · PDF p. 8</a>
+            <div className={s.laws}>
+              {r.laws.map(([name, year, what, who]) => (
+                <details key={name}>
+                  <summary>
+                    <span>{year}</span>
+                    <span>{name}</span>
+                    <span>{who}</span>
+                  </summary>
+                  <p>{what}</p>
+                </details>
+              ))}
+            </div>
+            <p>{r.ambiguity}</p>
+            <p>{r.dependency}</p>
+            {r.regional.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </details>
+        </div>
+        <PilotProvider>
+          <Chapter n={5}>
+            <p>
+              A shared ledger is most useful when several organisations need to verify the same
+              record and cannot rely on one another’s records alone.
+            </p>
+            <Cases />
+          </Chapter>
+          <Chapter n={6}>
+            <p>
+              The assessment proposes a task force under the National Digital Development Council.
+              It would report through the Ministry’s secretariat and work with the civil
+              registration authority on credentials.
+            </p>
+            <figure className={s.org}>
+              <figcaption>Proposed oversight and delivery</figcaption>
+              <div>National Digital Development Council</div>
+              <span>MoCTI Secretariat</span>
+              <div>Digital Assets &amp; Blockchain Task Force</div>
+              <span>Identity integration with NCRA</span>
+            </figure>
+            <details>
+              <summary>Institutional responsibilities</summary>
+              <Matrix
+                headers={['Institution', 'Role in digital governance']}
+                rows={r.institutions}
+              />
+            </details>
+            <h3>Eight actions in three phases</h3>
+            <ol className={s.road}>
+              {[
+                'Complete the legal foundations',
+                'Assign responsibility and build on identity',
+                'Set the conditions for pilots',
+              ].map((phase, i) => (
+                <li key={phase}>
+                  <span>Phase {i + 1}</span>
+                  <h4>{phase}</h4>
+                  {r.actions.slice(i * 3, i * 3 + 3).map(([title, why], j) => (
+                    <details id={'action-' + (i * 3 + j + 1)} key={title}>
+                      <summary>
+                        0{i * 3 + j + 1} · {title}
+                      </summary>
+                      <p>{why}</p>
+                    </details>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          </Chapter>
+          <Chapter n={7}>
+            <blockquote>
+              Preparation can begin. A pilot should wait until its owners can describe success,
+              failure and when to stop.
+            </blockquote>
+            <div id="pilot">
+              <Pilot />
+            </div>
+          </Chapter>
+        </PilotProvider>
+        <div className={s.archive}>
+          <details id="chapter-11">
+            <summary>References · PDF p. 16</summary>
+            {r.references.map((group, i) => (
+              <div key={i}>
+                <h3>
                   {
                     [
-                      'I · Complete the legal foundations',
-                      'II · Assign responsibility for delivery',
-                      'III · Set conditions for pilots',
-                    ][i / 3]
+                      'National strategy documents',
+                      'Legislation',
+                      'International partnerships and projects',
+                      'Comparative and data sources',
+                    ][i]
                   }
-                </div>
-              )}
-              <div className={s.action}>
-                <span>0{i + 1}</span>
-                <div>
-                  <h3>{action}</h3>
-                  <p>{why}</p>
-                </div>
+                </h3>
+                <ul>
+                  {group.map((ref) => {
+                    const [title, url] = ref.split(/ (?=(?:mocti|moped)\.gov\.sl\/)/);
+                    return (
+                      <li key={ref}>{url ? <a href={'https://' + url}>{title}</a> : title}</li>
+                    );
+                  })}
+                </ul>
               </div>
-            </div>
-          ))}
-          <div id="pilot">
-            <Pilot />
+            ))}
+
+            <a href={pdf + '#page=16'}>View references in the PDF</a>
+          </details>
+          <div id="chapter-12">
+            <h3>Glossary</h3>
+            <Glossary />
+            <a href={pdf + '#page=17'}>View glossary in the PDF</a>
           </div>
-          <aside>
-            <h3>When to stop</h3>
-            <p>
-              A pilot that cannot define success, failure and shutdown conditions in advance should
-              not begin.
-            </p>
-          </aside>
-        </Chapter>
-        <Chapter n={11}>
-          {r.references.map((group, i) => (
-            <div key={i}>
-              <h3>
-                {
-                  [
-                    'National strategy documents',
-                    'Legislation',
-                    'International partnerships and projects',
-                    'Comparative and data sources',
-                  ][i]
-                }
-              </h3>
-              <ul>
-                {group.map((ref) => {
-                  const [title, url] = ref.split(/ (?=(?:mocti|moped)\.gov\.sl\/)/);
-                  return <li key={ref}>{url ? <a href={'https://' + url}>{title}</a> : title}</li>;
-                })}
-              </ul>
-            </div>
-          ))}
-        </Chapter>
-        <Chapter n={12}>
-          <Glossary />
-        </Chapter>
+        </div>
         <div className={s.end}>
-          <div className={s.label}>Christex Foundation · Freetown</div>
-          <h2>From sponsorship to execution.</h2>
-          <p>{r.closing}</p>
           <p>
             Christex Foundation is a Sierra Leonean non-profit founded in 2022. It holds a seat on
             the National Digital Development Council.
