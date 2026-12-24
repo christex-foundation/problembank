@@ -667,7 +667,7 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
       )}
       {entry.slug === 'blockchain-readiness' && (
         <Link href="/library/blockchain-readiness#chapter-8"
-          className="hidden md:flex w-1/2 flex-col justify-center p-10 bg-[#f8f2df] text-[#1e1a16] group">
+          className="hidden md:flex w-1/2 flex-col justify-center p-10 relative md:before:absolute md:before:left-0 md:before:inset-y-10 md:before:w-px md:before:bg-foreground/15 group">
           <span className="font-mono text-xs uppercase tracking-widest">Framework status · April 2026</span>
           <span className="text-4xl tracking-tight mt-4 mb-6">12 policy gaps</span>
           <span className="grid grid-cols-12 gap-1" aria-hidden="true">

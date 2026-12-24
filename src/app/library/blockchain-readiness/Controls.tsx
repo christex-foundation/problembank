@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import report from '@/data/reports/blockchain-readiness.json';
 import s from './brief.module.css';
 
@@ -54,16 +54,32 @@ export function Contents({ titles }: { titles: string[] }) {
 }
 
 export function Progress() {
-  const [period, setPeriod] = useState(2);
+  const chart = useRef<HTMLElement>(null);
+  const [period, setPeriod] = useState(1);
+  useEffect(() => {
+    const element = chart.current!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function sync() {
+      const rect = element.getBoundingClientRect();
+      setPeriod(reduced.matches || rect.top < innerHeight * 0.44 ? 2 : 1);
+    }
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    reduced.addEventListener('change', sync);
+    return () => {
+      window.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+      reduced.removeEventListener('change', sync);
+    };
+  }, []);
   return (
-    <figure className={s.chart}>
+    <figure ref={chart} className={s.chart}>
       <figcaption>Access across Sierra Leone</figcaption>
-      <div role="group" aria-label="Comparison period" className={s.buttons}>
-        {['2018', '2025–26'].map((label, i) => (
-          <button key={label} aria-pressed={period === i + 1} onClick={() => setPeriod(i + 1)}>
-            {label}
-          </button>
-        ))}
+      <div className={s.years}>
+        <span aria-current={period === 1}>2018</span>
+        <i />
+        <span aria-current={period === 2}>2025–26</span>
       </div>
       <div aria-live="polite">
         {report.progress.slice(0, 2).map((row) => (
@@ -90,7 +106,33 @@ export function Progress() {
 const related = [3, 3, 6, 3, 3, 1, 2, 3, 6, 7, 4, 4];
 export function Gaps() {
   const [filter, setFilter] = useState('All');
-  const [selected, select] = useState(5);
+  const [selected, select] = useState(0);
+  const [playing, play] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = () => play(!reduced.matches);
+    motion();
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.intersectionRatio >= 0.6),
+      { threshold: [0.6] },
+    );
+    observer.observe(panel.current!);
+    reduced.addEventListener('change', motion);
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener('change', motion);
+    };
+  }, []);
+  useEffect(() => {
+    if (!playing || !visible) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) select((i) => (i + 1) % report.gaps.length);
+    }, 8500);
+    return () => clearInterval(timer);
+  }, [playing, visible]);
+
   const indices = report.gaps.map((_, i) => i);
   const matching = (label: string) =>
     indices.filter((i) => label === 'All' || report.gaps[i][2] === label.toUpperCase());
@@ -105,6 +147,7 @@ export function Gaps() {
             key={label}
             aria-pressed={filter === label}
             onClick={() => {
+              play(false);
               setFilter(label);
               select(matching(label)[0]);
             }}
@@ -122,25 +165,51 @@ export function Gaps() {
             aria-label={report.gaps[i][0] + ' · ' + report.gaps[i][2]}
             title={report.gaps[i][0]}
             aria-pressed={selected === i}
-            onClick={() => select(i)}
+            onClick={() => {
+              play(false);
+              select(i);
+            }}
           >
             {String(i + 1).padStart(2, '0')}
           </button>
         ))}
       </div>
-      <label className={s.choose}>
-        Choose a policy gap
-        <select value={selected} onChange={(e) => select(Number(e.target.value))}>
-          {matching(filter).map((i) => (
-            <option key={i} value={i}>
+      <div className={s.tour}>
+        <button
+          onClick={() => {
+            setFilter('All');
+            play(!playing);
+          }}
+        >
+          {playing ? 'Pause tour' : 'Play all gaps'}
+        </button>
+        <details
+          onToggle={(e) => {
+            if (e.currentTarget.open) play(false);
+          }}
+        >
+          <summary>See all gap names</summary>
+          {indices.map((i) => (
+            <button
+              key={i}
+              onClick={() => {
+                play(false);
+                setFilter('All');
+                select(i);
+                const list = panel.current?.previousElementSibling?.querySelector('details');
+                if (list) list.open = false;
+              }}
+            >
               {i + 1}. {report.gaps[i][0]}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
-      <div aria-live="polite">
+        </details>
+      </div>
+      <div ref={panel} aria-live={playing ? 'off' : 'polite'} onFocus={() => play(false)}>
         <div key={name} className={s.finding}>
-          <small>{status === 'MISSING' ? 'Missing framework' : 'Partial framework'}</small>
+          <small>
+            {selected + 1} / 12 · {status === 'MISSING' ? 'Missing framework' : 'Partial framework'}
+          </small>
           <h4>{name}</h4>
           <p>{reason}</p>
           <a href={'#action-' + action}>
@@ -161,34 +230,58 @@ export function PilotProvider({ children }: { children: React.ReactNode }) {
 
 export function Cases() {
   const [, selectPilot] = useContext(PilotContext);
-  const [selected, set] = useState(0);
-  const [area, name, benefit, blockers] = report.cases[selected];
+  const journeys = [
+    [
+      'A resident',
+      'Presents a credential',
+      'Service provider',
+      'Can a person prove their identity once and reuse that proof?',
+    ],
+    [
+      'Wallet holder',
+      'Sends a payment',
+      'Recipient',
+      'Can someone transfer money across providers and recover a loss?',
+    ],
+    [
+      'Treasury',
+      'Records a transfer',
+      'Ministry and auditor',
+      'Can everyone verify the same disbursement?',
+    ],
+    [
+      'Sender abroad',
+      'Settles a transfer',
+      'Family at home',
+      'Can a family receive more of what was sent?',
+    ],
+  ];
   return (
-    <>
-      <div className={s.buttons} role="group" aria-label="Use cases">
-        {topics.map((label, i) => (
-          <button
-            aria-label={'Explore ' + label}
-            key={label}
-            aria-pressed={i === selected}
-            onClick={() => set(i)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite">
-        <div className={s.finding} key={area}>
-          <small>{area}</small>
-          <h4>{name}</h4>
-          <p>{benefit}</p>
-          <p>What stands in the way? {blockers}</p>
-          <a href="#pilot" onClick={() => selectPilot(selected)}>
-            Review this pilot ↓
-          </a>
-        </div>
-      </div>
-    </>
+    <ol className={s.journeys}>
+      {report.cases.map(([area, name, benefit, blockers], i) => (
+        <li key={area}>
+          <small>{topics[i]}</small>
+          <h3>{journeys[i][3]}</h3>
+          <div className={s.flow}>
+            {journeys[i].slice(0, 3).map((step) => (
+              <span key={step}>{step}</span>
+            ))}
+          </div>
+          <p>
+            {i === 0
+              ? 'A portable credential could let several providers verify the same proof of identity without each keeping a separate identity record.'
+              : benefit}
+          </p>
+          <details>
+            <summary>Requirements for {name.toLowerCase()}</summary>
+            <p>{blockers}</p>
+            <a href="#pilot" onClick={() => selectPilot(i)}>
+              Review this pilot ↓
+            </a>
+          </details>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -210,8 +303,6 @@ export function Pilot() {
   const [selected, select] = useContext(PilotContext);
   return (
     <div className={s.pilot}>
-      <span className={s.label}>Pre-pilot review · Actions 01–08</span>
-      <h3>What would it take to start?</h3>
       <div className={s.buttons} role="group" aria-label="Pilot focus">
         {topics.map((name, i) => (
           <button key={name} aria-pressed={selected === i} onClick={() => select(i)}>
@@ -230,15 +321,22 @@ function Checklist({ selected }: { selected: number }) {
   return (
     <>
       <div className={s.review}>
-        <div aria-live="polite">
-          <h4>{report.cases[selected][1]}</h4>
-          <p>{report.cases[selected][3]}</p>
-          <p>Related actions</p>
-          {paths[selected].map((i) => (
-            <a key={i} href={'#action-' + i}>
-              0{i} · {report.actions[i - 1][0]}
-            </a>
-          ))}
+        <div className={s.decision}>
+          <small>{topics[selected]} · Pilot decision</small>
+          <div
+            className={s.dial}
+            style={{
+              background: 'conic-gradient(#ff6868 ' + checks.length * 60 + 'deg,#524c46 0deg)',
+            }}
+          >
+            <span>{checks.length} / 6</span>
+          </div>
+          <output>{pending.length ? 'Hold the pilot' : 'Ready for review'}</output>
+          <p>
+            {pending.length
+              ? 'Still needed · ' + pending[0]
+              : 'Confirm success, failure and shutdown conditions before deciding.'}
+          </p>
         </div>
         <fieldset>
           <legend>Which conditions are documented?</legend>
@@ -254,19 +352,18 @@ function Checklist({ selected }: { selected: number }) {
               {name}
             </label>
           ))}
-          <progress
-            aria-label="Conditions documented"
-            max={criteria.length}
-            value={checks.length}
-          />
-          <output>
-            {pending.length
-              ? pending.length + ' outstanding · Do not begin'
-              : 'All six recorded · Review success, failure and shutdown conditions before deciding.'}
-          </output>
           <button onClick={() => setChecks([])}>Reset review</button>
         </fieldset>
       </div>
+      <details>
+        <summary>Policy requirements for {topics[selected].toLowerCase()}</summary>
+        <p>{report.cases[selected][3]}</p>
+        {paths[selected].map((i) => (
+          <p key={i}>
+            <a href={'#action-' + i}>{report.actions[i - 1][0]}</a>
+          </p>
+        ))}
+      </details>
       <small>
         Switching use cases clears the checklist. This exercise does not grant approval or save
         responses.
@@ -283,7 +380,9 @@ export function Glossary() {
   );
   return (
     <>
+      <label htmlFor="terms">Glossary</label>
       <input
+        id="terms"
         type="search"
         className={s.search}
         aria-label="Search terms and definitions"
@@ -316,5 +415,61 @@ export function Glossary() {
         </p>
       )}
     </>
+  );
+}
+
+const stops = [
+  [40, 40],
+  [145, 40],
+  [250, 40],
+  [250, 150],
+  [145, 150],
+  [40, 150],
+  [40, 260],
+  [145, 260],
+];
+export function RouteMap() {
+  const [active, set] = useState(0);
+  useEffect(() => {
+    const actions = stops.map((_, i) => document.getElementById('action-' + (i + 1))!);
+    function track() {
+      const next = actions.findIndex((el) => el.getBoundingClientRect().top > innerHeight * 0.52);
+      set(next < 0 ? stops.length - 1 : Math.max(0, next - 1));
+    }
+    track();
+    window.addEventListener('scroll', track, { passive: true });
+    window.addEventListener('resize', track);
+    return () => {
+      window.removeEventListener('scroll', track);
+      window.removeEventListener('resize', track);
+    };
+  }, []);
+  return (
+    <nav className={s.map} aria-label="Implementation roadmap">
+      <small>Action 0{active + 1} / 08</small>
+      <svg viewBox="0 0 290 300" aria-hidden="true">
+        <path d="M40 40H250V150H40V260H145" stroke="#ffffff42" strokeWidth="3" fill="none" />
+        <path
+          d="M40 40H250V150H40V260H145"
+          stroke="#ff6868"
+          strokeWidth="4"
+          fill="none"
+          pathLength="7"
+          strokeDasharray="7"
+          strokeDashoffset={7 - active}
+        />
+      </svg>
+      {stops.map(([x, y], i) => (
+        <a
+          key={i}
+          aria-current={active === i ? 'step' : undefined}
+          aria-label={report.actions[i][0]}
+          href={'#action-' + (i + 1)}
+          style={{ left: (x / 290) * 100 + '%', top: (y / 300) * 100 + '%' }}
+        >
+          0{i + 1}
+        </a>
+      ))}
+    </nav>
   );
 }
