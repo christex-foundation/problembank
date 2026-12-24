@@ -4,55 +4,6 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import report from '@/data/reports/blockchain-readiness.json';
 import s from './brief.module.css';
 
-export function Contents({ titles }: { titles: string[] }) {
-  const [current, setCurrent] = useState(0);
-  useEffect(() => {
-    const chapters = Array.from(document.querySelectorAll('section[id^="chapter-"]'));
-    function update() {
-      setCurrent(
-        chapters.filter((el) => el.getBoundingClientRect().top < window.innerHeight * 0.4).length,
-      );
-    }
-    function reveal() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target instanceof HTMLDetailsElement) target.open = true;
-    }
-    reveal();
-    window.addEventListener('hashchange', reveal);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => {
-      window.removeEventListener('hashchange', reveal);
-      window.removeEventListener('scroll', update);
-    };
-  }, []);
-  return (
-    <nav className={s.nav} aria-label="Report contents">
-      <select
-        aria-label="Jump to section"
-        value={current}
-        onChange={(e) => {
-          const id = e.target.value === '0' ? 'opening' : 'chapter-' + e.target.value;
-          window.location.hash = id;
-          document.getElementById(id)?.focus({ preventScroll: true });
-        }}
-      >
-        <option value="0">Contents</option>
-        {titles.map((title, i) => (
-          <option key={title} value={i + 1}>
-            {String(i + 1).padStart(2, '0')} · {title}
-          </option>
-        ))}
-      </select>
-      <a href="#chapter-8">Gaps</a>
-      <a href="#chapter-6">Actions</a>
-      <a href="#opening" aria-label="Back to top">
-        ↑
-      </a>
-    </nav>
-  );
-}
-
 export function Progress() {
   const chart = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState(1);
@@ -107,117 +58,87 @@ const related = [3, 3, 6, 3, 3, 1, 2, 3, 6, 7, 4, 4];
 export function Gaps() {
   const [filter, setFilter] = useState('All');
   const [selected, select] = useState(0);
-  const [playing, play] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
+  const reader = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const motion = () => play(!reduced.matches);
-    motion();
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.intersectionRatio >= 0.6),
-      { threshold: [0.6] },
-    );
-    observer.observe(panel.current!);
-    reduced.addEventListener('change', motion);
+    const root = reader.current!;
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('article'));
+    function sync() {
+      const line = root.firstElementChild!.getBoundingClientRect().bottom + innerHeight * 0.17;
+      const current =
+        cards.filter((card) => card.getBoundingClientRect().top <= line).pop() ?? cards[0];
+      select(Number(current.dataset.index));
+    }
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
     return () => {
-      observer.disconnect();
-      reduced.removeEventListener('change', motion);
+      window.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
     };
-  }, []);
-  useEffect(() => {
-    if (!playing || !visible) return;
-    const timer = setInterval(() => {
-      if (!document.hidden) select((i) => (i + 1) % report.gaps.length);
-    }, 8500);
-    return () => clearInterval(timer);
-  }, [playing, visible]);
-
+  }, [filter]);
   const indices = report.gaps.map((_, i) => i);
   const matching = (label: string) =>
     indices.filter((i) => label === 'All' || report.gaps[i][2] === label.toUpperCase());
-  const [name, reason, status] = report.gaps[selected];
-  const action = related[selected];
   return (
-    <>
-      <h3>12 policy gaps</h3>
-      <div className={s.buttons} role="group" aria-label="Framework status">
-        {['All', 'Missing', 'Partial'].map((label) => (
-          <button
-            key={label}
-            aria-pressed={filter === label}
-            onClick={() => {
-              play(false);
-              setFilter(label);
-              select(matching(label)[0]);
-            }}
-          >
-            {label !== 'All' && <i aria-hidden="true" className={s.key} data-kind={label} />}
-            {label} · {matching(label).length}
-          </button>
-        ))}
-      </div>
-      <div className={s.segments} role="group" aria-label="Explore policy gaps">
-        {matching(filter).map((i) => (
-          <button
-            key={i}
-            data-status={report.gaps[i][2]}
-            aria-label={report.gaps[i][0] + ' · ' + report.gaps[i][2]}
-            title={report.gaps[i][0]}
-            aria-pressed={selected === i}
-            onClick={() => {
-              play(false);
-              select(i);
-            }}
-          >
-            {String(i + 1).padStart(2, '0')}
-          </button>
-        ))}
-      </div>
-      <div className={s.tour}>
-        <button
-          onClick={() => {
-            setFilter('All');
-            play(!playing);
-          }}
-        >
-          {playing ? 'Pause tour' : 'Play all gaps'}
-        </button>
-        <details
-          onToggle={(e) => {
-            if (e.currentTarget.open) play(false);
-          }}
-        >
-          <summary>See all gap names</summary>
-          {indices.map((i) => (
+    <div ref={reader} className={s.reader}>
+      <div className={s.gapIndex}>
+        <div className={s.buttons} role="group" aria-label="Framework status">
+          {['All', 'Missing', 'Partial'].map((label) => (
             <button
-              key={i}
+              key={label}
+              aria-pressed={filter === label}
               onClick={() => {
-                play(false);
-                setFilter('All');
-                select(i);
-                const list = panel.current?.previousElementSibling?.querySelector('details');
-                if (list) list.open = false;
+                setFilter(label);
+                reader.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
               }}
             >
-              {i + 1}. {report.gaps[i][0]}
+              {label !== 'All' && <i aria-hidden="true" className={s.key} data-kind={label} />}
+              {label} · {matching(label).length}
             </button>
           ))}
-        </details>
-      </div>
-      <div ref={panel} aria-live={playing ? 'off' : 'polite'} onFocus={() => play(false)}>
-        <div key={name} className={s.finding}>
-          <small>
-            {selected + 1} / 12 · {status === 'MISSING' ? 'Missing framework' : 'Partial framework'}
-          </small>
-          <h4>{name}</h4>
-          <p>{reason}</p>
-          <a href={'#action-' + action}>
-            Related action 0{action} · {report.actions[action - 1][0]} ↓
-          </a>
+        </div>
+        <div className={s.segments} role="group" aria-label="Explore policy gaps">
+          {matching(filter).map((i) => (
+            <button
+              key={i}
+              data-status={report.gaps[i][2]}
+              aria-label={report.gaps[i][0] + ' · ' + report.gaps[i][2]}
+              title={report.gaps[i][0]}
+              aria-pressed={selected === i}
+              onClick={() => {
+                document
+                  .getElementById('gap-' + i)
+                  ?.scrollIntoView({ block: 'start', behavior: 'instant' });
+              }}
+            >
+              {String(i + 1).padStart(2, '0')}
+            </button>
+          ))}
         </div>
       </div>
-    </>
+      {matching(filter).map((i) => {
+        const [name, reason, status] = report.gaps[i];
+        const action = related[i];
+        return (
+          <article
+            id={'gap-' + i}
+            key={name}
+            data-index={i}
+            aria-current={selected === i ? 'step' : undefined}
+            className={s.finding}
+          >
+            <small>
+              Gap {i + 1} of 12 · {status === 'MISSING' ? 'Missing framework' : 'Partial framework'}
+            </small>
+            <h3>{name}</h3>
+            <p>{reason}</p>
+            <a href={'#action-' + action}>
+              Action 0{action} · {report.actions[action - 1][0]} ↓
+            </a>
+          </article>
+        );
+      })}
+    </div>
   );
 }
 
@@ -230,58 +151,20 @@ export function PilotProvider({ children }: { children: React.ReactNode }) {
 
 export function Cases() {
   const [, selectPilot] = useContext(PilotContext);
-  const journeys = [
-    [
-      'A resident',
-      'Presents a credential',
-      'Service provider',
-      'Can a person prove their identity once and reuse that proof?',
-    ],
-    [
-      'Wallet holder',
-      'Sends a payment',
-      'Recipient',
-      'Can someone transfer money across providers and recover a loss?',
-    ],
-    [
-      'Treasury',
-      'Records a transfer',
-      'Ministry and auditor',
-      'Can everyone verify the same disbursement?',
-    ],
-    [
-      'Sender abroad',
-      'Settles a transfer',
-      'Family at home',
-      'Can a family receive more of what was sent?',
-    ],
-  ];
   return (
-    <ol className={s.journeys}>
-      {report.cases.map(([area, name, benefit, blockers], i) => (
-        <li key={area}>
-          <small>{topics[i]}</small>
-          <h3>{journeys[i][3]}</h3>
-          <div className={s.flow}>
-            {journeys[i].slice(0, 3).map((step) => (
-              <span key={step}>{step}</span>
-            ))}
-          </div>
+    <details>
+      <summary>Requirements for the four proposals</summary>
+      {report.cases.map(([area, , , blockers], i) => (
+        <div key={area} className={s.caseRow}>
           <p>
-            {i === 0
-              ? 'A portable credential could let several providers verify the same proof of identity without each keeping a separate identity record.'
-              : benefit}
+            <strong>{topics[i]}.</strong> {blockers}
           </p>
-          <details>
-            <summary>Requirements for {name.toLowerCase()}</summary>
-            <p>{blockers}</p>
-            <a href="#pilot" onClick={() => selectPilot(i)}>
-              Review this pilot ↓
-            </a>
-          </details>
-        </li>
+          <a href="#pilot" onClick={() => selectPilot(i)}>
+            Review {topics[i].toLowerCase()} ↓
+          </a>
+        </div>
       ))}
-    </ol>
+    </details>
   );
 }
 
@@ -323,12 +206,18 @@ function Checklist({ selected }: { selected: number }) {
       <div className={s.review}>
         <div className={s.decision}>
           <small>{topics[selected]} · Pilot decision</small>
-          <div
-            className={s.dial}
-            style={{
-              background: 'conic-gradient(#ff6868 ' + checks.length * 60 + 'deg,#524c46 0deg)',
-            }}
-          >
+          <div className={s.dial}>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="54" />
+              <circle
+                cx="60"
+                cy="60"
+                r="54"
+                pathLength="6"
+                strokeDasharray="6"
+                strokeDashoffset={6 - checks.length}
+              />
+            </svg>
             <span>{checks.length} / 6</span>
           </div>
           <output>{pending.length ? 'Hold the pilot' : 'Ready for review'}</output>
@@ -352,7 +241,9 @@ function Checklist({ selected }: { selected: number }) {
               {name}
             </label>
           ))}
-          <button onClick={() => setChecks([])}>Reset review</button>
+          <button disabled={!checks.length} onClick={() => setChecks([])}>
+            Reset review
+          </button>
         </fieldset>
       </div>
       <details>
@@ -365,55 +256,8 @@ function Checklist({ selected }: { selected: number }) {
         ))}
       </details>
       <small>
-        Switching use cases clears the checklist. This exercise does not grant approval or save
-        responses.
+        Changing proposals clears your answers. A completed checklist still requires formal review.
       </small>
-    </>
-  );
-}
-
-export function Glossary() {
-  const [expanded, expand] = useState(false);
-  const [query, setQuery] = useState('');
-  const matches = report.glossary.filter((row) =>
-    row.join(' ').toLowerCase().includes(query.trim().toLowerCase()),
-  );
-  return (
-    <>
-      <label htmlFor="terms">Glossary</label>
-      <input
-        id="terms"
-        type="search"
-        className={s.search}
-        aria-label="Search terms and definitions"
-        placeholder="Search terms and definitions"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      <button
-        aria-expanded={expanded || !!query.trim()}
-        onClick={() => {
-          expand(!expanded && !query.trim());
-          setQuery('');
-        }}
-      >
-        {expanded || query.trim() ? 'Collapse glossary' : 'Browse all terms'}
-      </button>
-      {(expanded || query.trim()) && (
-        <dl aria-live="polite">
-          {matches.map(([term, meaning]) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{meaning}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {!matches.length && (
-        <p>
-          No matching terms. <button onClick={() => setQuery('')}>Clear search</button>
-        </p>
-      )}
     </>
   );
 }
@@ -431,6 +275,12 @@ const stops = [
 export function RouteMap() {
   const [active, set] = useState(0);
   useEffect(() => {
+    function reveal() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target instanceof HTMLDetailsElement) target.open = true;
+    }
+    reveal();
+    window.addEventListener('hashchange', reveal);
     const actions = stops.map((_, i) => document.getElementById('action-' + (i + 1))!);
     function track() {
       const next = actions.findIndex((el) => el.getBoundingClientRect().top > innerHeight * 0.52);
@@ -440,6 +290,7 @@ export function RouteMap() {
     window.addEventListener('scroll', track, { passive: true });
     window.addEventListener('resize', track);
     return () => {
+      window.removeEventListener('hashchange', reveal);
       window.removeEventListener('scroll', track);
       window.removeEventListener('resize', track);
     };

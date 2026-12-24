@@ -224,8 +224,8 @@ try {
   await page.getByLabel('Budget owner').check();
   await page.getByRole('button', { name: 'Wallets', exact: true }).press('Enter');
   assert.equal(await page.getByLabel('Budget owner').isChecked(), false);
-  await page.getByRole('searchbox').fill('stablecoin');
-  assert.equal(await page.locator('dt').count(), 1);
+  await page.locator('#chapter-12 summary').click();
+  assert.ok(await page.locator('#chapter-12 dt').filter({ hasText: 'Stablecoin' }).isVisible());
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
   const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });

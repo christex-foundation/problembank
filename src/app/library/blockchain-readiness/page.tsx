@@ -4,16 +4,7 @@ import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import r from '@/data/reports/blockchain-readiness.json';
-import {
-  RouteMap,
-  Contents,
-  Progress,
-  PilotProvider,
-  Cases,
-  Gaps,
-  Glossary,
-  Pilot,
-} from './Controls';
+import { RouteMap, Progress, PilotProvider, Cases, Gaps, Pilot } from './Controls';
 import s from './brief.module.css';
 
 export const metadata = buildPageMetadata({
@@ -27,19 +18,19 @@ export const metadata = buildPageMetadata({
 });
 
 const chapters = [
-  ['The question', 'From identity to payments'],
-  ['Access', 'Could a wallet work without reliable internet?'],
-  ['History', 'From hackathons to a national commitment'],
-  ['Policy gaps', 'What stands in the way?'],
-  ['Use cases', 'When does a shared record help?'],
-  ['Roadmap', 'Eight steps towards a first pilot'],
-  ['Decision', 'When should a pilot go ahead?'],
+  'From identity to payments',
+  'Could a wallet work without reliable internet?',
+  'From hackathons to a national commitment',
+  'What stands in the way?',
+  'When does a shared record help?',
+  'Eight steps towards a first pilot',
+  'When should a pilot go ahead?',
 ];
 const pdf = '/blockchain-readiness.pdf';
 function Chapter({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <section id={'chapter-' + n} tabIndex={-1} className={s.chapter}>
-      <h2 className={n === 1 ? 'sr-only' : undefined}>{chapters[n - 1][1]}</h2>
+      <h2 className={n === 1 ? 'sr-only' : undefined}>{chapters[n - 1]}</h2>
       {children}
     </section>
   );
@@ -91,7 +82,6 @@ export default function Report() {
           </svg>
           <div className={s.top}>
             <Link href="/library">← Library</Link>
-            <a href={pdf}>April 2026 · 17 pages ↗</a>
           </div>
           <small>Christex Foundation · Sierra Leone</small>
           <h1>
@@ -109,44 +99,14 @@ export default function Report() {
               ['~21%', 'Internet penetration', 2],
               ['$300M+', 'Annual diaspora remittances', 5],
               ['12', 'Policy gaps', 4],
-            ].map(([v, l, n], i) => (
+            ].map(([v, l, n]) => (
               <a href={'#chapter-' + n} key={l}>
                 <span>{l}</span>
                 <b>{v}</b>
-                <svg viewBox="0 0 44 44" aria-hidden="true">
-                  {i === 1 ? (
-                    <>
-                      <circle cx="22" cy="22" r="18" opacity=".2" />
-                      <circle
-                        cx="22"
-                        cy="22"
-                        r="18"
-                        strokeDasharray="23.75 114"
-                        transform="rotate(-90 22 22)"
-                      />
-                    </>
-                  ) : i === 0 ? (
-                    <path d="M3 8H41V36H3Z M27 17H36 M27 24H36 M7 30Q14 20 22 30 M19 18A5 5 0 1 0 9 18A5 5 0 1 0 19 18" />
-                  ) : i === 2 ? (
-                    <path d="M3 14H39L29 4M41 30H5L15 40" />
-                  ) : (
-                    r.gaps.map((g, j) => (
-                      <rect
-                        key={j}
-                        x={2 + (j % 4) * 11}
-                        y={6 + Math.floor(j / 4) * 12}
-                        width="6"
-                        height="7"
-                        fill={g[2] === 'MISSING' ? 'currentColor' : 'none'}
-                      />
-                    ))
-                  )}
-                </svg>
               </a>
             ))}
           </div>
         </div>
-        <Contents titles={chapters.map((c) => c[0])} />
         <Chapter n={1}>
           <div className={s.intro + ' font-serif'}>
             <ScrollWordReveal
@@ -275,10 +235,9 @@ export default function Report() {
           <Chapter n={4}>
             <div id="chapter-8">
               <p>
-                As of April 2026, two bills still awaited enactment. Without data protection,
-                citizens have limited recourse if someone misuses their information. Without
-                electronic transactions law, the legal standing of a digital signature remains
-                uncertain.
+                In April 2026, Sierra Leone still lacked two laws that would protect people using
+                digital services. One would govern how institutions handle personal data. The other
+                would establish when courts can recognise electronic signatures and records.
               </p>
               <Gaps />
               <details>
@@ -306,10 +265,11 @@ export default function Report() {
         </div>
         <PilotProvider>
           <Chapter n={5}>
-            <p>
-              Consider a payment from government to a household. The recipient needs to prove who
-              they are. The ministry needs to know who received the money. An auditor needs to
-              verify that the same payment happened only once.
+            <p className="font-serif">
+              When a ministry pays a household, the recipient needs proof of payment and an auditor
+              needs to check that the ministry paid only once. A shared record could let both verify
+              the same transfer. People could also reuse a verified identity across services, send
+              money between wallets or receive funds from abroad at lower cost.
             </p>
             <Cases />
           </Chapter>
@@ -323,8 +283,8 @@ export default function Report() {
               <figcaption>Proposed responsibilities</figcaption>
               <ol>
                 {[
-                  ['National Digital Development Council', 'Oversees the programme'],
-                  ['MoCTI Secretariat', 'Receives task force reports for the Council'],
+                  'Oversees the programme',
+                  'Receives task force reports for the Council',
                   [
                     'Blockchain Task Force',
                     'Coordinates delivery with the civil registration authority',
@@ -372,8 +332,8 @@ export default function Report() {
           </Chapter>
           <Chapter n={7}>
             <p>
-              Before committing public money, a team needs to document six decisions. Choose a
-              proposal and check what the team can already demonstrate.
+              Choose a proposal and tick each safeguard your team can document. A pilot needs all
+              six before it can go forward for review.
             </p>
             <div id="pilot">
               <Pilot />
@@ -406,9 +366,17 @@ export default function Report() {
               </div>
             ))}
           </details>
-          <div id="chapter-12">
-            <Glossary />
-          </div>
+          <details id="chapter-12">
+            <summary>Glossary ({r.glossary.length} terms)</summary>
+            <dl>
+              {r.glossary.map(([term, meaning]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         </div>
         <div className={s.end}>
           <aside>
@@ -439,11 +407,6 @@ export default function Report() {
               </p>
               <small>Christex Foundation · Built in Freetown</small>
             </div>
-          </div>
-          <div className={s.links}>
-            <Link href="/library">← Library</Link>
-            <a href={pdf}>Original PDF ↗</a>
-            <a href="#opening">Back to top ↑</a>
           </div>
         </div>
       </main>

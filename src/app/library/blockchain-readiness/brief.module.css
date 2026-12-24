@@ -27,32 +27,6 @@
 .brief a:hover {
   text-decoration-thickness: 2px;
 }
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--ink);
-  color: var(--paper);
-  padding: 0 max(5%, (100% - 1060px)/2);
-  gap: 2rem;
-  min-height: 58px;
-}
-.nav select {
-  min-width: 0;
-  max-width: 270px;
-  margin-right: auto;
-  cursor: pointer;
-  background: var(--ink);
-  padding: 12px 0;
-}
-.nav a {
-  padding: 12px 0;
-  text-decoration: none;
-}
-.nav a:last-child {
-  color: var(--red);
-  font-size: 22px;
-}
 .brief table {
   width: 100%;
   margin: 42px 0;
@@ -126,16 +100,9 @@
 .brief li {
   margin-bottom: 12px;
 }
-.search {
-  border: 1px solid;
-  padding: 14px;
-  width: min(100%, 460px);
-  margin-bottom: 25px;
-}
 .label,
 .brief small,
 .brief figcaption,
-.nav,
 .road li > span {
   font:
     500 12px/1.5 ui-monospace,
@@ -147,7 +114,6 @@
 .brief h2,
 .brief h3,
 .brief h4,
-.brief blockquote,
 .ledger b {
   font-weight: 350;
   letter-spacing: -0.055em;
@@ -156,7 +122,7 @@
 }
 .brief h2 {
   font-size: clamp(38px, 4vw, 64px);
-  max-width: 22ch;
+  max-width: 25ch;
   margin: 26px 0;
 }
 .brief h3 {
@@ -171,24 +137,9 @@
   max-width: 65ch;
   margin: 1em 0;
 }
-.brief blockquote {
-  font-size: clamp(26px, 3vw, 46px);
-  margin: 1.3em 0;
-  max-width: 35ch;
-  line-height: 1.17;
-  color: #a32628;
-}
-.links,
-.nav,
 .buttons {
   display: flex;
   align-items: center;
-}
-.links {
-  flex-wrap: wrap;
-  gap: 18px;
-  font-size: 14px;
-  margin-top: 34px;
 }
 .segments {
   display: grid;
@@ -201,16 +152,12 @@
   background: var(--ink);
   color: var(--paper);
 }
-.nav {
-  display: flex;
-  align-items: center;
-}
 .chapter,
 .archive,
 .end {
   width: min(88%, 1040px);
   margin: auto;
-  padding: clamp(38px, 5vw, 84px) 0;
+  padding: clamp(24px, 3vw, 46px) 0;
 }
 .archive {
   padding-block: 2rem;
@@ -256,7 +203,6 @@
 .chart,
 .pilot,
 .funds,
-.org,
 .finding {
   padding: clamp(20px, 4vw, 56px);
   margin: 2rem 0;
@@ -305,7 +251,6 @@
   margin: 0.4em 0;
 }
 .funds,
-.org,
 .finding {
   background: #eee5ce;
 }
@@ -361,7 +306,7 @@
 }
 .brief .segments button {
   padding: 0;
-  min-height: 95px;
+  min-height: 64px;
   border: 0;
   border-radius: 0;
   background: var(--red);
@@ -378,32 +323,21 @@
 }
 .dark :focus-visible,
 .pilot :focus-visible,
-.chart :focus-visible,
-.nav :focus-visible {
+.chart :focus-visible {
   outline-color: white;
-}
-.dark .finding {
-  background: var(--paper);
-  color: var(--ink);
 }
 .finding a {
   color: #9f2527;
 }
 .org {
+  margin: 2em 0;
   text-align: center;
 }
 .road h4 {
   margin-bottom: 0.8em;
 }
-.pilot h3 {
-  margin-top: 16px;
-}
 .review {
   display: grid;
-}
-.search {
-  display: block;
-  margin-top: 1rem;
 }
 .brief dt {
   margin-top: 1em;
@@ -426,7 +360,6 @@
   .bar i {
     transition: width 0.75s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
-  .finding,
   .brief details[open] > :not(summary) {
     animation: appear 0.35s ease-out;
   }
@@ -438,13 +371,6 @@
   }
 }
 @media (max-width: 760px) {
-  .nav {
-    gap: 12px;
-    font-size: 10px;
-  }
-  .nav select {
-    width: 48%;
-  }
   .pillars,
   .review {
     grid-template-columns: 1fr;
@@ -471,9 +397,6 @@
   }
   .review {
     gap: 24px;
-  }
-  .links {
-    gap: 12px;
   }
   .brief thead {
     position: absolute;
@@ -590,7 +513,7 @@
   color: #952822;
 }
 .cover h1 {
-  font-size: clamp(42px, 8.6vw, 142px);
+  font-size: clamp(42px, 8.6vw, 114px);
   line-height: 0.94;
   font-weight: 630;
   letter-spacing: -0.077em;
@@ -605,35 +528,6 @@
   line-height: 1.42;
   max-width: 42ch;
   text-wrap: balance;
-}
-.ledger {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2vw;
-}
-.ledger a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  text-decoration: none;
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
-}
-.ledger span {
-  grid-column: 1/-1;
-  font-size: 14px;
-}
-.ledger b {
-  font-size: clamp(28px, 3.8vw, 62px);
-  font-weight: 480;
-  margin-top: 10px;
-}
-.ledger svg {
-  width: clamp(26px, 3vw, 46px);
-  color: #aa302a;
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
 }
 .intro {
   font-size: clamp(22px, 2vw, 32px);
@@ -722,44 +616,6 @@
 .pilot summary:hover {
   color: #ff958f;
 }
-.tour {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25em;
-  margin-top: 24px;
-}
-.tour > button {
-  flex-shrink: 0;
-}
-.tour details {
-  border: 0;
-  flex: 1;
-}
-.tour summary {
-  padding: 9px 0;
-  font-size: 16px;
-}
-.tour details button {
-  display: block;
-  text-align: left;
-  border: none;
-  border-radius: 0;
-}
-.dark .finding {
-  min-height: 320px;
-}
-.journeys {
-  list-style: none;
-  margin-top: 3em;
-}
-.journeys li {
-  margin: 0 0 3em;
-}
-.journeys h3 {
-  margin: 0.45em 0;
-  font-size: clamp(24px, 2.4vw, 38px);
-}
-.flow,
 .org ol {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -768,7 +624,6 @@
   list-style: none;
   margin: 26px 0;
 }
-.flow span,
 .org li {
   position: relative;
   padding: 1.1em 0.7em;
@@ -776,12 +631,10 @@
   align-content: center;
   font-size: 0.94em;
 }
-.flow span:nth-child(2),
 .org li:first-child {
   background: var(--ink);
   color: var(--paper);
 }
-.flow span:not(:last-child):after,
 .org li:not(:last-child):after {
   content: '';
   position: absolute;
@@ -846,11 +699,6 @@
 .pilot details {
   margin: 24px 0;
 }
-.archive label {
-  display: block;
-  margin-top: 24px;
-  font-size: 26px;
-}
 .end aside {
   background: #942d25;
   color: var(--paper);
@@ -904,13 +752,11 @@
     .timeline li:before,
     .road li:before,
     .road summary span,
-    .flow span,
     .org li {
       animation: pop linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 32%;
     }
-    .flow span:not(:last-child):after,
     .org li:not(:last-child):after {
       animation: connect linear both;
       animation-timeline: view();
@@ -939,13 +785,6 @@
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
-  .ledger span {
-    font-size: 12px;
-    min-height: 38px;
-  }
-  .ledger b {
-    font-size: 7.3vw;
-  }
   .cover h1 {
     font-size: 10.8vw;
   }
@@ -963,7 +802,6 @@
     grid-template-columns: 1fr;
     gap: 22px;
   }
-  .flow span:not(:last-child):after,
   .org li:not(:last-child):after {
     width: 2px;
     height: 22px;
@@ -979,9 +817,6 @@
   .colophon > div:last-child {
     text-align: left;
     margin-top: 2em;
-  }
-  .dark .finding {
-    min-height: 420px;
   }
 }
 .route {
@@ -1049,7 +884,7 @@
   .map {
     display: flex;
     justify-content: space-evenly;
-    top: 56px;
+    top: 0;
     z-index: 2;
     margin-bottom: 2em;
     padding: 10px 0;
@@ -1064,5 +899,263 @@
     width: min(10vw, 44px);
     height: min(10vw, 44px);
     font-size: 12px;
+  }
+}
+.cover {
+  max-width: 1440px;
+  margin: auto;
+}
+.ledger {
+  max-width: 1040px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 32px);
+}
+.ledger a {
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.45em;
+  padding-top: 18px;
+  text-decoration: none;
+}
+.ledger b {
+  white-space: nowrap;
+  text-wrap: nowrap;
+  font-size: clamp(30px, 4vw, 54px);
+  font-weight: 500;
+  color: #982f29;
+}
+.ledger span {
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.35;
+}
+.ledger a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.chapter:has(.intro) {
+  padding-bottom: 0;
+}
+.chapter:has(.intro) + .chapter {
+  padding-top: 18px;
+}
+.dark {
+  width: min(94%, 1200px);
+  margin: 2em auto;
+  border-radius: 10px;
+}
+.reader {
+  margin-bottom: 2em;
+  scroll-margin-top: 0;
+}
+.reader .gapIndex {
+  position: sticky;
+  top: 0;
+  background: var(--ink);
+  padding: 14px 0 22px;
+  z-index: 2;
+}
+.reader .buttons {
+  margin: 0 0 20px;
+}
+.reader .finding {
+  background: var(--paper);
+  color: var(--ink);
+  margin: 0 0 24px;
+  scroll-margin-top: 165px;
+  min-height: clamp(300px, 42svh, 440px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.finding h3 {
+  margin: 0.35em 0 0;
+  font-size: clamp(25px, 3vw, 40px);
+}
+.reader .finding a:focus-visible {
+  outline-color: #952822;
+}
+.caseRow {
+  margin: 1.4em 0;
+}
+.caseRow p {
+  margin: 0 0 0.25em;
+}
+.caseRow a {
+  font-size: 0.9em;
+  color: #952822;
+}
+.chapter:has(.caseRow) > p {
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.48;
+  max-width: 54ch;
+}
+.pilot {
+  border-radius: 10px;
+  padding: clamp(20px, 3.3vw, 44px);
+}
+.pilot .buttons {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: #ffffff0d;
+  border-radius: 8px;
+  padding: 5px;
+}
+.pilot .buttons button {
+  border: 0;
+  border-radius: 5px;
+  padding-inline: 5px;
+}
+.review {
+  align-items: center;
+  margin: 2.25em 0;
+  gap: clamp(20px, 4vw, 64px);
+}
+.review legend {
+  font-size: 1.1em;
+  margin-bottom: 10px;
+}
+.review label {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+}
+.review input {
+  flex: none;
+}
+.review label:has(:checked) {
+  color: #ffc6c1;
+}
+.review button {
+  margin-top: 20px;
+}
+.review button:disabled {
+  opacity: 0.48;
+  cursor: default;
+  background: none;
+  color: inherit;
+  border-color: currentColor;
+}
+.dial {
+  position: relative;
+  width: 142px;
+  height: 142px;
+  margin: 16px auto;
+}
+.dial svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #ffffff2a;
+  stroke-width: 6;
+}
+.dial circle:last-child {
+  stroke: #ff6868;
+  stroke-linecap: round;
+}
+.dial span {
+  font-size: 32px;
+}
+.decision output {
+  margin: 0;
+}
+.decision p {
+  font-size: 15px;
+  color: #e2d6ca;
+  margin: 0.5em auto;
+  min-height: 3em;
+}
+.pilot small {
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: #ddd1c7;
+}
+.pilot details {
+  margin-bottom: 10px;
+}
+.archive {
+  padding-block: 0;
+}
+.archive dl > div {
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  gap: 1em;
+  padding: 0.75em 0;
+}
+.archive dt {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial circle {
+    transition: stroke-dashoffset 0.4s ease;
+  }
+  @supports (animation-timeline: view()) {
+    .reader .finding {
+      animation: enterGap linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    @keyframes enterGap {
+      from {
+        opacity: 0.4;
+        transform: translateY(22px);
+      }
+    }
+  }
+}
+@media (max-width: 760px) {
+  .ledger,
+  .pilot .buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ledger b {
+    font-size: 8vw;
+  }
+  .reader .finding {
+    scroll-margin-top: 220px;
+  }
+  .reader .buttons {
+    gap: 4px;
+  }
+  .reader .buttons button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .pilot .review {
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .decision p {
+    min-height: auto;
+  }
+  .dial {
+    width: 108px;
+    height: 108px;
+  }
+  .dial span {
+    font-size: 25px;
+  }
+  .archive dl > div {
+    display: block;
+  }
+  .dark {
+    width: 100%;
+    border-radius: 0;
+  }
+}
+@media (max-height: 500px) {
+  .reader .gapIndex {
+    position: static;
+  }
+  .reader .finding {
+    scroll-margin-top: 8px;
   }
 }
