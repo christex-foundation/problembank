@@ -135,6 +135,8 @@ assert.equal(brief.report.gaps.filter((gap) => gap.status === 'PARTIAL').length,
 assert.equal(brief.report.cases.length, 4);
 assert.equal(brief.report.actions.length, 8);
 assert.match(brief.report.executiveSummary.recommendation, /narrower use cases/);
+assert.equal('pdfUrl' in brief.report, false, 'Blockchain API payload does not expose a PDF URL');
+assert.doesNotMatch(JSON.stringify(brief), /blockchain-readiness\.pdf/, 'Blockchain API payload does not mention the source PDF path');
 
 const id4dRes = await fetch(new URL('/api/library/digital-identity', base));
 assert.equal(id4dRes.status, 200);

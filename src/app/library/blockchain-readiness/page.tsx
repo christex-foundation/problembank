@@ -68,9 +68,6 @@ export default function BlockchainReadinessPage() {
                 <p className={`${s.coverLead} font-serif`}>{r.coverSubtitle}</p>
                 <div className={s.tools}>
                   <ReportIndex />
-                  <a className={s.pdfLink} href={r.pdfUrl} target="_blank" rel="noopener noreferrer">
-                    Read original PDF
-                  </a>
                 </div>
               </div>
               <CoverArt />
@@ -390,14 +387,6 @@ export default function BlockchainReadinessPage() {
                 <div className={s.colophonLeft}>
                   <span className={s.colophonEyebrow}>About Christex Foundation</span>
                   <p className="font-serif">{r.colophon.aboutChristex}</p>
-                  <div className={s.colophonLinks}>
-                    <a
-                      href={r.pdfUrl}
-                      download="Sierra-Leone-Blockchain-Readiness-Policy-Gap-Assessment-Christex-Foundation.pdf"
-                    >
-                      Download original PDF (17 pages)
-                    </a>
-                  </div>
                 </div>
                 <div className={s.colophonRight}>
                   <span className={s.colophonEyebrow}>{r.date}, Sierra Leone</span>
