@@ -130,9 +130,11 @@ assert.doesNotMatch(cnaJsonText, /Enumerator Name|Respondent Age/, 'No raw respo
 
 const brief = await (await fetch(new URL('/api/library/blockchain-readiness', base))).json();
 assert.equal(brief.report.gaps.length, 12);
-assert.equal(brief.report.gaps.filter((gap) => gap[2] === 'MISSING').length, 7);
+assert.equal(brief.report.gaps.filter((gap) => gap.status === 'MISSING').length, 7);
+assert.equal(brief.report.gaps.filter((gap) => gap.status === 'PARTIAL').length, 5);
 assert.equal(brief.report.cases.length, 4);
 assert.equal(brief.report.actions.length, 8);
+assert.match(brief.report.executiveSummary.recommendation, /narrower use cases/);
 
 const id4dRes = await fetch(new URL('/api/library/digital-identity', base));
 assert.equal(id4dRes.status, 200);
