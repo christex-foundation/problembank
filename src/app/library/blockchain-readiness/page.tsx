@@ -5,7 +5,9 @@ import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { ReportIndex, Legislation, ProgressCompare, GapExplorer, PilotChecklist } from './Controls';
-import { CoverArt, FoundationFigure, UseCaseArt } from './Figures';
+import { CoverArt, UseCaseArt } from './Figures';
+import { Story } from './Story';
+import { StoryArt } from './StoryArt';
 import s from './brief.module.css';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -19,15 +21,15 @@ export const metadata: Metadata = buildPageMetadata({
   image: REPORT_OG_IMAGES['blockchain-readiness'],
 });
 
+const scenes = ['identity', 'banking', 'transfers', 'youth'] as const;
+
 function BriefSection({
   id,
-  num,
   title,
   intro,
   children,
 }: {
   id: string;
-  num: string;
   title: string;
   intro?: string;
   children: React.ReactNode;
@@ -36,11 +38,8 @@ function BriefSection({
     <section id={id} className={s.section} aria-labelledby={`${id}-title`}>
       <div className={s.wrap}>
         <div className={s.sectionHead}>
-          <span aria-hidden="true" className={s.sectionNum}>{num}</span>
-          <div className={s.sectionTitleWrap}>
-            <h2 id={`${id}-title`}>{title}</h2>
-            {intro && <p className={s.sectionIntro}>{intro}</p>}
-          </div>
+          <h2 id={`${id}-title`}>{title}</h2>
+          {intro && <p className={s.sectionIntro}>{intro}</p>}
         </div>
         <div className={s.sectionBody}>{children}</div>
       </div>
@@ -81,7 +80,7 @@ export default function BlockchainReadinessPage() {
           </div>
 
           {/* ─── Section 01 · Executive Summary (PDF p. 3) ─── */}
-          <BriefSection id="executive-summary" num="01" title="Executive summary.">
+          <BriefSection id="executive-summary" title="Executive summary.">
             <p className={`${s.prose} font-serif`}>{r.executiveSummary.opening}</p>
             <blockquote className={`${s.pullQuote} font-serif`}>
               {r.executiveSummary.pullQuote}
@@ -89,35 +88,32 @@ export default function BlockchainReadinessPage() {
             <p className={`${s.prose} font-serif`}>{r.executiveSummary.recommendation}</p>
             <p className={`${s.prose} font-serif`}>{r.executiveSummary.criticalGap}</p>
 
-            <dl className={s.metricsGrid}>
-              {r.executiveSummary.metrics.map((m) => (
-                <div key={m.label} className={s.metricCell}>
-                  <dt className={s.metricLabel}>{m.label}</dt>
-                  <dd className={s.metricValue}>{m.value}</dd>
-                  <dd className={s.metricDetail}>{m.detail}</dd>
-                </div>
+            <Story>
+              {r.executiveSummary.metrics.map((metric, index) => (
+                <figure key={metric.label}>
+                  <StoryArt scene={scenes[index]} />
+                  <figcaption>
+                    <strong>{metric.value}</strong>
+                    <h3>{metric.label}</h3>
+                    <p className="font-serif">{metric.detail}</p>
+                  </figcaption>
+                </figure>
               ))}
-            </dl>
+            </Story>
           </BriefSection>
 
-          {/* ─── Section 02 · Current Readiness: Digital Foundations (PDF p. 4–5) ─── */}
-          <BriefSection
-            id="digital-foundations"
-            num="02"
-            title="Current readiness: digital foundations."
-            intro={r.digitalFoundations.intro}
-          >
-            <div>
-              {r.digitalFoundations.blocks.map((block) => (
-                <div key={block.code} className={s.foundationCard}>
-                  <FoundationFigure code={block.code} />
-                  <div>
-                    <h3>{block.title}</h3>
-                    <p>{block.body}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <BriefSection id="digital-foundations" title="Digital foundations" intro={r.digitalFoundations.intro}>
+            {r.digitalFoundations.blocks.map((block) => (
+              <div key={block.code} className={s.foundationText}>
+                {block.code === '2.2' && (
+                  <figure className={s.network}>
+                    <StoryArt scene="network" />
+                    <figcaption>14 of 16 districts connected</figcaption>
+                  </figure>
+                )}
+                <p><strong>{block.title}.</strong> {block.body}</p>
+              </div>
+            ))}
 
             <ProgressCompare />
 
@@ -130,13 +126,9 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 03 · Why Blockchain Fits Existing National Strategy (PDF p. 6–7) ─── */}
           <BriefSection
             id="national-strategy"
-            num="03"
-            title="Why blockchain fits existing national strategy."
+            title="Why blockchain fits existing national strategy"
             intro={r.nationalStrategy.intro}
           >
-            <h3 className={s.subhead} style={{ marginTop: 0 }}>
-              The vision · NIDS 2019–2029
-            </h3>
             <p className={s.prose}>{r.nationalStrategy.nidsIntro}</p>
 
             <div className={s.pillarsGrid}>
@@ -191,13 +183,9 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 04 · Current Readiness: Legal & Regulatory (PDF p. 8) ─── */}
           <BriefSection
             id="legal-regulatory"
-            num="04"
-            title="Current readiness: legal & regulatory."
+            title="Legal and regulatory readiness"
             intro={r.legalRegulatory.intro}
           >
-            <h3 className={s.subhead} style={{ marginTop: 0 }}>
-              Enacted legislation
-            </h3>
             <Legislation />
 
             <h3 className={s.subhead}>
@@ -219,8 +207,7 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 05 · Current Readiness: Institutions & Delivery (PDF p. 9) ─── */}
           <BriefSection
             id="institutions"
-            num="05"
-            title="Current readiness: institutions & delivery."
+            title="Institutions and delivery"
             intro={r.institutions.intro}
           >
             <ul className={s.institutionList}>
@@ -241,8 +228,7 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 06 · Delivery Enablers & Execution Constraints (PDF p. 10) ─── */}
           <BriefSection
             id="delivery-enablers"
-            num="06"
-            title="Delivery enablers & execution constraints."
+            title="Delivery enablers and execution constraints"
             intro={r.deliveryEnablers.intro}
           >
             <table className={s.table} style={{ marginTop: 0 }}>
@@ -285,8 +271,7 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 07 · Sierra Leone's Blockchain History (PDF p. 11) ─── */}
           <BriefSection
             id="blockchain-history"
-            num="07"
-            title="Sierra Leone's blockchain history."
+            title="Sierra Leone’s blockchain history"
             intro={r.blockchainHistory.intro}
           >
             <ol className={s.timeline}>
@@ -303,8 +288,7 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 08 · Critical Gaps Blocking Execution (PDF p. 12–13) ─── */}
           <BriefSection
             id="critical-gaps"
-            num="08"
-            title="Critical gaps blocking execution."
+            title="Critical gaps blocking execution"
             intro={r.criticalGaps.intro}
           >
             <GapExplorer />
@@ -318,8 +302,7 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 09 · Priority Use Cases for Near-Term Focus (PDF p. 14) ─── */}
           <BriefSection
             id="priority-use-cases"
-            num="09"
-            title="Priority use cases for near-term focus."
+            title="Four priority use cases"
             intro={r.priorityUseCases.intro}
           >
             <div className={s.useCaseGrid}>
@@ -351,8 +334,7 @@ export default function BlockchainReadinessPage() {
           {/* ─── Section 10 · Immediate Government Actions (PDF p. 15) ─── */}
           <BriefSection
             id="immediate-actions"
-            num="10"
-            title="Immediate government actions."
+            title="Immediate government actions"
             intro={r.immediateActions.intro}
           >
             <figure className={s.govFigure}>

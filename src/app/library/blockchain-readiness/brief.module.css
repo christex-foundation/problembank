@@ -166,22 +166,13 @@
 .indexNav span { color: var(--red-ink); margin-right: 10px; }
 
 .section {
-  padding-block: clamp(44px, 5.5vw, 76px);
-  border-bottom: 1px solid var(--line);
+  padding-top: clamp(46px, 5.5vw, 78px);
 }
+
+.sectionHead, .sectionBody { max-width: 980px; margin-inline: auto; }
 
 .sectionHead {
-  display: grid;
-  grid-template-columns: minmax(0, 52px) minmax(0, 1fr);
-  gap: 12px 32px;
-  align-items: baseline;
-  margin-bottom: clamp(24px, 3vw, 36px);
-}
-
-.sectionNum {
-  font-size: 1.15rem;
-  color: var(--red-ink);
-  font-variant-numeric: tabular-nums;
+  margin-bottom: 28px;
 }
 
 .section:first-of-type .sectionHead {
@@ -193,7 +184,7 @@
   overflow: hidden;
 }
 
-.section:first-of-type .sectionBody { margin: 0; }
+.section:first-of-type .sectionBody { max-width: none; }
 
 .section:first-of-type .prose,
 .section:first-of-type .pullQuote {
@@ -215,8 +206,8 @@
   color: var(--red-ink);
 }
 
-.sectionTitleWrap h2 {
-  font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+.sectionHead h2 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.06;
@@ -230,10 +221,6 @@
   font-size: clamp(1.02rem, 1.3vw, 1.16rem);
   line-height: 1.6;
   color: var(--muted);
-}
-
-.sectionBody {
-  margin-left: 84px;
 }
 
 .prose {
@@ -301,78 +288,27 @@
   color: var(--ink);
 }
 
-/* ─── Section 01 · 4 Headline Metrics Strip ─── */
-
-.metricsGrid {
-  margin-top: 32px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 2px solid var(--ink);
-  border-bottom: 1px solid var(--line-strong);
+.foundationText {
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.6;
+  margin-block: 24px;
 }
 
-.metricCell {
-  padding: 20px 18px 20px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.metricCell + .metricCell {
-  padding-left: 18px;
-  border-left: 1px solid var(--line);
-}
-
-.metricValue {
-  order: -1;
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
+.foundationText strong {
   font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  color: var(--red-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.metricLabel {
-  font-size: 0.925rem;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--ink);
-}
-
-.metricDetail {
-  font-size: 0.925rem;
-  line-height: 1.48;
-  color: var(--muted);
-}
-
-/* ─── Section 02 · Digital Foundations & Progress Panel ─── */
-
-.foundationCard {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: clamp(24px, 5vw, 72px);
-  align-items: center;
-  padding-block: clamp(28px, 4vw, 58px);
-  border-top: 1px solid var(--line);
-}
-
-.foundationCard h3 {
-  font-size: clamp(1.45rem, 2.2vw, 2rem);
-  line-height: 1.12;
-  margin-bottom: 14px;
-  letter-spacing: -.035em;
-}
-
-.figure {
   color: var(--red-ink);
 }
 
-.figure figcaption {
-  font-size: 1.05rem;
-  margin-top: 16px;
-  line-height: 1.4;
+.network {
+  float: right;
+  margin: 0 0 18px 36px;
+  width: 38%;
+  text-align: center;
+  color: var(--red-ink);
 }
+
+.network svg { margin-block: -13%; }
+.network figcaption { font-size: 1rem; }
 
 .scene {
   width: 100%;
@@ -1678,31 +1614,8 @@
     top: -19px;
     transform: translate(-50%, -50%);
   }
-  .figure { width: min(100%, 400px); justify-self: center; }
+  .network { float: none; width: min(90%, 360px); margin: 30px auto; display: flow-root; }
 
-  .sectionHead {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .sectionBody {
-    margin-left: 0;
-  }
-
-  .metricsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .metricCell:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .metricCell:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
-  }
-
-  .foundationCard,
   .pillarsGrid,
   .govFlow,
   .milestoneGrid {
@@ -1820,16 +1733,6 @@
 }
 
 @media (max-width: 480px) {
-  .metricsGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .metricCell + .metricCell {
-    padding-left: 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-
   .pilotTabs {
     grid-template-columns: 1fr;
   }
@@ -1866,7 +1769,7 @@
   .useCaseCard:hover .scene > * { transform: translateY(-3px); }
 
   @supports (animation-timeline: view()) {
-    .figure svg, .metricValue, .scene {
+    .network svg, .scene {
       animation: appear linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
@@ -1881,7 +1784,7 @@
       animation-timeline: view();
       animation-range: entry 0% exit 75%;
     }
-    .figure svg > g > g {
+    .network svg > g > g > g {
       animation: populate linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
