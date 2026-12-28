@@ -19,4 +19,13 @@ export const UPCOMING_REPORTS: UpcomingReport[] = [
     urgency: 'critical',
     source: 'World Bank',
   },
+  {
+    id: 'sierra-leone-fintech-ecosystem',
+    title: 'State of the Sierra Leone Fintech Ecosystem Report',
+    summary:
+      'A snapshot of Sierra Leone’s fintech sector — the products, payment rails, and barriers shaping digital financial services.',
+    sector: 'Finance',
+    urgency: 'high',
+    source: 'Christex research',
+  },
 ];

@@ -49,14 +49,14 @@ assert.equal(catalogRes.status, 200, 'GET /api/library status');
 assert.equal(catalogRes.headers.get('access-control-allow-origin'), '*', 'GET /api/library CORS');
 const catalog = await catalogRes.json();
 assert.equal(catalog.count, 4, 'Published entry count');
-assert.equal(catalog.upcomingCount, 1, 'Upcoming report count');
+assert.equal(catalog.upcomingCount, 2, 'Upcoming report count');
 assert.deepEqual(
   catalog.entries.map((e) => e.slug).sort(),
   ['blockchain-readiness', 'community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'],
 );
 assert.deepEqual(
   catalog.upcoming.map((u) => u.id).sort(),
-  ['ai-readiness-diagnostic'],
+  ['ai-readiness-diagnostic', 'sierra-leone-fintech-ecosystem'],
 );
 for (const entry of catalog.entries) {
   assert.ok(entry.title && entry.summary && entry.sector && entry.urgency && entry.origin);
@@ -174,6 +174,8 @@ assert.match(llmsTxt, /\/llms-full\.txt/);
 assert.match(llmsTxt, /gig-economy-feasibility/);
 assert.match(llmsTxt, /community-needs-assessment/);
 assert.match(llmsTxt, /ai-readiness-diagnostic/);
+assert.match(llmsTxt, /blockchain-readiness/);
+assert.match(llmsTxt, /sierra-leone-fintech-ecosystem/);
 assert.match(llmsTxt, /digital-identity/);
 
 const llmsFullRes = await fetch(new URL('/llms-full.txt', base));
@@ -183,10 +185,12 @@ const llmsFull = await llmsFullRes.text();
 assert.match(llmsFull, /Community Survey 2026/);
 assert.match(llmsFull, /Gig Economy Feasibility Report/);
 assert.match(llmsFull, /Sierra Leone ID4D Diagnostic/);
+assert.match(llmsFull, /Sierra Leone Blockchain Readiness & Policy Gap Assessment/);
 assert.match(llmsFull, /527,061/);
 assert.match(llmsFull, /Kroobay/);
 assert.match(llmsFull, /\$0\.71/);
 assert.match(llmsFull, /AI Readiness Diagnostic/);
+assert.match(llmsFull, /State of the Sierra Leone Fintech Ecosystem Report/);
 assert.doesNotMatch(llmsFull, /Enumerator Name|Respondent Age/, 'No raw responses.tsv leakage in llms-full.txt');
 
 // 5. Write endpoints: allow non-browser JSON (absent Origin) while blocking cross-site browser CSRF.
@@ -253,7 +257,7 @@ assert.deepEqual(JSON.parse(searchOut.stdout).entries.map((e) => e.slug), ['comm
 
 const upcomingOut = await runCli(['upcoming', '--json']);
 assert.equal(upcomingOut.code, 0);
-assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 1);
+assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 2);
 
 const getOut = await runCli(['get', 'gig-economy-feasibility', '--json']);
 assert.equal(getOut.code, 0, `CLI get exits 0: ${getOut.stderr}`);
