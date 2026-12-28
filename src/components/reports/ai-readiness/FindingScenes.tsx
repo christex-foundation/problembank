@@ -57,21 +57,24 @@ export function UsageFinding() {
           use the internet. Device and data costs, reliability, and electricity sit behind that gap.
           Figure 5.1 reports internet use as 25.1 percent.
         </p>
-        <ul className="ready-figure-list">
-          {aiReadinessReport.internetUseFigure.map((row) => (
-            <li key={row.key}>
-              <span>{row.label}</span>
-              <strong>{row.value.toFixed(1)}%</strong>
-            </li>
-          ))}
-        </ul>
         <p className="ready-caption">
           Figure 5.1. International Telecommunication Union via World Bank WDI. Sierra Leone, Benin, and Ghana: 2024.
         </p>
       </div>
-      <div className="ready-pic">
-        <StippleCanvas dots={dots} label="Stippled posts for 82 percent 4G coverage, 36 percent electricity access, and 25 percent internet use." />
-        <p className="ready-pic-label">82% coverage · 36% electricity · 25% use</p>
+      <div className="ready-pic ready-pic-chart">
+        <StippleCanvas dots={dots} label="Stippled chart of 82 percent 4G coverage, 36 percent electricity access, 25 percent internet use, and Figure 5.1 peer internet-use rates." />
+        <div className="ready-chart-legend ready-chart-legend-top">
+          <span>82% coverage</span>
+          <span>36% electricity</span>
+          <span>25% use</span>
+        </div>
+        <div className="ready-chart-legend ready-chart-legend-peers">
+          <span>Sierra Leone 25.1</span>
+          <span>Benin 34.0</span>
+          <span>Ghana 72.2</span>
+          <span>AFWC 41.4</span>
+          <span>HIC 91.7</span>
+        </div>
       </div>
     </section>
   );

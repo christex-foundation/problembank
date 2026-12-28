@@ -46,11 +46,20 @@ function subsample(points: Array<{ x: number; y: number }>, count: number) {
   return ranked;
 }
 
+export type MapLabel = {
+  id: string;
+  label: string;
+  short: string;
+  x: number;
+  y: number;
+  color: string;
+};
+
 function mapFrame(width: number, height: number) {
   const hero = width / Math.max(height, 1) > 1.25;
-  const padX = width * (hero ? 0.22 : 0.08);
-  const padTop = height * (hero ? 0.08 : 0.06);
-  const padBottom = height * (hero ? 0.46 : 0.08);
+  const padX = width * (hero ? 0.2 : 0.16);
+  const padTop = height * (hero ? 0.1 : 0.14);
+  const padBottom = height * (hero ? 0.16 : 0.14);
   const availW = Math.max(1, width - padX * 2);
   const availH = Math.max(1, height - padTop - padBottom);
   const scale = Math.min(availW, availH) / 440;
@@ -58,7 +67,14 @@ function mapFrame(width: number, height: number) {
     scale,
     ox: (width - 440 * scale) / 2,
     oy: padTop + (availH - 440 * scale) / 2,
+    mapW: 440 * scale,
+    mapH: 440 * scale,
   };
+}
+
+export function projectMapPoint(width: number, height: number, x: number, y: number) {
+  const frame = mapFrame(width, height);
+  return { x: frame.ox + x * frame.scale, y: frame.oy + y * frame.scale };
 }
 
 export function sampleSierraLeone(width: number, height: number, count: number) {
@@ -101,90 +117,182 @@ export function peopleField(width: number, height: number, count: number): Dot[]
   for (let i = 0; i < figures; i += 1) {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const cx = ((col + 0.5) / cols) * width + (hash(i + 3) - 0.5) * 10;
-    const cy = ((row + 0.5) / rows) * height + (hash(i + 9) - 0.5) * 10;
+    const cx = ((col + 0.5) / cols) * width + (hash(i + 3) - 0.5) * 8;
+    const cy = ((row + 0.5) / rows) * height + (hash(i + 9) - 0.5) * 8;
     const ink = hash(i + 1) > 0.86 ? OXBLOOD : INK;
     const parts = [
-      [0, -9],
-      [0, -3],
+      [0, -11],
+      [0, -4],
       [0, 2],
-      [-4.4, 8],
-      [4.4, 8],
-      [0, 6],
+      [-5.2, 10],
+      [5.2, 10],
+      [0, 7],
     ];
     for (const [dx, dy] of parts) {
       if (dots.length >= count) break;
       dots.push({
         x: cx + dx,
         y: cy + dy,
-        r: 1.45 + hash(i + dx) * 0.4,
+        r: 1.7 + hash(i + dx) * 0.45,
         color: ink,
-        a: 0.62 + hash(i + 2) * 0.28,
+        a: 0.78 + hash(i + 2) * 0.18,
       });
     }
   }
   return dots;
 }
 
+const STAKEHOLDER_MARKS = [
+  { id: 'government', label: 'MoCTI and government', short: 'MoCTI', color: OXBLOOD, mx: 48, my: 198, lx: -78, ly: 8 },
+  { id: 'telecoms', label: 'Telecoms, connectivity and energy', short: 'Telecoms and energy', color: BRASS, mx: 118, my: 168, lx: -8, ly: -42 },
+  { id: 'universities', label: 'Universities and research', short: 'Universities', color: SAGE, mx: 188, my: 150, lx: 36, ly: -48 },
+  { id: 'civic', label: 'Private sector and civil society', short: 'Private sector', color: NAVY, mx: 250, my: 268, lx: 8, ly: 46 },
+  { id: 'partners', label: 'Development partners', short: 'Partners', color: OXBLOOD, mx: 300, my: 300, lx: 62, ly: 18 },
+] as const;
+
+export function stakeholderLabels(width: number, height: number): MapLabel[] {
+  const frameScale = projectMapPoint(width, height, 1, 0).x - projectMapPoint(width, height, 0, 0).x;
+  return STAKEHOLDER_MARKS.map((mark) => {
+    const point = projectMapPoint(width, height, mark.mx, mark.my);
+    return {
+      id: mark.id,
+      label: mark.label,
+      short: mark.short,
+      x: point.x + mark.lx * frameScale,
+      y: point.y + mark.ly * frameScale,
+      color: mark.color,
+    };
+  });
+}
+
 export function mapDots(width: number, height: number, count: number): Dot[] {
   const mapCount = Math.round(count * 0.78);
   const points = sampleSierraLeone(width, height, mapCount);
-  const dots: Dot[] = points.map((point, i) => ({
-    x: point.x + (hash(i + 11) - 0.5) * 0.7,
-    y: point.y + (hash(i + 19) - 0.5) * 0.7,
-    r: 1.2 + hash(i) * 0.35,
-    color: INK,
-    a: 0.88,
-  }));
-  const hero = width / Math.max(height, 1) > 1.25;
-  const clusters = [
-    { x: 0.09, y: hero ? 0.14 : 0.18, color: OXBLOOD },
-    { x: 0.91, y: hero ? 0.14 : 0.18, color: BRASS },
-    { x: 0.09, y: hero ? 0.3 : 0.46, color: SAGE },
-    { x: 0.91, y: hero ? 0.3 : 0.46, color: NAVY },
-    { x: 0.91, y: hero ? 0.44 : 0.72, color: OXBLOOD },
-  ];
-  const remain = Math.max(0, count - dots.length);
-  const per = Math.ceil(remain / clusters.length);
-  const spread = Math.min(width, height) * 0.055;
-  clusters.forEach((cluster, clusterIndex) => {
-    for (let i = 0; i < per && dots.length < count; i += 1) {
-      const n = clusterIndex * 80 + i;
-      dots.push({
-        x: cluster.x * width + (hash(n) - 0.5) * spread,
-        y: cluster.y * height + (hash(n + 4) - 0.5) * spread,
-        r: 1.25,
-        color: cluster.color,
-        a: 0.82,
-      });
-    }
+  const anchors = STAKEHOLDER_MARKS.map((mark) => projectMapPoint(width, height, mark.mx, mark.my));
+  const dots: Dot[] = points.map((point, i) => {
+    let nearest = 0;
+    let best = Infinity;
+    anchors.forEach((anchor, index) => {
+      const dx = point.x - anchor.x;
+      const dy = point.y - anchor.y;
+      const dist = dx * dx + dy * dy;
+      if (dist < best) {
+        best = dist;
+        nearest = index;
+      }
+    });
+    const mark = STAKEHOLDER_MARKS[nearest];
+    return {
+      x: point.x + (hash(i + 11) - 0.5) * 0.7,
+      y: point.y + (hash(i + 19) - 0.5) * 0.7,
+      r: 1.25 + hash(i) * 0.35,
+      color: mark.color,
+      a: 0.78,
+    };
   });
   return dots;
 }
 
+function stippleColumn(
+  dots: Dot[],
+  x: number,
+  base: number,
+  height: number,
+  value: number,
+  max: number,
+  color: string,
+  seed: number,
+  cols = 8,
+) {
+  const colH = (value / max) * height;
+  const rows = Math.max(3, Math.round(colH / 5.2));
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      const n = seed * 300 + row * cols + col;
+      dots.push({
+        x: x + (col - (cols - 1) / 2) * 5.4 + (hash(n) - 0.5) * 1.8,
+        y: base - (row / Math.max(rows - 1, 1)) * colH + (hash(n + 5) - 0.5) * 1.6,
+        r: 1.35 + hash(n) * 0.25,
+        color,
+        a: 0.9,
+      });
+    }
+  }
+}
+
 export function usagePosts(width: number, height: number): Dot[] {
-  const series = [
+  const dots: Dot[] = [];
+  const topBase = height * 0.5;
+  const topH = height * 0.36;
+  [
     { value: 82, color: INK, x: 0.22 },
     { value: 36, color: SAGE, x: 0.5 },
     { value: 25, color: OXBLOOD, x: 0.78 },
+  ].forEach((item, index) => {
+    stippleColumn(dots, item.x * width, topBase, topH, item.value, 82, item.color, index + 1, 9);
+  });
+  const peers = [
+    { value: 25.1, color: OXBLOOD },
+    { value: 34.0, color: INK },
+    { value: 72.2, color: INK },
+    { value: 41.4, color: INK },
+    { value: 91.7, color: INK },
   ];
+  peers.forEach((item, index) => {
+    const x = ((index + 0.7) / (peers.length + 0.4)) * width;
+    stippleColumn(dots, x, height * 0.9, height * 0.26, item.value, 91.7, item.color, index + 8, 6);
+  });
+  return dots;
+}
+
+export function roadmapScene(
+  width: number,
+  height: number,
+  counts: ReadonlyArray<{ short: number; medium: number; long: number }>,
+): Dot[] {
   const dots: Dot[] = [];
-  const base = height * 0.82;
-  const maxH = height * 0.62;
-  series.forEach((item, seriesIndex) => {
-    const figures = Math.round(item.value * 1.15);
-    const cols = 7;
-    for (let i = 0; i < figures; i += 1) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const n = seriesIndex * 400 + i;
-      const cx = item.x * width + (col - 3) * 9 + (hash(n) - 0.5) * 3.4;
-      const cy = base - (row / Math.ceil(figures / cols)) * (item.value / 82) * maxH + (hash(n + 4) - 0.5) * 2.2;
-      dots.push({ x: cx, y: cy - 4.2, r: 1.35, color: item.color, a: 0.9 });
-      dots.push({ x: cx, y: cy, r: 1.2, color: item.color, a: 0.78 });
-      dots.push({ x: cx - 2.4, y: cy + 3.6, r: 1.05, color: item.color, a: 0.7 });
-      dots.push({ x: cx + 2.4, y: cy + 3.6, r: 1.05, color: item.color, a: 0.7 });
-    }
+  const horizons = [
+    { key: 'short' as const, x: 0.2, color: OXBLOOD },
+    { key: 'medium' as const, x: 0.5, color: BRASS },
+    { key: 'long' as const, x: 0.8, color: NAVY },
+  ];
+  const max = Math.max(...counts.flatMap((row) => [row.short, row.medium, row.long]), 1);
+  const colW = Math.min(width * 0.16, 92);
+  const rowH = height * 0.16;
+  const pitch = Math.max(4.2, Math.min(width, height) / 92);
+
+  for (let i = 0; i < 48; i += 1) {
+    const t = i / 47;
+    dots.push({
+      x: width * (0.12 + t * 0.76),
+      y: height * 0.08 + (hash(i + 4) - 0.5) * 3,
+      r: 1.15,
+      color: i < 16 ? OXBLOOD : i < 32 ? BRASS : NAVY,
+      a: 0.55,
+    });
+  }
+
+  horizons.forEach((horizon, horizonIndex) => {
+    counts.forEach((row, objectiveIndex) => {
+      const value = row[horizon.key];
+      const cx = horizon.x * width;
+      const cy = height * (0.24 + objectiveIndex * 0.17);
+      const fill = value / max;
+      const cols = Math.max(4, Math.round(colW / pitch));
+      const rows = Math.max(3, Math.round((rowH * (0.38 + fill * 0.62)) / pitch));
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const n = horizonIndex * 800 + objectiveIndex * 160 + r * cols + c;
+          dots.push({
+            x: cx + (c - (cols - 1) / 2) * pitch + (hash(n) - 0.5) * 1.4,
+            y: cy + (r - (rows - 1) / 2) * pitch + (hash(n + 2) - 0.5) * 1.4,
+            r: 1.35 + hash(n) * 0.25,
+            color: horizon.color,
+            a: value === 0 ? 0.22 : 0.55 + fill * 0.4,
+          });
+        }
+      }
+    });
   });
   return dots;
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { aiReadinessReport } from '@/data/reports/ai-readiness-diagnostic';
 import {
   clamp,
   drawDots,
@@ -10,6 +9,7 @@ import {
   lerp,
   mapDots,
   peopleField,
+  stakeholderLabels,
   usagePosts,
   type Dot,
 } from './stipple';
@@ -38,18 +38,37 @@ function mix(from: Dot[], to: Dot[], t: number): Dot[] {
   return out;
 }
 
+function MapLabels({ width, height }: { width: number; height: number }) {
+  if (width < 2 || height < 2) return null;
+  return (
+    <ul className="ready-map-labels">
+      {stakeholderLabels(width, height).map((label) => (
+        <li
+          key={label.id}
+          style={{ left: label.x, top: label.y, color: label.color }}
+        >
+          <strong>{width < 520 ? label.short : label.label}</strong>
+          {width >= 520 ? <span>82% covered · 25% use</span> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function HeroMorph() {
   const mounted = useHasMounted();
   const reduced = usePrefersReducedMotion();
   const mobile = useIsMobile();
   const wrapRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const staticMode = !mounted || reduced || mobile;
 
   const phase = useMemo(() => {
-    if (progress < 0.18) return 'lead';
-    if (progress < 0.38) return 'field';
+    if (progress < 0.16) return 'lead';
+    if (progress < 0.36) return 'field';
     if (progress < 0.78) return 'map';
     return 'scatter';
   }, [progress]);
@@ -64,6 +83,8 @@ export function HeroMorph() {
       const total = wrap.offsetHeight - window.innerHeight;
       const next = total <= 0 ? 0 : clamp(-rect.top / total);
       setProgress(next);
+      const pin = pinRef.current;
+      if (pin) setSize({ width: pin.clientWidth, height: pin.clientHeight });
       frame = 0;
     };
     const onScroll = () => {
@@ -108,23 +129,23 @@ export function HeroMorph() {
 
       const nextKey = `${width}x${height}`;
       if (nextKey !== cacheKey) {
-        field = peopleField(width, height, 1800);
+        field = peopleField(width, height, 2200);
         map = fitDots(field, mapDots(width, height, 4200));
         chart = fitDots(map, usagePosts(width, height));
         cacheKey = nextKey;
       }
       let dots = field;
-      if (progress < 0.18) {
-        dots = field.map((dot) => ({ ...dot, a: dot.a * 0.08 }));
-      } else if (progress < 0.38) {
-        const t = (progress - 0.18) / 0.2;
-        dots = field.map((dot) => ({ ...dot, a: lerp(0.08, dot.a, ease(t)) }));
-      } else if (progress < 0.62) {
-        dots = mix(field, map, (progress - 0.38) / 0.24);
-      } else if (progress < 0.82) {
+      if (progress < 0.16) {
+        dots = field.map((dot) => ({ ...dot, a: dot.a * 0.5 }));
+      } else if (progress < 0.36) {
+        const t = (progress - 0.16) / 0.2;
+        dots = field.map((dot) => ({ ...dot, a: lerp(0.5, dot.a, ease(t)) }));
+      } else if (progress < 0.58) {
+        dots = mix(field, map, (progress - 0.36) / 0.22);
+      } else if (progress < 0.8) {
         dots = map;
       } else {
-        dots = mix(map, chart, (progress - 0.82) / 0.18);
+        dots = mix(map, chart, (progress - 0.8) / 0.2);
       }
       drawDots(ctx, dots);
       frame = requestAnimationFrame(paint);
@@ -145,29 +166,25 @@ export function HeroMorph() {
           {LEAD}
         </h1>
         <p className="ready-lead-note">
-          An estimated 3.29 million adults live within coverage but do not use the internet. The diagnostic maps how that gap, and the other readiness findings, cut across the stakeholders named in the Report.
+          An estimated 3.29 million adults live within coverage but do not use the internet. The diagnostic maps how that national gap cuts across the stakeholders named in the Report.
         </p>
         <div className="ready-hero-static-map">
           <StippleCanvas
             dots={(width, height) => mapDots(width, height, 2800)}
-            label="Stippled map of Sierra Leone. District rates are not shown because the diagnostic does not report them."
+            label="Stippled map of Sierra Leone with stakeholder groups named in the diagnostic. District rates are not shown."
           />
+          <StaticMapLabels />
         </div>
-        <ul className="ready-stakeholders">
-          {aiReadinessReport.stakeholders.map((group) => (
-            <li key={group.id}>
-              <strong>{group.label}</strong>
-              <span>{group.cut}</span>
-            </li>
-          ))}
-        </ul>
+        <p className="ready-map-caption">
+          Colours mark the stakeholder groups named in the diagnostic. They are a visual grouping, not district rates. The 82 percent coverage and 25 percent use gap is the same national finding across every group.
+        </p>
       </section>
     );
   }
 
   return (
     <section ref={wrapRef} className="ready-hero" aria-labelledby="ready-lead">
-      <div className="ready-hero-pin">
+      <div ref={pinRef} className="ready-hero-pin">
         <canvas ref={canvasRef} className="ready-hero-canvas" aria-hidden="true" />
         <div className={`ready-hero-copy is-${phase}`}>
           <p className="ready-kicker-line">World Bank · MoCTI · 2026 · Extended executive summary</p>
@@ -179,19 +196,31 @@ export function HeroMorph() {
           </p>
         </div>
         <div className={`ready-hero-mapnote ${phase === 'map' ? 'is-on' : ''}`}>
+          <MapLabels width={size.width} height={size.height} />
           <p className="ready-map-caption">
-            Stippled Sierra Leone. Stakeholder groups are named in the diagnostic; the map does not assign rates to districts.
+            Colours mark the stakeholder groups named in the diagnostic. They are a visual grouping, not district rates. The 82 percent coverage and 25 percent use gap is the same national finding across every group.
           </p>
-          <ul className="ready-stakeholders ready-stakeholders-row">
-            {aiReadinessReport.stakeholders.map((group) => (
-              <li key={group.id}>
-                <strong>{group.label}</strong>
-                <span>{group.cut}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>
+  );
+}
+
+function StaticMapLabels() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const node = ref.current?.parentElement;
+    if (!node) return;
+    const read = () => setSize({ width: node.clientWidth, height: node.clientHeight });
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref}>
+      <MapLabels width={size.width} height={size.height} />
+    </div>
   );
 }

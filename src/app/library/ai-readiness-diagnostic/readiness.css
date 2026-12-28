@@ -84,8 +84,10 @@
   inset: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
   padding: 88px var(--gutter) 48px;
+  text-align: center;
   pointer-events: none;
 }
 
@@ -98,23 +100,47 @@
 .ready-hero-mapnote {
   opacity: 0;
   justify-content: flex-end;
-  padding-bottom: 28px;
-  background: linear-gradient(to top, var(--background) 0 34%, transparent 52%);
-}
-
-.ready-stakeholders-row {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  max-width: none;
-}
-
-@media (max-width: 1100px) {
-  .ready-stakeholders-row {
-    grid-template-columns: 1fr 1fr;
-  }
+  padding-bottom: 22px;
 }
 
 .ready-hero-mapnote.is-on {
   opacity: 1;
+}
+
+.ready-map-labels {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ready-map-labels li {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 11rem;
+  text-align: center;
+}
+
+.ready-map-labels strong {
+  display: inline-block;
+  padding: 2px 6px;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.ready-map-labels span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ready-hero-static-map {
+  position: relative;
 }
 
 .ready-kicker-line,
@@ -127,6 +153,11 @@
   font-size: 15px;
 }
 
+.ready-hero-copy .ready-kicker-line,
+.ready-hero-copy .ready-lead-note {
+  text-shadow: 0 0 14px var(--background), 0 0 22px var(--background);
+}
+
 .ready-lead,
 .ready-statement,
 .ready-deck-statement {
@@ -136,27 +167,37 @@
 }
 
 .ready-lead {
-  max-width: 16em;
-  margin: 18px 0 0;
-  font-size: clamp(32px, 4.6vw, 64px);
+  max-width: 18em;
+  margin: 18px auto 0;
+  font-size: clamp(34px, 5vw, 68px);
   line-height: 1.12;
+  text-shadow: 0 0 18px var(--background), 0 0 28px var(--background);
 }
 
 .ready-lead-note {
   max-width: 38em;
-  margin-top: 18px;
+  margin: 18px auto 0;
   font-size: clamp(18px, 1.4vw, 20px);
 }
 
 .ready-hero-static {
   height: auto;
   padding: 48px var(--gutter) 32px;
+  text-align: center;
+}
+
+.ready-hero-static .ready-lead,
+.ready-hero-static .ready-lead-note,
+.ready-hero-static .ready-map-caption {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .ready-hero-static-map {
+  position: relative;
   width: min(100%, 640px);
   aspect-ratio: 1;
-  margin: 28px 0;
+  margin: 28px auto;
 }
 
 .ready-stakeholders {
@@ -174,7 +215,7 @@
 }
 
 .ready-stakeholders strong {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .ready-stakeholders span {
@@ -204,7 +245,7 @@
 .ready-close h2 {
   margin: 8px 0 20px;
   font-size: clamp(28px, 3.2vw, 48px);
-  font-weight: 500;
+  font-weight: 300;
   letter-spacing: -0.018em;
   line-height: 1.05;
 }
@@ -235,6 +276,30 @@
   width: min(100%, 78vh, 640px);
   aspect-ratio: 1;
   justify-self: end;
+}
+
+.ready-pic-chart {
+  position: sticky;
+}
+
+.ready-pic-chart canvas {
+  height: calc(100% - 52px);
+}
+
+.ready-pic-chart .ready-chart-legend-top,
+.ready-pic-chart .ready-chart-legend-peers {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+
+.ready-pic-chart .ready-chart-legend-top {
+  top: 48%;
+}
+
+.ready-pic-chart .ready-chart-legend-peers {
+  bottom: 4px;
 }
 
 .ready-find-flip .ready-pic {
@@ -295,7 +360,42 @@
 
 .ready-figure-list strong {
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
+  font-weight: 400;
+}
+
+.ready-chart-legend,
+.ready-roadmap-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 300;
+}
+
+.ready-chart-legend-top {
+  padding: 0 12%;
+}
+
+.ready-chart-legend-peers {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.ready-pic:has(.ready-roadmap-legend) canvas {
+  height: calc(100% - 96px);
+}
+
+.ready-roadmap-objectives {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 300;
 }
 
 .ready-deck {
@@ -445,6 +545,11 @@
 }
 
 @media (max-width: 760px) {
+  .ready-map-labels strong {
+    font-size: 11px;
+    padding: 1px 4px;
+  }
+
   .ready-hero {
     height: auto;
   }
