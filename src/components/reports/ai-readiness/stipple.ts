@@ -255,25 +255,12 @@ export function usagePosts(width: number, height: number, stage = 3): Dot[] {
     { value: 41.4, color: INK },
     { value: 91.7, color: INK },
   ];
-  peers.forEach((item, index) => {
-    const x = ((index + 0.7) / (peers.length + 0.4)) * width;
-    const shown = stage >= 3;
-    const start = dots.length;
-    stippleColumn(
-      dots,
-      x,
-      height * 0.84,
-      height * 0.22,
-      shown ? item.value : Math.max(6, item.value * 0.1),
-      91.7,
-      item.color,
-      index + 8,
-      6,
-    );
-    if (!shown) {
-      for (let i = start; i < dots.length; i += 1) dots[i] = { ...dots[i], a: 0.12 };
-    }
-  });
+  if (stage >= 3) {
+    peers.forEach((item, index) => {
+      const x = ((index + 0.7) / (peers.length + 0.4)) * width;
+      stippleColumn(dots, x, height * 0.84, height * 0.22, item.value, 91.7, item.color, index + 8, 6);
+    });
+  }
   return dots;
 }
 

@@ -15,6 +15,11 @@
   overflow-x: clip;
 }
 
+.ready-report > header {
+  background: var(--background);
+  backdrop-filter: none;
+}
+
 .ready-report article {
   overflow-wrap: break-word;
 }
@@ -30,7 +35,7 @@
 
 .ready-index {
   position: sticky;
-  top: 56px;
+  top: 57px;
   z-index: 4;
   display: flex;
   flex-wrap: wrap;
@@ -133,6 +138,17 @@
   font-size: 12px;
 }
 
+.ready-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
 .ready-hero-static-map {
   position: relative;
 }
@@ -192,6 +208,16 @@
   width: min(100%, 640px);
   aspect-ratio: 1;
   margin: 28px auto;
+}
+
+.ready-hero-static-map[data-hero-state='map'] {
+  aspect-ratio: auto;
+}
+
+.ready-hero-static-map[data-hero-state='map'] canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
 }
 
 .ready-hero-static-chart {
@@ -308,7 +334,7 @@
 
 .ready-pic {
   position: sticky;
-  top: 96px;
+  top: 112px;
   display: flex;
   flex-direction: column;
   width: min(100%, 78vh, 640px);
@@ -746,8 +772,17 @@
     height: min(34vh, 280px);
   }
 
+  .ready-pic-chart .ready-chart-legend-top,
+  .ready-pic-chart .ready-chart-legend-peers,
+  .ready-beat-visual .ready-chart-legend-top,
+  .ready-beat-visual .ready-chart-legend-peers {
+    position: static;
+    margin-top: 6px;
+  }
+
   .ready-beat {
     min-height: 42vh;
+    padding-top: 36px;
     scroll-margin-top: 58vh;
   }
 }
@@ -763,7 +798,7 @@
   }
 
   .ready-index {
-    top: 52px;
+    top: 49px;
   }
 
   .ready-report :is(section, nav) {
@@ -778,7 +813,7 @@
 @media (max-width: 760px) {
   .ready-pic,
   .ready-find-flip .ready-pic {
-    top: 128px;
+    top: 132px;
     width: min(100%, 46vh, 320px);
   }
 
@@ -798,8 +833,15 @@
     width: min(100%, 28vh, 220px);
   }
 
-  .ready-pic-chart .ready-pic-frame canvas {
-    height: min(28vh, 220px);
+  .ready-pic-chart .ready-pic-frame,
+  .ready-beat-visual .ready-pic-frame {
+    width: min(100%, 320px);
+  }
+
+  .ready-pic-chart .ready-pic-frame canvas,
+  .ready-beat-visual .ready-pic-frame canvas {
+    width: 100%;
+    height: min(32vh, 240px);
   }
 
   .ready-pic .ready-tabs {
@@ -845,6 +887,7 @@
   .ready-beat {
     min-height: 0;
     opacity: 1;
+    scroll-margin-top: 140px;
   }
 
   .ready-pic,

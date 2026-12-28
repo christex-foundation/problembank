@@ -40,6 +40,17 @@ function mix(from: Dot[], to: Dot[], t: number): Dot[] {
 
 function MapLabels({ width, height }: { width: number; height: number }) {
   if (width < 2 || height < 2) return null;
+  if (width < 520) {
+    return (
+      <ul className="ready-map-legend">
+        {stakeholderLabels(width, height).map((label) => (
+          <li key={label.id} style={{ color: label.color }}>
+            {label.short}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul className="ready-map-labels">
       {stakeholderLabels(width, height).map((label) => (
@@ -47,8 +58,8 @@ function MapLabels({ width, height }: { width: number; height: number }) {
           key={label.id}
           style={{ left: label.x, top: label.y, color: label.color }}
         >
-          <strong>{width < 520 ? label.short : label.label}</strong>
-          {width >= 520 ? <span>82% covered · 25% use</span> : null}
+          <strong>{label.label}</strong>
+          <span>82% covered · 25% use</span>
         </li>
       ))}
     </ul>

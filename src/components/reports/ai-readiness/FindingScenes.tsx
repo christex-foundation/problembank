@@ -191,13 +191,15 @@ export function UsageFinding() {
             <span className={stage === 1 ? 'is-on' : undefined}>36% electricity</span>
             <span className={stage === 2 ? 'is-on' : undefined}>25% use</span>
           </div>
-          <div className={`ready-chart-legend ready-chart-legend-peers${stage >= 3 ? ' is-on' : ''}`}>
-            <span>Sierra Leone 25.1</span>
-            <span>Benin 34.0</span>
-            <span>Ghana 72.2</span>
-            <span>AFWC 41.4</span>
-            <span>HIC 91.7</span>
-          </div>
+          {stage >= 3 ? (
+            <div className="ready-chart-legend ready-chart-legend-peers is-on">
+              <span>Sierra Leone 25.1</span>
+              <span>Benin 34.0</span>
+              <span>Ghana 72.2</span>
+              <span>AFWC 41.4</span>
+              <span>HIC 91.7</span>
+            </div>
+          ) : null}
         </>
       )}
     />
