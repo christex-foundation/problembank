@@ -6,7 +6,7 @@ The application is a public, locally sourced research library with machine-reada
 
 - `GET /api/health`: application liveness; see [health.md](./health.md).
 - `GET /api/library`: public JSON catalog of published library entries and upcoming reports. Supports optional `sector`, `urgency` (`critical`, `high`, `medium`, `low`), and `q` (keyword search, max 200 chars) query parameters. Returns `400` with valid option lists for invalid filters.
-- `GET /api/library/[slug]`: public JSON detail for a published entry, returning catalog metadata, citation info, and the curated structured report payload (raw survey rows in `src/data/responses.tsv` are never exposed). Unknown slugs return `404` JSON with `availableSlugs` and, when matching an upcoming report ID, an `upcomingMatch` object.
+- `GET /api/library/[slug]`: public JSON detail for a published entry, returning catalog metadata, citation info, and the curated structured report payload. Raw survey files are not stored in the repository and are never exposed. Unknown slugs return `404` JSON with `availableSlugs` and, when matching an upcoming report ID, an `upcomingMatch` object.
 - `GET /llms.txt`: concise plain-Markdown directory (`text/plain; charset=utf-8`) for AI agents and web-fetch clients.
 - `GET /llms-full.txt`: complete plain-Markdown digest (`text/plain; charset=utf-8`) generated from the published library and upcoming report data modules.
 

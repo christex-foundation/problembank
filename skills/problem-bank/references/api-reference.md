@@ -84,7 +84,7 @@ Returns all published library entries and upcoming reports, with optional filter
 
 ### 2. `GET /api/library/{slug}`
 
-Returns full catalog metadata, citation metadata, and the curated structured report payload for a published entry. Raw respondent rows (`responses.tsv`) are never exposed.
+Returns full catalog metadata, citation metadata, and the curated structured report payload for a published entry. Raw survey files are not stored in the repository and are never exposed.
 
 **`200 OK` Response Shape:**
 

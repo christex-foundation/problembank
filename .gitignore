@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Report PDFs, complete documents, and raw data dumps.
+# Structured visualization modules under src/data/reports/ stay in git;
+# source PDFs, Word/PowerPoint/EPUB exports, TSV/CSV dumps, and full-text
+# extracts do not. Brand and OG assets in public/ (PNG/SVG) are unaffected.
+*.pdf
+*.docx
+*.pptx
+*.epub
+src/data/*.tsv
+src/data/*.csv
+src/data/**/full-text.txt
+src/data/**/*.tsv
