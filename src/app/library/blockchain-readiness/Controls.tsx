@@ -225,20 +225,18 @@ export function PilotChecklist() {
   const cases = r.priorityUseCases.cases;
   const criteria = r.immediateActions.prePilotCriteria;
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [checked, setChecked] = useState<number[]>([]);
+  const [checks, setChecks] = useState<Record<string, number[]>>({});
 
   const activeCase = cases[selectedIndex];
+  const checked = checks[activeCase.id] ?? [];
   const remaining = criteria.filter((_, idx) => !checked.includes(idx));
 
-  function selectCase(idx: number) {
-    setSelectedIndex(idx);
-    setChecked([]);
+  function setChecked(next: number[]) {
+    setChecks((prev) => ({ ...prev, [activeCase.id]: next }));
   }
 
   function toggleCriterion(idx: number) {
-    setChecked((prev) =>
-      prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx],
-    );
+    setChecked(checked.includes(idx) ? checked.filter((item) => item !== idx) : [...checked, idx]);
   }
 
   return (
@@ -257,7 +255,7 @@ export function PilotChecklist() {
             key={useCase.id}
             type="button"
             aria-pressed={selectedIndex === idx}
-            onClick={() => selectCase(idx)}
+            onClick={() => setSelectedIndex(idx)}
           >
             {useCase.area}
           </button>
@@ -281,12 +279,12 @@ export function PilotChecklist() {
             <span>{checked.length} / 6</span>
           </div>
           <output className={s.pilotVerdict}>
-            {remaining.length === 0 ? 'All six criteria documented' : 'Do not begin pilot yet'}
+            {remaining.length === 0 ? 'All six criteria checked' : 'Pre-pilot requirements incomplete'}
           </output>
           <p className={s.pilotHint}>
             {remaining.length === 0
-              ? 'All six Action 08 pre-pilot conditions are checked for formal governance review.'
-              : `Still missing: ${remaining[0]}.`}
+              ? 'Review the supporting evidence with the responsible authorities.'
+              : `Next unchecked requirement: ${remaining[0]}.`}
           </p>
           <div className={s.pilotBlockers}>
             <span>Main blockers for {activeCase.area}</span>
@@ -312,7 +310,7 @@ export function PilotChecklist() {
             disabled={checked.length === 0}
             onClick={() => setChecked([])}
           >
-            Reset checklist
+            Reset this checklist
           </button>
         </fieldset>
       </div>
