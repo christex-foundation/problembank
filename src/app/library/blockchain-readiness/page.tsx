@@ -137,8 +137,8 @@ export default function BlockchainReadinessPage() {
             <dl className={s.metricsGrid}>
               {r.executiveSummary.metrics.map((m) => (
                 <div key={m.label} className={s.metricCell}>
-                  <dd className={s.metricValue}>{m.value}</dd>
                   <dt className={s.metricLabel}>{m.label}</dt>
+                  <dd className={s.metricValue}>{m.value}</dd>
                   <dd className={s.metricDetail}>{m.detail}</dd>
                 </div>
               ))}
@@ -296,7 +296,7 @@ export default function BlockchainReadinessPage() {
                 <li key={inst.acronym}>
                   <div className={s.instName}>
                     <strong>{inst.acronym}</strong>
-                    {inst.fullName !== inst.role && <span>{inst.fullName}</span>}
+                    {inst.fullName && <span>{inst.fullName}</span>}
                   </div>
                   <p>{inst.role}</p>
                 </li>
@@ -517,8 +517,11 @@ export default function BlockchainReadinessPage() {
                   <span className={s.colophonEyebrow}>About Christex Foundation</span>
                   <p className="font-serif">{r.colophon.aboutChristex}</p>
                   <div className={s.colophonLinks}>
-                    <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer">
-                      Download original PDF (17 pages) ↗
+                    <a
+                      href={r.pdfUrl}
+                      download="Sierra-Leone-Blockchain-Readiness-Policy-Gap-Assessment-Christex-Foundation.pdf"
+                    >
+                      Download original PDF (17 pages) ↓
                     </a>
                   </div>
                 </div>

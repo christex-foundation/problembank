@@ -20,6 +20,14 @@ const contentSecurityPolicy = [
   ...(enforceHttpsUpgrade ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
+const pdfContentSecurityPolicy = [
+  "default-src 'none'",
+  "object-src 'self'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  ...(enforceHttpsUpgrade ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   {
@@ -46,6 +54,10 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/blockchain-readiness.pdf",
+        headers: [{ key: "Content-Security-Policy", value: pdfContentSecurityPolicy }],
       },
       {
         source: "/api/:path*",

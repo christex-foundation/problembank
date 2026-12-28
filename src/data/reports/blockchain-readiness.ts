@@ -57,7 +57,7 @@ export interface EnactedLaw {
 
 export interface InstitutionItem {
   readonly acronym: string;
-  readonly fullName: string;
+  readonly fullName?: string;
   readonly role: string;
 }
 
@@ -426,7 +426,6 @@ export const blockchainReadinessReport = {
       },
       {
         acronym: 'CIRT-SL',
-        fullName: 'National Cybersecurity Incident Response Team',
         role: 'National Cybersecurity Incident Response Team (launched January 2025).',
       },
     ] as readonly InstitutionItem[],

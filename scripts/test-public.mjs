@@ -225,7 +225,9 @@ try {
   assert.equal(await page.locator('#chapter-8 ol li[data-status]').count(), 12, 'All filter shows 12 gaps');
   await page.getByLabel('Budget owner').check();
   await page.getByRole('button', { name: 'Digital Wallet Integration', exact: true }).press('Enter');
-  assert.equal(await page.getByLabel('Budget owner').isChecked(), false, 'Switching priority use case resets checklist');
+  assert.equal(await page.getByLabel('Budget owner').isChecked(), false, 'Other priority use case starts unchecked');
+  await page.getByRole('button', { name: 'National Digital Identity Infrastructure', exact: true }).press('Enter');
+  assert.equal(await page.getByLabel('Budget owner').isChecked(), true, 'Switching back preserves checked criteria');
   await page.locator('#glossary summary').click();
   assert.ok(await page.locator('#glossary dt').filter({ hasText: 'Stablecoin' }).isVisible(), 'Glossary reveals Stablecoin');
   await page.setViewportSize({ width: 1440, height: 1000 });

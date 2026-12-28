@@ -686,7 +686,9 @@ function buildBlockchainReadinessStructured(): StructuredReportRecord {
       '### 05 · Current Readiness: Institutions & Delivery',
       b.institutions.intro,
       '',
-      ...b.institutions.list.map((i) => `- **${i.acronym} (${i.fullName}):** ${i.role}`),
+      ...b.institutions.list.map((i) =>
+        i.fullName ? `- **${i.acronym} (${i.fullName}):** ${i.role}` : `- **${i.acronym}:** ${i.role}`,
+      ),
       b.institutions.closingObservation,
       '',
       '### 06 · Delivery Enablers & Execution Constraints',
