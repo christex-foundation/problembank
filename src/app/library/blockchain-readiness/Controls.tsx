@@ -27,7 +27,7 @@ export function ProgressCompare() {
           <figcaption className={s.panelEyebrow}>2.4 · Digital progress at a glance</figcaption>
           <p className={s.panelLead}>
             {period === 'current'
-              ? 'Current operating picture (2025–26) against 2018 baselines and national targets.'
+              ? 'The assessment estimates internet penetration at 21% for 2025–26, up from 13% in 2018.'
               : '2018 baseline indicators before the NIDS, NDDS, and National Payment Switch rollout.'}
           </p>
         </div>
@@ -103,7 +103,7 @@ export function ProgressCompare() {
       </dl>
 
       <p className={s.panelSources}>
-        <span>Sources</span> {r.digitalFoundations.progressSources}
+        <span>Section 2.4 sources · PDF p. 5</span> {r.digitalFoundations.progressSources}
       </p>
     </figure>
   );

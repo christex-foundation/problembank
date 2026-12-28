@@ -391,7 +391,7 @@ export const blockchainReadinessReport = {
       },
       {
         acronym: 'MoCTI',
-        fullName: 'Communications, Tech & Innovation',
+        fullName: 'Ministry of Communications, Technology and Innovation',
         role: 'Digital policy & regulatory oversight. Owns NDDS and NIDS. Signed SIGN Foundation MoU (Nov 2025).',
       },
       {
@@ -687,7 +687,7 @@ export const blockchainReadinessReport = {
       },
       {
         name: 'MoCTI Secretariat',
-        subtitle: 'Ministry of Communication, Technology & Innovation',
+        subtitle: 'Ministry of Communications, Technology and Innovation',
         role: 'Secretariat through which the task force reports to the Council and aligns policy with NDDS and NIDS.',
       },
       {

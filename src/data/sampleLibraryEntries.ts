@@ -81,15 +81,13 @@ export const SAMPLE_LIBRARY_ENTRIES: SampleLibraryEntry[] = [
     slug: 'blockchain-readiness',
     title: 'Sierra Leone Blockchain Readiness & Policy Gap Assessment',
     problemStatement: `
-      <p>An April 2026 government action brief by Christex Foundation assessing Sierra Leone’s
-      digital foundations, national strategies, enacted legislation, and institutional readiness
-      for blockchain. It identifies 12 policy gaps — 7 missing and 5 partial — alongside 4
-      priority use cases and 8 immediate government actions.</p>
+      <p>Sierra Leone faces 12 policy gaps that hinder blockchain implementation.
+      Christex Foundation identifies four priority use cases and eight immediate government actions.</p>
     `,
     sector: 'Infrastructure',
     urgency: 'critical',
     origin: 'research',
-    publishedAt: '2026-04-01',
+    publishedAt: '2026-04',
     kitUrl: null,
     demoUrl: null,
     infographicUrl: null,

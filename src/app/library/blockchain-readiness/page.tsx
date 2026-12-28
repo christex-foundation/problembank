@@ -13,7 +13,6 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Christex Foundation's April 2026 government action brief assessing Sierra Leone's blockchain readiness, 12 policy gaps, four priority use cases, and eight immediate government actions.",
   type: 'article',
-  publishedTime: '2026-04-01',
   section: 'Infrastructure',
   path: `/library/${r.slug}`,
   image: REPORT_OG_IMAGES['blockchain-readiness'],

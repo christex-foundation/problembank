@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entryRoutes: MetadataRoute.Sitemap = entries.map((e) => ({
     url: `${baseUrl}/library/${e.slug}`,
-    lastModified: new Date(e.publishedAt),
+    lastModified: e.publishedAt.length === 10 ? new Date(e.publishedAt) : undefined,
     changeFrequency: 'weekly',
     priority: 0.9,
   }));
