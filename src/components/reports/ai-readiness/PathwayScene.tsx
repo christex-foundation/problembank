@@ -22,14 +22,15 @@ export function PathwayScene({ pathways }: { pathways: readonly Pathway[] }) {
     reduced: reduced || !pinned,
   });
   const active = pathways[activeIdx] ?? pathways[0];
-  const progress = ((activeIdx + 1) / Math.max(1, pathways.length)) * 100;
+  const progress = ((activeIdx + 0.5) / Math.max(1, pathways.length)) * 100;
 
   return (
     <div ref={trackRef} className="ready-path-track">
       <div className="ready-path-pin">
         <p className="ready-label">Figure 2.1 · Adopt, Adapt, Advance</p>
-        <div className="ready-path-rail" aria-hidden="true">
-          <span style={{ width: `${progress}%` }} />
+        <div className="ready-pipeline" aria-hidden="true">
+          <span className="ready-pipeline-rail" />
+          <span className="ready-pipeline-token" style={{ left: `${progress}%` }} />
         </div>
         <div className="ready-path-steps" role="tablist" aria-label="AI engagement pathways">
           {pathways.map((pathway, index) => (
@@ -38,17 +39,19 @@ export function PathwayScene({ pathways }: { pathways: readonly Pathway[] }) {
               type="button"
               role="tab"
               aria-selected={index === activeIdx}
-              className="ready-path-card"
+              className="ready-station"
               data-active={index === activeIdx}
+              data-passed={index < activeIdx}
               onClick={() => selectIndex(index)}
             >
+              <span className="ready-station-node" aria-hidden="true" />
               <span className="ready-label">{pathway.step} · {pathway.cost}</span>
               <strong>{pathway.name}</strong>
               <span>{pathway.verb}</span>
             </button>
           ))}
         </div>
-        <div className="ready-panel ready-path-readout" aria-live="polite">
+        <div className="ready-log" aria-live="polite">
           <p className="ready-label">{active.skills}</p>
           <ul className="ready-need-list">
             {active.needs.map((need) => (

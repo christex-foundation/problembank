@@ -11,8 +11,8 @@ export function InternetUseBars({
   const active = rows.find((row) => row.key === activeKey) ?? rows[0];
 
   return (
-    <div className="ready-lattice">
-      <div className="ready-panel ready-bars">
+    <div className="ready-split">
+      <div className="ready-scope ready-bars">
         {rows.map((row) => (
           <button
             key={row.key}
@@ -33,12 +33,10 @@ export function InternetUseBars({
           </button>
         ))}
       </div>
-      <aside className="ready-panel ready-readout" aria-live="polite">
-        <div>
-          <p className="ready-label">Figure 5.1 · {active.label}</p>
-          <strong>{active.value.toFixed(1)}%</strong>
-          <p>Individuals using the internet, 2024</p>
-        </div>
+      <aside className="ready-log" aria-live="polite">
+        <p className="ready-label">Figure 5.1 · {active.label}</p>
+        <strong>{active.value.toFixed(1)}%</strong>
+        <p>Individuals using the internet, 2024</p>
         <p>
           Sierra Leone’s 25.1 percent sits below Benin (34.0), Ghana (72.2), the AFWC average (41.4), and the high-income average (91.7).
         </p>

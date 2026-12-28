@@ -30,8 +30,10 @@ export function RoadmapExplorer({
     [horizon, items, objective],
   );
 
+  const horizonIndex = HORIZONS.findIndex((item) => item.id === horizon);
+
   return (
-    <div>
+    <div className="ready-roadmap">
       <div className="ready-objectives" role="group" aria-label="Filter recommendations by objective">
         <button
           type="button"
@@ -41,7 +43,7 @@ export function RoadmapExplorer({
           onClick={() => setObjective('all')}
         >
           <span className="ready-label">All objectives</span>
-          <strong style={{ display: 'block', marginTop: 6 }}>Four goals for the national AI strategy</strong>
+          <strong>Four goals for the national AI strategy</strong>
         </button>
         {objectives.map((item) => (
           <button
@@ -57,9 +59,12 @@ export function RoadmapExplorer({
             onClick={() => setObjective(item.num)}
           >
             <span className="ready-label">Objective {item.num}</span>
-            <strong style={{ display: 'block', marginTop: 6, fontSize: '1.02rem', lineHeight: 1.3 }}>{item.title}</strong>
+            <strong>{item.title}</strong>
           </button>
         ))}
+      </div>
+      <div className="ready-horizon-rail" aria-hidden="true">
+        <span style={{ width: `${((horizonIndex + 1) / HORIZONS.length) * 100}%` }} />
       </div>
       <div className="ready-horizon" role="group" aria-label="Filter recommendations by horizon">
         {HORIZONS.map((item, index) => (
@@ -71,6 +76,7 @@ export function RoadmapExplorer({
             aria-pressed={horizon === item.id}
             onClick={() => setHorizon(item.id)}
           >
+            <span className="ready-station-node" aria-hidden="true" />
             <span className="ready-label">{item.id === 'all' ? 'All' : `0${index + 1}`}</span>
             <strong>{item.label}</strong>
           </button>
@@ -82,12 +88,15 @@ export function RoadmapExplorer({
         {horizon === 'short' ? ' · executive cut of quick wins' : ''}
       </p>
       <ol className="ready-recs">
-        {visible.map((item) => (
+        {visible.map((item, index) => (
           <li key={item.id} className="ready-rec">
-            <span className="ready-label">
-              Objective {item.objective} · {item.area} · {item.horizon === 'short' ? 'Quick wins / short term' : item.horizon === 'medium' ? 'Medium term' : 'Long term'}
+            <span className="ready-rec-index">{String(index + 1).padStart(2, '0')}</span>
+            <span>
+              <span className="ready-label">
+                Objective {item.objective} · {item.area} · {item.horizon === 'short' ? 'Quick wins / short term' : item.horizon === 'medium' ? 'Medium term' : 'Long term'}
+              </span>
+              <span>{item.text}</span>
             </span>
-            <span>{item.text}</span>
           </li>
         ))}
       </ol>

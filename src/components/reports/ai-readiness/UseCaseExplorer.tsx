@@ -27,11 +27,11 @@ export function UseCaseExplorer({ cases }: { cases: readonly UseCase[] }) {
   return (
     <div>
       <div className="ready-usecase-grid">
-        {cases.map((item) => (
+        {cases.map((item, index) => (
           <button
             key={item.id}
             type="button"
-            className="ready-path-card"
+            className="ready-ticket"
             data-active={item.id === active.id}
             onPointerEnter={(event) => {
               if (event.pointerType === 'mouse') setActiveId(item.id);
@@ -39,21 +39,25 @@ export function UseCaseExplorer({ cases }: { cases: readonly UseCase[] }) {
             onFocus={() => setActiveId(item.id)}
             onClick={() => setActiveId(item.id)}
           >
-            <span className="ready-label">{item.sector}</span>
+            <span className="ready-label">Job {String(index + 1).padStart(2, '0')} · {item.sector}</span>
             <strong>{item.title}</strong>
             <span>{item.basedOn}</span>
-            <span className="ready-heat" aria-hidden="true">
+            <span className="ready-spectrum-mini" aria-hidden="true">
               {PILLARS.map((pillar) => (
-                <i key={pillar} data-level={item.requirements[pillar]} title={`${PILLAR_LABEL[pillar]}: ${item.requirements[pillar]}`} />
+                <i
+                  key={pillar}
+                  data-level={item.requirements[pillar]}
+                  title={`${PILLAR_LABEL[pillar]}: ${item.requirements[pillar]}`}
+                />
               ))}
             </span>
           </button>
         ))}
       </div>
       {active && (
-        <div className="ready-panel" style={{ marginTop: 16 }} aria-live="polite">
+        <div className="ready-log ready-req-board" aria-live="polite">
           <p className="ready-label">Readiness requirements · Table 2.3</p>
-          <h3 style={{ margin: '8px 0 12px' }}>{active.title}</h3>
+          <h3>{active.title}</h3>
           <p>{active.summary}</p>
           <div className="ready-req-list">
             {PILLARS.map((pillar) => (
@@ -70,7 +74,7 @@ export function UseCaseExplorer({ cases }: { cases: readonly UseCase[] }) {
               </div>
             ))}
           </div>
-          <p style={{ marginTop: 16 }}>{active.lesson}</p>
+          <p>{active.lesson}</p>
         </div>
       )}
     </div>

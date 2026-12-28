@@ -21,7 +21,7 @@ export function SpiTrace({
 
   return (
     <div className="ready-split">
-      <div className="ready-panel">
+      <div className="ready-scope">
         <svg
           className="ready-spi"
           viewBox={`0 0 ${width} ${height}`}
@@ -34,7 +34,7 @@ export function SpiTrace({
               <text x={8} y={y(tick) + 4} fontSize="11" fill="var(--muted)">{tick}</text>
             </g>
           ))}
-          <path d={path} fill="none" stroke="var(--ready-wb-cyan)" strokeWidth="3" />
+          <path className="ready-scope-trace" d={path} fill="none" stroke="var(--ready-wb-cyan)" strokeWidth="3" />
           {series.map((point) => (
             <g key={point.year}>
               <circle
@@ -65,12 +65,10 @@ export function SpiTrace({
           ))}
         </svg>
       </div>
-      <aside className="ready-panel ready-readout" aria-live="polite">
-        <div>
-          <p className="ready-label">Figure 4.1 · {active.year}</p>
-          <strong>{active.score}</strong>
-          <p>Overall SPI score (0–100)</p>
-        </div>
+      <aside className="ready-log" aria-live="polite">
+        <p className="ready-label">Figure 4.1 · {active.year}</p>
+        <strong>{active.score}</strong>
+        <p>Overall SPI score (0–100)</p>
         <p>The score rose from 46 in 2016 to 60 in 2024. Choose a year to read that year’s published score.</p>
       </aside>
     </div>

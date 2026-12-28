@@ -56,21 +56,24 @@ export function UsageField() {
     reduced: reduced || !pinned,
   });
   const stage = STAGES[activeIdx] ?? STAGES[0];
+  const showGap = stage.id === 'use' || stage.id === 'adults';
 
   return (
     <div ref={trackRef} className="ready-gap-track">
       <div className="ready-gap-pin">
-        <p className="ready-label">The usage gap · 100 people</p>
-        <div className="ready-gap-compare" aria-hidden="true">
-          <div>
-            <span>4G coverage</span>
-            <strong>82%</strong>
-            <div className="ready-meter" data-tone="cover"><span style={{ width: '82%' }} /></div>
-          </div>
-          <div>
-            <span>Internet use</span>
-            <strong>25%</strong>
-            <div className="ready-meter" data-tone="gap"><span style={{ width: '25%' }} /></div>
+        <div className="ready-tensor-head">
+          <p className="ready-label">Population tensor · 100 people</p>
+          <div className="ready-gap-compare" aria-hidden="true">
+            <div>
+              <span>4G coverage</span>
+              <strong>82%</strong>
+              <div className="ready-meter" data-tone="cover"><span style={{ width: '82%' }} /></div>
+            </div>
+            <div>
+              <span>Internet use</span>
+              <strong>25%</strong>
+              <div className="ready-meter" data-tone="gap"><span style={{ width: '25%' }} /></div>
+            </div>
           </div>
         </div>
         <div className="ready-chip-row" role="tablist" aria-label="Connectivity stages">
@@ -89,7 +92,8 @@ export function UsageField() {
           ))}
         </div>
         <div className="ready-split">
-          <div className="ready-panel">
+          <div className="ready-tensor">
+            <div className="ready-scan" aria-hidden="true" />
             {stage.lit === null ? (
               <div className="ready-adults">
                 <p className="ready-label">Adults, different source</p>
@@ -99,25 +103,47 @@ export function UsageField() {
               </div>
             ) : (
               <div
+                key={stage.id}
                 className="ready-cells"
                 role="img"
-                aria-label={`${stage.lit} of 100 people marked for ${stage.label.toLowerCase()}.`}
+                aria-label={
+                  showGap
+                    ? '82 of 100 people have 4G coverage; 25 of 100 use the internet.'
+                    : `${stage.lit} of 100 people marked for ${stage.label.toLowerCase()}.`
+                }
               >
-                {Array.from({ length: 100 }, (_, index) => (
-                  <span
-                    key={index}
-                    className="ready-cell"
-                    data-on={index < stage.lit ? stage.tone : undefined}
-                  />
-                ))}
+                {Array.from({ length: 100 }, (_, index) => {
+                  const covered = index < 82;
+                  const used = index < 25;
+                  const powered = index < 36;
+                  const on =
+                    stage.id === 'cover'
+                      ? covered
+                        ? 'cover'
+                        : undefined
+                      : stage.id === 'power'
+                        ? powered
+                          ? 'power'
+                          : undefined
+                        : used
+                          ? 'use'
+                          : undefined;
+                  return (
+                    <span
+                      key={index}
+                      className="ready-cell"
+                      style={{ ['--i' as string]: index }}
+                      data-cover={showGap && covered ? 'true' : undefined}
+                      data-on={on}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>
-          <aside className="ready-panel ready-readout" aria-live="polite">
-            <div>
-              <p className="ready-label">{stage.label}</p>
-              <strong>{stage.value}</strong>
-            </div>
+          <aside className="ready-log" aria-live="polite">
+            <p className="ready-label">{stage.label}</p>
+            <strong>{stage.value}</strong>
             {stage.lit !== null && (
               <div className="ready-meter" data-tone={stage.tone === 'use' ? 'gap' : stage.tone} aria-hidden="true">
                 <span style={{ width: `${stage.lit}%` }} />
@@ -127,7 +153,7 @@ export function UsageField() {
           </aside>
         </div>
         <p className="ready-caption">
-          Each cell is one percent of the population for the coverage, use, and electricity rates. Scroll to change the layer, or choose a stage. Reduced motion shows the stages without the pinned runway.
+          Each cell is one percent of the population for the coverage, use, and electricity rates. On the internet-use layer, cyan outlines mark 4G coverage and oxblood cells mark use. Scroll to change the layer, or choose a stage.
         </p>
       </div>
     </div>

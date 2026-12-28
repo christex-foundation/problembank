@@ -26,12 +26,12 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 const findings = [
-  ['gap', 'Usage gap'],
-  ['framework', '4Cs+R'],
-  ['peers', 'Peers'],
-  ['pathways', '3A pathways'],
-  ['usecases', 'Use cases'],
-  ['roadmap', 'Roadmap'],
+  ['gap', '01', 'Usage gap'],
+  ['framework', '02', '4Cs+R'],
+  ['peers', '03', 'Peers'],
+  ['pathways', '04', '3A pathways'],
+  ['usecases', '05', 'Use cases'],
+  ['roadmap', '06', 'Roadmap'],
 ] as const;
 
 export default function AiReadinessReportPage() {
@@ -45,36 +45,38 @@ export default function AiReadinessReportPage() {
               <Link href="/library">← Library</Link>
               <span>Extended executive summary · {report.date}</span>
             </div>
-            <p className="ready-label" style={{ marginTop: 28 }}>
-              <span className="ready-flag" aria-hidden="true" />
-              {report.eyebrow}
-            </p>
-            <h1>
-              AI Readiness
-              <span>Diagnostic</span>
-            </h1>
-            <p className="ready-lede">
-              AI adoption in Sierra Leone is still limited, but interest in specific use cases is growing.
-              This World Bank diagnostic, prepared with MoCTI, assesses the foundations the country needs
-              to adopt, adapt, and sustain AI. This page is an extended executive summary of the key findings.
-            </p>
-            <div className="ready-hero-stack">
-              <InferenceField pillars={report.framework.pillars} />
-              <div className="ready-tokens">
-                {report.headline.map((item) => (
-                  <div key={item.key} className="ready-token">
-                    <p className="ready-label">{item.key}</p>
-                    <strong>{item.stat}</strong>
-                    <p>{item.note}</p>
-                  </div>
-                ))}
-              </div>
+            <div className="ready-mast">
+              <p className="ready-label">
+                <span className="ready-flag" aria-hidden="true" />
+                {report.eyebrow}
+              </p>
+              <p className="ready-run">Trace console · 4Cs+R · live readout</p>
+              <h1>
+                AI readiness
+                <span>Diagnostic trace</span>
+              </h1>
+              <p className="ready-lede">
+                AI adoption in Sierra Leone is still limited, but interest in specific use cases is growing.
+                This World Bank diagnostic, prepared with MoCTI, assesses the foundations the country needs
+                to adopt, adapt, and sustain AI. This page is an extended executive summary of the key findings.
+              </p>
+            </div>
+            <InferenceField pillars={report.framework.pillars} />
+            <div className="ready-ticker">
+              {report.headline.map((item) => (
+                <div key={item.key} className="ready-tick">
+                  <p className="ready-label">{item.key}</p>
+                  <strong>{item.stat}</strong>
+                  <p>{item.note}</p>
+                </div>
+              ))}
             </div>
           </div>
 
           <nav className="ready-index" aria-label="Key findings">
-            {findings.map(([id, label]) => (
+            {findings.map(([id, num, label]) => (
               <a key={id} href={`#${id}`}>
+                <span>{num}</span>
                 {label}
               </a>
             ))}
@@ -104,7 +106,7 @@ export default function AiReadinessReportPage() {
             <p className="ready-prose">
               AI readiness depends on Context, Connectivity, Compute, and Competency, which in turn require
               legal and institutional enablers for coordination and responsible AI governance. Key elements of
-              that framework have been drafted and are not yet enacted. Select a pillar to rewrite the readout.
+              that framework have been drafted and are not yet enacted. Select a register to rewrite the trace.
             </p>
             <div style={{ marginTop: 24 }}>
               <ReadinessLattice pillars={report.framework.pillars} />
@@ -193,9 +195,7 @@ export default function AiReadinessReportPage() {
               </div>
               <div>
                 <p className="ready-label">World Bank · {report.date}</p>
-                <p style={{ fontFamily: 'var(--display)', fontSize: '1.4rem', marginTop: 8 }}>
-                  {report.shortTitle}
-                </p>
+                <p className="ready-cite">{report.shortTitle}</p>
                 <p style={{ marginTop: 16 }}>
                   <Link href="/library">← Back to the Library</Link>
                 </p>

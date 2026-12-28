@@ -35,75 +35,61 @@ export function PeerCompare({ rows }: { rows: readonly BenchmarkRow[] }) {
   );
 
   return (
-    <div className="ready-split">
-      <div>
-        <div className="ready-peer" role="listbox" aria-label="Headline Table 1.1 indicators">
-          {headline.map((row) => (
-            <button
-              key={row.id}
-              type="button"
-              className="ready-peer-row"
-              data-active={row.id === active.id}
-              aria-selected={row.id === active.id}
-              onPointerEnter={(event) => {
-                if (event.pointerType === 'mouse') setRowId(row.id);
-              }}
-              onFocus={() => setRowId(row.id)}
-              onClick={() => setRowId(row.id)}
-            >
-              <span className="ready-peer-label">{row.label}</span>
-              <strong>{row.values.sierraLeone}</strong>
-            </button>
-          ))}
-        </div>
-        <div className="ready-chip-row" role="group" aria-label="Compare a country or benchmark">
-          {COUNTRIES.map((item) => (
+    <div className="ready-peer-board">
+      <div className="ready-peer" role="listbox" aria-label="Headline Table 1.1 indicators">
+        {headline.map((row, index) => (
+          <button
+            key={row.id}
+            type="button"
+            className="ready-peer-row"
+            data-active={row.id === active.id}
+            aria-selected={row.id === active.id}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setRowId(row.id);
+            }}
+            onFocus={() => setRowId(row.id)}
+            onClick={() => setRowId(row.id)}
+          >
+            <span className="ready-label">T{index + 1}</span>
+            <span className="ready-peer-label">{row.label}</span>
+            <strong>{row.values.sierraLeone}</strong>
+          </button>
+        ))}
+      </div>
+      <div className="ready-spectrum" role="group" aria-label="Compare a country or benchmark">
+        {COUNTRIES.map((item) => {
+          const numeric = parseBenchmarkNumber(active.values[item.key]);
+          const height = numeric === null || peak === 0 ? 8 : Math.max(8, (numeric / peak) * 100);
+          return (
             <button
               key={item.key}
               type="button"
-              className="ready-chip"
+              className="ready-spectrum-col"
+              data-active={country === item.key}
+              data-home={item.key === 'sierraLeone'}
               aria-pressed={country === item.key}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') setCountry(item.key);
+              }}
+              onFocus={() => setCountry(item.key)}
               onClick={() => setCountry(item.key)}
             >
-              {item.short}
+              <span className="ready-spectrum-value">{active.values[item.key]}</span>
+              <span className="ready-spectrum-bar" aria-hidden="true">
+                <span style={{ height: `${height}%` }} />
+              </span>
+              <span className="ready-label">{item.short}</span>
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
-      <aside className="ready-panel ready-readout" aria-live="polite">
-        <div>
-          <p className="ready-label">{countryMeta.label}</p>
-          <strong>{active.values[country]}</strong>
-          <p>{active.label}</p>
-          <p className="ready-caption">{active.unit}</p>
-        </div>
-        <div className="ready-bars">
-          {COUNTRIES.map((item) => {
-            const numeric = parseBenchmarkNumber(active.values[item.key]);
-            const width = numeric === null || peak === 0 ? 0 : (numeric / peak) * 100;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className="ready-bar-row"
-                onPointerEnter={(event) => {
-                  if (event.pointerType === 'mouse') setCountry(item.key);
-                }}
-                onFocus={() => setCountry(item.key)}
-                onClick={() => setCountry(item.key)}
-              >
-                <span>{item.short}</span>
-                <span className="ready-meter" data-tone={item.key === 'sierraLeone' ? 'gap' : 'cover'}>
-                  <span style={{ width: `${width}%` }} />
-                </span>
-                <span>{active.values[item.key]}</span>
-              </button>
-            );
-          })}
-        </div>
+      <aside className="ready-log" aria-live="polite">
+        <p className="ready-label">{countryMeta.label}</p>
+        <strong>{active.values[country]}</strong>
+        <p>{active.label}</p>
+        <p className="ready-caption">{active.unit}</p>
         <p className="ready-caption">
           Table 1.1. Responsible AI is omitted because sufficiently robust indicators were not available.
-          Choose a comparator to rewrite this readout.
         </p>
       </aside>
     </div>

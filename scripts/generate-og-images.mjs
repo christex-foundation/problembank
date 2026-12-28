@@ -639,32 +639,32 @@ function renderAiReadinessCard() {
   ];
 
   return wrapHtml(`
-    <div style="width:1200px;height:630px;background:#F4EDE0;color:#16130E;padding:42px 56px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
-      <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 100% 0%, rgba(126,200,227,0.34), transparent 55%);"></div>
-      <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid #D9CEBE;">
+    <div style="width:1200px;height:630px;background:#F4EDE0;color:#16130E;padding:42px 56px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background-image:linear-gradient(rgba(22,19,14,0.06) 1px, transparent 1px),linear-gradient(90deg, rgba(22,19,14,0.06) 1px, transparent 1px);background-size:48px 48px;">
+      <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid #16130E;">
         <div style="display:flex;align-items:center;gap:14px;">
           <img src="${MARK_URI}" width="32" height="32" alt="" />
           <span class="eyebrow">Problem Bank</span>
         </div>
         <span class="micro" style="color:#002040;">World Bank · MoCTI · 2026</span>
       </div>
-      <div style="position:relative;z-index:1;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div style="position:relative;z-index:1;border:1px solid #16130E;background:#FAF6EE;padding:22px 24px 20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
           <span style="display:inline-block;width:28px;height:16px;border:1px solid rgba(22,19,14,0.2);background:linear-gradient(#1EB53A 0 33%, #fff 33% 66%, #0072C6 66% 100%);"></span>
-          <span class="micro" style="color:#6E6A62;">Extended executive summary · 4Cs+R</span>
+          <span class="micro" style="color:#8E2F22;">Trace console · 4Cs+R · extended executive summary</span>
         </div>
-        <h1 style="font-size:68px;font-weight:700;letter-spacing:-0.04em;line-height:0.92;">
-          AI Readiness<br /><span style="color:#002040;">Diagnostic</span>
+        <h1 style="font-size:62px;font-weight:700;letter-spacing:-0.04em;line-height:0.92;">
+          AI readiness
         </h1>
-        <p class="serif" style="margin-top:18px;font-size:22px;line-height:1.4;max-width:920px;color:#16130E;">
+        <p class="micro" style="margin-top:10px;color:#002040;letter-spacing:0.18em;">Diagnostic trace</p>
+        <p class="serif" style="margin-top:16px;font-size:22px;line-height:1.4;max-width:920px;color:#16130E;">
           4G reaches about 82% of the population. Only 25% use the internet. The diagnostic maps the foundations Sierra Leone needs to adopt and adapt AI.
         </p>
       </div>
-      <div style="position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #16130E;border-bottom:1px solid #D9CEBE;">
+      <div style="position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #16130E;background:#FAF6EE;">
         ${stats
           .map(
             (s, i) => `
-            <div style="padding:16px 18px;${i > 0 ? 'border-left:1px solid #D9CEBE;' : ''}">
+            <div style="padding:16px 18px;border-top:3px solid #0070C0;${i > 0 ? 'border-left:1px solid #D9CEBE;' : ''}">
               <div class="micro" style="color:#6E6A62;">${s.key}</div>
               <div class="num" style="margin-top:8px;font-size:36px;font-weight:700;letter-spacing:-0.03em;line-height:1;color:#8E2F22;">${s.value}</div>
               <div style="margin-top:6px;font-size:13px;color:#6E6A62;">${s.note}</div>
