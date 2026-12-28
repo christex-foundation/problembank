@@ -1,15 +1,15 @@
-import { IBM_Plex_Mono, Syne } from 'next/font/google';
+import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 
-export const display = Syne({
+export const sans = Source_Sans_3({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-ready-display',
+  weight: ['300', '400', '500', '600'],
+  variable: '--font-ready-sans',
   display: 'swap',
 });
 
-export const mono = IBM_Plex_Mono({
+export const serif = Source_Serif_4({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-ready-mono',
+  weight: ['300', '400'],
+  variable: '--font-ready-serif',
   display: 'swap',
 });

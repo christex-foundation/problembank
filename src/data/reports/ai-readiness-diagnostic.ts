@@ -511,6 +511,38 @@ export const aiReadinessReport = {
     { num: 3 as const, title: 'Strengthening foundational infrastructure enablers for AI' },
     { num: 4 as const, title: 'Developing AI skills and ecosystem' },
   ],
+  stakeholders: [
+    {
+      id: 'government',
+      label: 'MoCTI and government',
+      named: 'Ministry of Communications, Technology and Innovation; ministries, departments, and agencies',
+      cut: 'The Report was prepared with MoCTI. Government consultations covered integrity, service delivery, and local-language access. Draft data-governance, data-protection, and digital-governance instruments are not yet enacted.',
+    },
+    {
+      id: 'telecoms',
+      label: 'Telecoms, connectivity and energy',
+      named: 'Africell, Orange Sierra Leone, and other telecommunications operators; electricity as a connectivity precondition',
+      cut: '4G coverage reaches approximately 82 percent of the population, but only 25 percent use the internet. Only 36 percent have access to electricity. Africell and Orange Sierra Leone are the named mobile operators.',
+    },
+    {
+      id: 'universities',
+      label: 'Universities and research',
+      named: 'Academia, including Fourah Bay College, IPAM, and Njala University',
+      cut: 'Sierra Leone produced 22 AI research publications from 2000 to 2024. University ICT programs currently focus on hardware and networking rather than applied AI skills.',
+    },
+    {
+      id: 'civic',
+      label: 'Private sector and civil society',
+      named: 'Private sector, civil society, the innovation ecosystem, and the media',
+      cut: 'Consultations engaged more than 60 institutions across government, the private sector, academia, civil society, the innovation ecosystem, and the media. Private-sector actors already apply AI to network management, cybersecurity, fraud detection, and customer-facing automation.',
+    },
+    {
+      id: 'partners',
+      label: 'Development partners',
+      named: 'World Bank Group; Cybersecurity Multi-Donor Trust Fund',
+      cut: 'A World Bank Group team prepared the diagnostic with MoCTI. Development of the Report was supported by the Cybersecurity Multi-Donor Trust Fund, a development partner-funded World Bank initiative.',
+    },
+  ] as const,
   colophon: {
     authors: 'A World Bank Group team led by Hyea Won Lee and co-led by Sophia Schneidewind',
     partner: 'Ministry of Communications, Technology and Innovation, Government of Sierra Leone',
