@@ -1,16 +1,9 @@
-import { IBM_Plex_Mono, Outfit, Source_Sans_3 } from 'next/font/google';
+import { IBM_Plex_Mono, Syne } from 'next/font/google';
 
-export const display = Outfit({
+export const display = Syne({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['500', '600', '700', '800'],
   variable: '--font-ready-display',
-  display: 'swap',
-});
-
-export const body = Source_Sans_3({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-ready-body',
   display: 'swap',
 });
 

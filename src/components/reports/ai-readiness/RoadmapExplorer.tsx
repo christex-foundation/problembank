@@ -4,10 +4,10 @@ import { useMemo, useState } from 'react';
 import type { HorizonId, Recommendation } from '@/data/reports/ai-readiness-diagnostic';
 
 const HORIZONS: Array<{ id: HorizonId | 'all'; label: string }> = [
-  { id: 'all', label: 'All horizons' },
   { id: 'short', label: 'Quick wins / short term' },
   { id: 'medium', label: 'Medium term' },
   { id: 'long', label: 'Long term' },
+  { id: 'all', label: 'All horizons' },
 ];
 
 export function RoadmapExplorer({
@@ -18,7 +18,7 @@ export function RoadmapExplorer({
   objectives: ReadonlyArray<{ num: 1 | 2 | 3 | 4; title: string }>;
 }) {
   const [objective, setObjective] = useState<1 | 2 | 3 | 4 | 'all'>('all');
-  const [horizon, setHorizon] = useState<HorizonId | 'all'>('all');
+  const [horizon, setHorizon] = useState<HorizonId | 'all'>('short');
 
   const visible = useMemo(
     () =>
@@ -32,38 +32,54 @@ export function RoadmapExplorer({
 
   return (
     <div>
-      <div className="ready-chip-row" role="group" aria-label="Filter recommendations by objective">
-        <button type="button" className="ready-chip" aria-pressed={objective === 'all'} onClick={() => setObjective('all')}>
-          All objectives
+      <div className="ready-objectives" role="group" aria-label="Filter recommendations by objective">
+        <button
+          type="button"
+          className="ready-objective"
+          data-active={objective === 'all'}
+          aria-pressed={objective === 'all'}
+          onClick={() => setObjective('all')}
+        >
+          <span className="ready-label">All objectives</span>
+          <strong style={{ display: 'block', marginTop: 6 }}>Four goals for the national AI strategy</strong>
         </button>
         {objectives.map((item) => (
           <button
             key={item.num}
             type="button"
-            className="ready-chip"
+            className="ready-objective"
+            data-active={objective === item.num}
             aria-pressed={objective === item.num}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setObjective(item.num);
+            }}
+            onFocus={() => setObjective(item.num)}
             onClick={() => setObjective(item.num)}
           >
-            Objective {item.num}
+            <span className="ready-label">Objective {item.num}</span>
+            <strong style={{ display: 'block', marginTop: 6, fontSize: '1.02rem', lineHeight: 1.3 }}>{item.title}</strong>
           </button>
         ))}
       </div>
-      <div className="ready-chip-row" role="group" aria-label="Filter recommendations by horizon">
-        {HORIZONS.map((item) => (
+      <div className="ready-horizon" role="group" aria-label="Filter recommendations by horizon">
+        {HORIZONS.map((item, index) => (
           <button
             key={item.id}
             type="button"
-            className="ready-chip"
+            className="ready-horizon-step"
+            data-active={horizon === item.id}
             aria-pressed={horizon === item.id}
             onClick={() => setHorizon(item.id)}
           >
-            {item.label}
+            <span className="ready-label">{item.id === 'all' ? 'All' : `0${index + 1}`}</span>
+            <strong>{item.label}</strong>
           </button>
         ))}
       </div>
       <p className="ready-caption" aria-live="polite">
         {visible.length} recommendation{visible.length === 1 ? '' : 's'}
         {objective !== 'all' ? ` · ${objectives.find((item) => item.num === objective)?.title}` : ''}
+        {horizon === 'short' ? ' · executive cut of quick wins' : ''}
       </p>
       <ol className="ready-recs">
         {visible.map((item) => (

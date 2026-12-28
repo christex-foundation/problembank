@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Pathway } from '@/data/reports/ai-readiness-diagnostic';
 import { useAnchoredScrollIndex } from '@/components/reports/gig-economy/useAnchoredScrollIndex';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
@@ -8,17 +8,29 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 export function PathwayScene({ pathways }: { pathways: readonly Pathway[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 800px)');
+    const sync = () => setPinned(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
   const [activeIdx, selectIndex] = useAnchoredScrollIndex({
     trackRef,
     count: pathways.length,
-    reduced,
+    reduced: reduced || !pinned,
   });
   const active = pathways[activeIdx] ?? pathways[0];
+  const progress = ((activeIdx + 1) / Math.max(1, pathways.length)) * 100;
 
   return (
     <div ref={trackRef} className="ready-path-track">
       <div className="ready-path-pin">
         <p className="ready-label">Figure 2.1 · Adopt, Adapt, Advance</p>
+        <div className="ready-path-rail" aria-hidden="true">
+          <span style={{ width: `${progress}%` }} />
+        </div>
         <div className="ready-path-steps" role="tablist" aria-label="AI engagement pathways">
           {pathways.map((pathway, index) => (
             <button
@@ -31,21 +43,19 @@ export function PathwayScene({ pathways }: { pathways: readonly Pathway[] }) {
               onClick={() => selectIndex(index)}
             >
               <span className="ready-label">{pathway.step} · {pathway.cost}</span>
-              <strong style={{ display: 'block', fontFamily: 'var(--display)', fontSize: '1.8rem', marginTop: 8 }}>
-                {pathway.name}
-              </strong>
+              <strong>{pathway.name}</strong>
               <span>{pathway.verb}</span>
             </button>
           ))}
         </div>
-        <div className="ready-panel" aria-live="polite">
+        <div className="ready-panel ready-path-readout" aria-live="polite">
           <p className="ready-label">{active.skills}</p>
-          <ul>
+          <ul className="ready-need-list">
             {active.needs.map((need) => (
               <li key={need}>{need}</li>
             ))}
           </ul>
-          <p style={{ marginTop: 14 }}>{active.sierraLeone}</p>
+          <p>{active.sierraLeone}</p>
         </div>
         <p className="ready-caption">
           Scroll to move along the 3A continuum, or choose a pathway. Reduced motion shows the three stages without the pinned runway.

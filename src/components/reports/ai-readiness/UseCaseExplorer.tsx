@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { PillarId, UseCase } from '@/data/reports/ai-readiness-diagnostic';
+import type { PillarId, ReadinessLevel, UseCase } from '@/data/reports/ai-readiness-diagnostic';
 
 const PILLAR_LABEL: Record<PillarId, string> = {
   responsible: 'Responsible AI',
@@ -10,6 +10,15 @@ const PILLAR_LABEL: Record<PillarId, string> = {
   compute: 'Compute',
   competency: 'Competency',
 };
+
+const LEVEL_WIDTH: Record<ReadinessLevel, string> = {
+  Low: '28%',
+  'Low/Med': '46%',
+  Med: '68%',
+  High: '92%',
+};
+
+const PILLARS = Object.keys(PILLAR_LABEL) as PillarId[];
 
 export function UseCaseExplorer({ cases }: { cases: readonly UseCase[] }) {
   const [activeId, setActiveId] = useState(cases[0]?.id ?? '');
@@ -24,11 +33,20 @@ export function UseCaseExplorer({ cases }: { cases: readonly UseCase[] }) {
             type="button"
             className="ready-path-card"
             data-active={item.id === active.id}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setActiveId(item.id);
+            }}
+            onFocus={() => setActiveId(item.id)}
             onClick={() => setActiveId(item.id)}
           >
             <span className="ready-label">{item.sector}</span>
-            <strong style={{ display: 'block', marginTop: 8 }}>{item.title}</strong>
+            <strong>{item.title}</strong>
             <span>{item.basedOn}</span>
+            <span className="ready-heat" aria-hidden="true">
+              {PILLARS.map((pillar) => (
+                <i key={pillar} data-level={item.requirements[pillar]} title={`${PILLAR_LABEL[pillar]}: ${item.requirements[pillar]}`} />
+              ))}
+            </span>
           </button>
         ))}
       </div>
@@ -37,10 +55,17 @@ export function UseCaseExplorer({ cases }: { cases: readonly UseCase[] }) {
           <p className="ready-label">Readiness requirements · Table 2.3</p>
           <h3 style={{ margin: '8px 0 12px' }}>{active.title}</h3>
           <p>{active.summary}</p>
-          <div style={{ marginTop: 16 }}>
-            {(Object.keys(PILLAR_LABEL) as PillarId[]).map((pillar) => (
-              <div key={pillar} className="ready-req">
+          <div className="ready-req-list">
+            {PILLARS.map((pillar) => (
+              <div
+                key={pillar}
+                className="ready-req"
+                data-hot={active.requirements[pillar] === 'High' || active.requirements[pillar] === 'Med'}
+              >
                 <span>{PILLAR_LABEL[pillar]}</span>
+                <span className="ready-meter" data-tone={active.requirements[pillar] === 'High' ? 'gap' : 'cover'}>
+                  <span style={{ width: LEVEL_WIDTH[active.requirements[pillar]] }} />
+                </span>
                 <strong>{active.requirements[pillar]}</strong>
               </div>
             ))}

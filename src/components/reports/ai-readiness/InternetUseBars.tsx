@@ -18,21 +18,14 @@ export function InternetUseBars({
             key={row.key}
             type="button"
             className="ready-bar-row"
-            style={{
-              width: '100%',
-              background: 'transparent',
-              border: 0,
-              color: 'inherit',
-              cursor: 'pointer',
-              opacity: activeKey === row.key ? 1 : 0.82,
-            }}
+            style={{ opacity: activeKey === row.key ? 1 : 0.82 }}
             onPointerEnter={(event) => {
               if (event.pointerType === 'mouse') setActiveKey(row.key);
             }}
             onFocus={() => setActiveKey(row.key)}
             onClick={() => setActiveKey(row.key)}
           >
-            <span>{row.label}</span>
+            <span className="ready-bar-label">{row.label}</span>
             <span className="ready-meter" data-tone={row.key === 'sierraLeone' ? 'gap' : 'cover'}>
               <span style={{ width: `${row.value}%` }} />
             </span>
