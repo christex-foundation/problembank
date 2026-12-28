@@ -607,7 +607,6 @@ function buildBlockchainReadinessStructured(): StructuredReportRecord {
     date: b.date,
     pages: b.pages,
     organization: b.organization,
-    pdfUrl: b.pdfUrl,
     headline,
     executiveSummary: b.executiveSummary,
     digitalFoundations: b.digitalFoundations,

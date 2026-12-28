@@ -64,7 +64,7 @@ assert.equal(body.ok, true);
 assert.deepEqual(body.checks, {});
 assert.ok(Number.isFinite(Date.parse(body.timestamp)));
 
-for (const path of ['/signin', '/signup', '/reset', '/reset/confirm', '/feed', '/feed/submit', '/feed/retired', '/builders/retired', '/library/missing-report', '/library/upcoming']) {
+for (const path of ['/signin', '/signup', '/reset', '/reset/confirm', '/feed', '/feed/submit', '/feed/retired', '/builders/retired', '/library/missing-report', '/library/upcoming', '/blockchain-readiness.pdf']) {
   assert.equal((await fetch(new URL(path, base))).status, 404, path);
 }
 for (const path of [
@@ -88,7 +88,7 @@ assert.match(robots, /Disallow: \/api\//);
 assert.match(robots, /Sitemap: https?:\/\/.*\/sitemap.xml/);
 
 // Verify baseline security headers on pages and API routes.
-for (const path of ['/', '/library', '/api/health']) {
+for (const path of ['/', '/library', '/library/blockchain-readiness', '/api/health']) {
   const res = await fetch(new URL(path, base));
   assert.equal(res.status, 200, `Security header check status: ${path}`);
   const csp = res.headers.get('content-security-policy') || '';
@@ -230,6 +230,8 @@ try {
   assert.equal(await page.getByLabel('Budget owner').isChecked(), true, 'Switching back preserves checked criteria');
   await page.locator('#glossary summary').click();
   assert.ok(await page.locator('#glossary dt').filter({ hasText: 'Stablecoin' }).isVisible(), 'Glossary reveals Stablecoin');
+  assert.equal(await page.getByRole('link', { name: /original PDF/i }).count(), 0, 'Blockchain brief does not link a source PDF');
+  assert.equal(await page.locator('a[href="/blockchain-readiness.pdf"]').count(), 0, 'Blockchain brief does not expose /blockchain-readiness.pdf');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
   const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });

@@ -127,7 +127,6 @@ export const blockchainReadinessReport = {
   date: 'April 2026',
   pages: 17,
   organization: 'Christex Foundation',
-  pdfUrl: '/blockchain-readiness.pdf',
 
   contentsIntro:
     "This document clarifies how blockchain aligns with Sierra Leone's existing national priorities, which readiness conditions already exist, which gaps remain material, and what government should do next before moving into wider implementation.",
