@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.TEST_URL || 'http://localhost:3000';
-const reports = ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'];
+const reports = ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility', 'ai-readiness-diagnostic'];
 const publicRoutes = ['/', '/library', '/suggest', '/terms', ...reports.map((s) => `/library/${s}`)];
 const checkedOgImages = new Set();
 
@@ -123,7 +123,7 @@ for (const endpoint of [
     path: '/api/report-subscriptions',
     limit: 10,
     invalidBody: JSON.stringify({ email: 'invalid', reportId: 'missing' }),
-    validBody: JSON.stringify({ email: 'test@example.com', reportId: 'ai-readiness-diagnostic' }),
+    validBody: JSON.stringify({ email: 'test@example.com', reportId: 'missing-upcoming' }),
     testIp: `2001:db8:58:2::${runSeed.slice(-4)}`,
   },
 ]) {
@@ -215,24 +215,9 @@ try {
     assert.equal(a11y.h1Count, 1, `Single h1 present: ${path}`);
   }
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
-  const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });
-  const upcomingList = page.locator('ul[aria-label="Upcoming reports"]');
-  assert.ok(await upcomingList.evaluate((upcoming, published) =>
-    Boolean(published.compareDocumentPosition(upcoming) & Node.DOCUMENT_POSITION_FOLLOWING),
-    await shelf.elementHandle()), 'Upcoming reports follow published reports');
-  for (const title of ['AI Readiness Diagnostic']) {
-    const heading = upcomingList.getByRole('heading', { name: title });
-    assert.ok(await heading.isVisible(), `Upcoming report visible: ${title}`);
-    assert.equal(await heading.evaluate((el) => Boolean(el.closest('a'))), false, `Upcoming title is not a link: ${title}`);
-  }
-  const notifyButtons = upcomingList.getByRole('button', { name: 'Notify me when published' });
-  assert.equal(await notifyButtons.count(), 1, 'One upcoming notification button renders');
-  for (const [index, title] of ['AI Readiness Diagnostic'].entries()) {
-    await notifyButtons.nth(index).click();
-    const dialog = page.getByRole('dialog');
-    assert.ok((await dialog.innerText()).includes(title), `Signup modal targets ${title}`);
-    await dialog.getByRole('button', { name: 'Close notification signup' }).click();
-  }
+  assert.ok(await page.locator('a[href="/library/ai-readiness-diagnostic"]').count(), 'Published AI Readiness card is linked');
+  assert.equal(await page.locator('ul[aria-label="Upcoming reports"]').count(), 0, 'No upcoming reports remain after AI Readiness publication');
+  assert.equal(await page.getByRole('heading', { name: 'AI Readiness Diagnostic' }).evaluate((el) => Boolean(el.closest('a'))), true, 'Published AI Readiness title is a link');
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Library fits ${width}px`);

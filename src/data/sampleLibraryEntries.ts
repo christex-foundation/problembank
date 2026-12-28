@@ -76,4 +76,24 @@ export const SAMPLE_LIBRARY_ENTRIES: SampleLibraryEntry[] = [
     demoUrl: null,
     infographicUrl: null,
   },
+  {
+    id: 'lib-ai-readiness-diagnostic',
+    slug: 'ai-readiness-diagnostic',
+    title: 'AI Readiness Diagnostic',
+    problemStatement: `
+      <p>The 2026 World Bank diagnostic, prepared with Sierra Leone’s Ministry of
+      Communications, Technology and Innovation, finds that AI adoption is still
+      limited. 4G reaches about 82% of the population, but only 25% use the
+      internet, and only 36% have electricity. The report assesses Context,
+      Connectivity, Compute, Competency, and Responsible AI, then sets a
+      sequenced roadmap for the national AI strategy.</p>
+    `,
+    sector: 'Infrastructure',
+    urgency: 'critical',
+    origin: 'research',
+    publishedAt: '2026-05-19',
+    kitUrl: null,
+    demoUrl: null,
+    infographicUrl: null,
+  },
 ];

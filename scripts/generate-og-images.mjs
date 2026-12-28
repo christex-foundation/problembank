@@ -263,7 +263,7 @@ function renderLibraryCard() {
     { num: '01', sector: 'Infrastructure', title: 'Community Survey 2026', status: 'Published', tone: 'var(--infra)', upcoming: false },
     { num: '02', sector: 'Infrastructure', title: 'Sierra Leone ID4D Diagnostic', status: 'Published', tone: '#2F3A2C', upcoming: false },
     { num: '03', sector: 'Economy', title: 'Gig Economy Feasibility Report', status: 'Published', tone: 'var(--emerald)', upcoming: false },
-    { num: '04', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
+    { num: '04', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Published', tone: '#0E6BA8', upcoming: false },
   ];
 
   return wrapHtml(`
@@ -289,12 +289,12 @@ function renderLibraryCard() {
 
           <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);padding-top:18px;gap:24px;">
             <div>
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">03</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">04</div>
               <div class="micro" style="color:var(--muted);margin-top:8px;">Entries Published</div>
             </div>
             <div style="border-left:1px solid var(--line);padding-left:24px;">
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">01</div>
-              <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Report</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">00</div>
+              <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Reports</div>
             </div>
           </div>
         </div>
@@ -630,12 +630,63 @@ ${DOSSIER_FONT_CSS}
   `, dossierCss);
 }
 
+function renderAiReadinessCard() {
+  const stats = [
+    { key: 'Internet use', value: '25%', note: 'of the population, 2024' },
+    { key: '4G coverage', value: '82%', note: 'population coverage' },
+    { key: 'Electricity', value: '36%', note: 'population with access' },
+    { key: 'AI papers', value: '22', note: '2000–2024' },
+  ];
+
+  return wrapHtml(`
+    <div style="width:1200px;height:630px;background:#D5E7F1;color:#0B2A4A;padding:42px 56px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 100% 0%, rgba(28,143,191,0.22), transparent 55%);"></div>
+      <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid rgba(11,42,74,0.18);">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img src="${MARK_URI}" width="32" height="32" alt="" />
+          <span class="eyebrow">Problem Bank</span>
+        </div>
+        <span class="micro" style="color:#0E6BA8;">World Bank · MoCTI · 2026</span>
+      </div>
+      <div style="position:relative;z-index:1;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="display:inline-block;width:28px;height:16px;border:1px solid rgba(11,42,74,0.2);background:linear-gradient(#1B8F4A 0 33%, #fff 33% 66%, #1C75BC 66% 100%);"></span>
+          <span class="micro" style="color:#3D5A73;">Sierra Leone · 4Cs+R Diagnostic</span>
+        </div>
+        <h1 style="font-size:68px;font-weight:700;letter-spacing:-0.04em;line-height:0.92;">
+          AI Readiness<br /><span style="color:#1C75BC;">Diagnostic</span>
+        </h1>
+        <p class="serif" style="margin-top:18px;font-size:22px;line-height:1.4;max-width:920px;color:#0B2A4A;">
+          4G reaches about 82% of the population. Only 25% use the internet. The diagnostic maps the foundations Sierra Leone needs to adopt and adapt AI.
+        </p>
+      </div>
+      <div style="position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #0B2A4A;border-bottom:1px solid rgba(11,42,74,0.18);">
+        ${stats
+          .map(
+            (s, i) => `
+            <div style="padding:16px 18px;${i > 0 ? 'border-left:1px solid rgba(11,42,74,0.16);' : ''}">
+              <div class="micro" style="color:#3D5A73;">${s.key}</div>
+              <div class="num" style="margin-top:8px;font-size:36px;font-weight:700;letter-spacing:-0.03em;line-height:1;">${s.value}</div>
+              <div style="margin-top:6px;font-size:13px;color:#3D5A73;">${s.note}</div>
+            </div>`,
+          )
+          .join('')}
+      </div>
+      <div style="position:relative;z-index:1;display:flex;justify-content:space-between;padding-top:14px;color:#3D5A73;">
+        <span class="micro">117-page diagnostic · Adopt / Adapt / Advance</span>
+        <span class="micro" style="color:#0B2A4A;">research.christex.foundation/library/ai-readiness-diagnostic</span>
+      </div>
+    </div>
+  `);
+}
+
 const CARDS = [
   { file: 'site.png', html: renderSiteCard() },
   { file: 'library.png', html: renderLibraryCard() },
   { file: 'gig-economy-feasibility.png', html: renderGigEconomyCard() },
   { file: 'community-needs-assessment.png', html: renderCommunitySurveyCard() },
   { file: 'digital-identity.png', html: renderDigitalIdentityCard() },
+  { file: 'ai-readiness-diagnostic.png', html: renderAiReadinessCard() },
   { file: 'suggest.png', html: renderSuggestCard() },
 ];
 

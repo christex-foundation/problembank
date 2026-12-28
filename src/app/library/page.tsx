@@ -22,6 +22,7 @@ import { ReportSignup } from '@/components/library/ReportSignup';
 import { UpcomingPreview } from '@/components/library/UpcomingPreview';
 import { GigShelfPreview } from '@/components/library/GigShelfPreview';
 import { DigitalIdentityShelfPreview } from '@/components/library/DigitalIdentityShelfPreview';
+import { AiReadinessShelfPreview } from '@/components/library/AiReadinessShelfPreview';
 import { Reveal } from '@/design/motion';
 import { CommunityProblemMatrix } from '@/components/reports/CommunityProblemMatrix';
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
@@ -138,9 +139,10 @@ export default async function LibraryIndexPage({
                 >
                   A library of Sierra Leone&rsquo;s unsolved problems, bringing
                   together community fieldwork, Christex Foundation research,
-                  and published reports from public and partner institutions.
-                  Upcoming reports are marked below and are not yet available to
-                  read.
+                  and published reports from public and partner institutions.{' '}
+                  {UPCOMING_REPORTS.length > 0
+                    ? 'Upcoming reports are marked below and are not yet available to read.'
+                    : 'Each published report is available to read in full.'}
                 </Lede>
               </Reveal>
             </div>
@@ -497,6 +499,13 @@ function getMobileKeyFigures(slug: string): Array<{ value: string; label: string
       { value: '527K', label: 'dupes' },
     ];
   }
+  if (slug === 'ai-readiness-diagnostic') {
+    return [
+      { value: '25%', label: 'online' },
+      { value: '82%', label: '4G' },
+      { value: '36%', label: 'power' },
+    ];
+  }
   return null;
 }
 
@@ -512,7 +521,7 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
   const originLabel =
     entry.slug === 'gig-economy-feasibility'
       ? 'MoCTI · GoSL'
-      : entry.slug === 'digital-identity'
+      : entry.slug === 'digital-identity' || entry.slug === 'ai-readiness-diagnostic'
         ? 'World Bank'
         : entry.origin === 'community'
           ? 'Community'
@@ -523,6 +532,7 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
       : null;
   const isGigReport = entry.slug === 'gig-economy-feasibility';
   const isIdReport = entry.slug === 'digital-identity';
+  const isAiReport = entry.slug === 'ai-readiness-diagnostic';
   const mobileFigures = getMobileKeyFigures(entry.slug);
 
   return (
@@ -661,6 +671,11 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
       {isIdReport && (
         <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">
           <DigitalIdentityShelfPreview />
+        </div>
+      )}
+      {isAiReport && (
+        <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">
+          <AiReadinessShelfPreview />
         </div>
       )}
     </article>

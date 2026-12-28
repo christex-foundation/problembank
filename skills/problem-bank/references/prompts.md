@@ -11,7 +11,7 @@ Use these prompts in a fresh agent session with the `problem-bank` skill install
 **Expected behavior:**
 - Fetches `GET /api/library` (or runs `node ./scripts/problem-bank.mjs list` / fetches `/llms.txt`).
 - Lists every published entry with its title, slug, sector, urgency, origin, summary, and clickable link to `https://research.christex.foundation/library/<slug>`.
-- Notes the upcoming report (`AI Readiness Diagnostic`) separately as upcoming rather than published.
+- Notes any upcoming reports separately as upcoming rather than published. If `upcoming` is empty, say that every listed report is published.
 
 ---
 
@@ -43,7 +43,7 @@ Use these prompts in a fresh agent session with the `problem-bank` skill install
 
 **Expected behavior:**
 - Calls `GET /api/library/ai-readiness-diagnostic` and `GET /api/library/nonexistent-slug`.
-- Explains plainly (no raw JSON/error stack dump) that `ai-readiness-diagnostic` (*AI Readiness Diagnostic*) is an upcoming report not yet published, and offers to subscribe the user once they provide and confirm their email.
+- Summarises the published *AI Readiness Diagnostic* with exact figures from the payload (for example 82% 4G coverage, 25% internet use, 36% electricity access, 22 AI research publications) and links to `https://research.christex.foundation/library/ai-readiness-diagnostic`.
 - Explains plainly that `nonexistent-slug` does not exist and lists the valid published slugs returned in `availableSlugs`.
 
 ---

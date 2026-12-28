@@ -48,16 +48,13 @@ const catalogRes = await fetch(new URL('/api/library', base));
 assert.equal(catalogRes.status, 200, 'GET /api/library status');
 assert.equal(catalogRes.headers.get('access-control-allow-origin'), '*', 'GET /api/library CORS');
 const catalog = await catalogRes.json();
-assert.equal(catalog.count, 3, 'Published entry count');
-assert.equal(catalog.upcomingCount, 1, 'Upcoming report count');
+assert.equal(catalog.count, 4, 'Published entry count');
+assert.equal(catalog.upcomingCount, 0, 'Upcoming report count');
 assert.deepEqual(
   catalog.entries.map((e) => e.slug).sort(),
-  ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'],
+  ['ai-readiness-diagnostic', 'community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'],
 );
-assert.deepEqual(
-  catalog.upcoming.map((u) => u.id).sort(),
-  ['ai-readiness-diagnostic'],
-);
+assert.deepEqual(catalog.upcoming.map((u) => u.id).sort(), []);
 for (const entry of catalog.entries) {
   assert.ok(entry.title && entry.summary && entry.sector && entry.urgency && entry.origin);
   assert.ok(entry.url.endsWith(`/library/${entry.slug}`), `Canonical URL for ${entry.slug}`);
@@ -75,8 +72,8 @@ assert.equal(economy.upcoming.length, 0);
 const criticalRes = await fetch(new URL('/api/library?urgency=critical', base));
 assert.equal(criticalRes.status, 200);
 const critical = await criticalRes.json();
-assert.deepEqual(critical.entries.map((e) => e.slug).sort(), ['community-needs-assessment', 'digital-identity']);
-assert.equal(critical.upcoming.length, 1);
+assert.deepEqual(critical.entries.map((e) => e.slug).sort(), ['ai-readiness-diagnostic', 'community-needs-assessment', 'digital-identity']);
+assert.equal(critical.upcoming.length, 0);
 
 const searchKroobay = await (await fetch(new URL('/api/library?q=Kroobay', base))).json();
 assert.deepEqual(searchKroobay.entries.map((e) => e.slug), ['community-needs-assessment']);
@@ -146,13 +143,17 @@ const missing = await missingRes.json();
 assert.ok(missing.availableSlugs.includes('gig-economy-feasibility'));
 assert.ok(missing.availableSlugs.includes('community-needs-assessment'));
 assert.ok(missing.availableSlugs.includes('digital-identity'));
+assert.ok(missing.availableSlugs.includes('ai-readiness-diagnostic'));
 assert.equal(missing.upcomingMatch, undefined);
 
-const upcomingSlugRes = await fetch(new URL('/api/library/ai-readiness-diagnostic', base));
-assert.equal(upcomingSlugRes.status, 404);
-const upcomingSlug = await upcomingSlugRes.json();
-assert.equal(upcomingSlug.upcomingMatch?.id, 'ai-readiness-diagnostic');
-assert.equal(upcomingSlug.upcomingMatch?.title, 'AI Readiness Diagnostic');
+const aiRes = await fetch(new URL('/api/library/ai-readiness-diagnostic', base));
+assert.equal(aiRes.status, 200);
+const ai = await aiRes.json();
+assert.equal(ai.entry.slug, 'ai-readiness-diagnostic');
+assert.equal(ai.report.headline.length, 4, 'AI Readiness cover strip has four headline figures');
+assert.equal(ai.report.benchmarks.length, 16, 'Table 1.1 preserves all 16 indicators');
+assert.equal(ai.report.recommendations.length, 48, 'Roadmap preserves the published recommendation list');
+assert.match(ai.citation.organization, /World Bank/);
 
 // Retired sub-path under /api/library/ still returns 404.
 assert.equal((await fetch(new URL('/api/library/retired/build-registry', base))).status, 404);
@@ -239,7 +240,7 @@ assert.match(helpOut.stdout, /Problem Bank CLI/);
 const listOut = await runCli(['list', '--json']);
 assert.equal(listOut.code, 0, `CLI list exits 0: ${listOut.stderr}`);
 const listJson = JSON.parse(listOut.stdout);
-assert.equal(listJson.count, 3);
+assert.equal(listJson.count, 4);
 
 const searchOut = await runCli(['search', 'Kroobay', '--json']);
 assert.equal(searchOut.code, 0, `CLI search exits 0: ${searchOut.stderr}`);
@@ -247,7 +248,7 @@ assert.deepEqual(JSON.parse(searchOut.stdout).entries.map((e) => e.slug), ['comm
 
 const upcomingOut = await runCli(['upcoming', '--json']);
 assert.equal(upcomingOut.code, 0);
-assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 1);
+assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 0);
 
 const getOut = await runCli(['get', 'gig-economy-feasibility', '--json']);
 assert.equal(getOut.code, 0, `CLI get exits 0: ${getOut.stderr}`);
@@ -263,10 +264,9 @@ assert.match(unknownOut.stderr, /No published library entry found/);
 assert.match(unknownOut.stderr, /gig-economy-feasibility/);
 assert.doesNotMatch(unknownOut.stderr, /at async|Error: Error:/, 'No raw stack trace');
 
-const upcomingGetOut = await runCli(['get', 'ai-readiness-diagnostic']);
-assert.equal(upcomingGetOut.code, 1, 'CLI upcoming slug exits 1 with helpful hint');
-assert.match(upcomingGetOut.stderr, /upcoming report/i);
-assert.match(upcomingGetOut.stderr, /AI Readiness Diagnostic/);
+const aiGetOut = await runCli(['get', 'ai-readiness-diagnostic', '--json']);
+assert.equal(aiGetOut.code, 0, `CLI get ai-readiness-diagnostic exits 0: ${aiGetOut.stderr}`);
+assert.equal(JSON.parse(aiGetOut.stdout).entry.slug, 'ai-readiness-diagnostic');
 
 const healthOut = await runCli(['health', '--json']);
 assert.equal(healthOut.code, 0);
@@ -287,16 +287,10 @@ const suggestDryJson = JSON.parse(suggestDry.stdout);
 assert.equal(suggestDryJson.dryRun, true);
 assert.equal(suggestDryJson.payload.topic, 'Coastal cold-chain storage');
 
-const subscribeDry = await runCli(['subscribe', '--report-id', 'ai-readiness-diagnostic', '--email', 'reader@example.com', '--json']);
-assert.equal(subscribeDry.code, 0, `CLI subscribe dry-run exits 0: ${subscribeDry.stderr}`);
-const subscribeDryJson = JSON.parse(subscribeDry.stdout);
-assert.equal(subscribeDryJson.dryRun, true);
-assert.equal(subscribeDryJson.reportTitle, 'AI Readiness Diagnostic');
-
-const subscribeBadId = await runCli(['subscribe', '--report-id', 'not-upcoming', '--email', 'reader@example.com']);
+const subscribeBadId = await runCli(['subscribe', '--report-id', 'ai-readiness-diagnostic', '--email', 'reader@example.com']);
 assert.equal(subscribeBadId.code, 1);
 assert.match(subscribeBadId.stderr, /Unknown upcoming reportId/);
-assert.match(subscribeBadId.stderr, /ai-readiness-diagnostic/);
+assert.match(subscribeBadId.stderr, /none/);
 
 // Offline case returns a plain human-readable message rather than a stack trace.
 const offlineOut = await runCli(['list'], { PROBLEM_BANK_BASE_URL: 'http://127.0.0.1:1' });

@@ -1,6 +1,7 @@
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
 import { digitalIdentityReport } from '@/data/reports/digital-identity';
 import { gigEconomyReport } from '@/data/reports/gig-economy-feasibility';
+import { aiReadinessReport } from '@/data/reports/ai-readiness-diagnostic';
 import {
   SAMPLE_LIBRARY_ENTRIES,
   type Origin,
@@ -577,10 +578,136 @@ function buildDigitalIdentityStructured(): StructuredReportRecord {
   };
 }
 
+function buildAiReadinessStructured(): StructuredReportRecord {
+  const headline: PublicHeadlineStat[] = aiReadinessReport.headline.map((h) => ({
+    key: h.key,
+    stat: h.stat,
+    note: h.note,
+  }));
+
+  const data = {
+    slug: aiReadinessReport.slug,
+    eyebrow: aiReadinessReport.eyebrow,
+    title: aiReadinessReport.title,
+    shortTitle: aiReadinessReport.shortTitle,
+    date: aiReadinessReport.date,
+    status: aiReadinessReport.status,
+    pages: aiReadinessReport.pages,
+    lede: aiReadinessReport.lede,
+    citation: aiReadinessReport.citation,
+    headline,
+    method: aiReadinessReport.method,
+    framework: aiReadinessReport.framework,
+    pathways: aiReadinessReport.pathways,
+    smallAi: aiReadinessReport.smallAi,
+    globalDivide: aiReadinessReport.globalDivide,
+    benchmarks: aiReadinessReport.benchmarks,
+    spiSeries: aiReadinessReport.spiSeries,
+    internetUseFigure: aiReadinessReport.internetUseFigure,
+    connectivity: aiReadinessReport.connectivity,
+    compute: aiReadinessReport.compute,
+    competency: aiReadinessReport.competency,
+    dataNotes: aiReadinessReport.dataNotes,
+    legal: aiReadinessReport.legal,
+    findings: aiReadinessReport.findings,
+    useCases: aiReadinessReport.useCases,
+    useCaseNote: aiReadinessReport.useCaseNote,
+    localDemand: aiReadinessReport.localDemand,
+    recommendations: aiReadinessReport.recommendations,
+    objectives: aiReadinessReport.objectives,
+    colophon: aiReadinessReport.colophon,
+  };
+
+  const toMarkdown = (canonicalUrl: string): string => {
+    const lines: string[] = [
+      `## ${aiReadinessReport.shortTitle}`,
+      '',
+      `- **Slug:** \`${aiReadinessReport.slug}\``,
+      `- **Source:** ${aiReadinessReport.citation}`,
+      `- **Date:** ${aiReadinessReport.date} (${aiReadinessReport.status})`,
+      `- **URL:** ${canonicalUrl}`,
+      '',
+      aiReadinessReport.lede,
+      '',
+      '### Headline Findings',
+      ...headline.map((h) => `- **${h.key}:** ${h.stat} — ${h.note}`),
+      '',
+      '### Method',
+      `- ${aiReadinessReport.method.evidence}`,
+      `- ${aiReadinessReport.method.workshop}`,
+      `- MoCTI validation: ${aiReadinessReport.method.moctiValidation}`,
+      `- Validation mission: ${aiReadinessReport.method.validationMission}; workshop ${aiReadinessReport.method.validationWorkshop}`,
+      `- ${aiReadinessReport.method.validationReach}`,
+      `- ${aiReadinessReport.method.scope}`,
+      '',
+      '### 4Cs+R Framework',
+      ...aiReadinessReport.framework.pillars.map(
+        (p) => `- **${p.name}:** ${p.headline} — ${p.finding}`,
+      ),
+      '',
+      '### Adopt, Adapt, Advance',
+      ...aiReadinessReport.pathways.map((p) => `- **${p.name}:** ${p.sierraLeone}`),
+      `- ${aiReadinessReport.smallAi}`,
+      '',
+      '### Table 1.1 Benchmarks',
+      `| Indicator | ${COUNTRY_HEADERS} |`,
+      `| --- | ${aiReadinessReport.benchmarks[0] ? '--- | --- | --- | --- | ---' : ''} |`,
+      ...aiReadinessReport.benchmarks.map(
+        (row) =>
+          `| ${row.label} | ${row.values.sierraLeone} | ${row.values.benin} | ${row.values.ghana} | ${row.values.afwc} | ${row.values.hic} |`,
+      ),
+      '',
+      '### SPI scores (Figure 4.1)',
+      ...aiReadinessReport.spiSeries.map((p) => `- ${p.year}: ${p.score}`),
+      '',
+      '### Connectivity',
+      `- 4G coverage: ${aiReadinessReport.connectivity.coverage4g}`,
+      `- Internet use: ${aiReadinessReport.connectivity.internetUse} (Figure 5.1: ${aiReadinessReport.connectivity.internetUseFigure})`,
+      `- Electricity access: ${aiReadinessReport.connectivity.electricity}`,
+      `- Adults in coverage who do not use the internet: ${aiReadinessReport.connectivity.adultsOfflineCovered}`,
+      `- Smartphone ownership: ${aiReadinessReport.connectivity.smartphone}`,
+      '',
+      '### Compute',
+      `- Secure internet servers per million people: ${aiReadinessReport.compute.servers}`,
+      '',
+      '### Competency',
+      `- AI research publications 2000–2024: Sierra Leone ${aiReadinessReport.competency.publications.sierraLeone}; Benin ${aiReadinessReport.competency.publications.benin}; Ghana ${aiReadinessReport.competency.publications.ghana}`,
+      '',
+      '### Illustrative use cases',
+      aiReadinessReport.useCaseNote,
+      ...aiReadinessReport.useCases.map(
+        (u) =>
+          `- **${u.title}** (${u.basedOn}): Responsible AI ${u.requirements.responsible}; Context ${u.requirements.context}; Connectivity ${u.requirements.connectivity}; Compute ${u.requirements.compute}; Competency ${u.requirements.competency}. ${u.lesson}`,
+      ),
+      '',
+      '### Recommendations',
+      ...aiReadinessReport.recommendations.map(
+        (r) => `- **Objective ${r.objective} · ${r.area} · ${r.horizon}:** ${r.text}`,
+      ),
+      '',
+      `- **Attribution:** ${aiReadinessReport.colophon.attribution}`,
+    ];
+    return lines.join('\n');
+  };
+
+  return {
+    slug: aiReadinessReport.slug,
+    organization: 'World Bank, with the Ministry of Communications, Technology and Innovation',
+    date: aiReadinessReport.date,
+    status: aiReadinessReport.status,
+    headline,
+    data,
+    toMarkdown,
+  };
+}
+
+const COUNTRY_HEADERS = 'Sierra Leone | Benin | Ghana | AFWC | HIC';
+
 const STRUCTURED_REPORTS: Record<string, StructuredReportRecord> = {
   [communityNeedsReport.slug]: buildCommunityNeedsStructured(),
   [gigEconomyReport.slug]: buildGigEconomyStructured(),
   [digitalIdentityReport.slug]: buildDigitalIdentityStructured(),
+  [aiReadinessReport.slug]: buildAiReadinessStructured(),
 };
 
 export function resolveSectorParam(raw: string | null): Sector | null | 'invalid' {
