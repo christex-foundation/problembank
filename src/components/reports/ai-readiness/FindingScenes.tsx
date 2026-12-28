@@ -1,12 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   aiReadinessReport,
   COUNTRIES,
+  type HorizonId,
   type PillarId,
 } from '@/data/reports/ai-readiness-diagnostic';
-import { FindingDeck } from './FindingDeck';
+import { MorphCanvas } from './MorphCanvas';
+import { RoadmapScene } from './RoadmapScene';
 import { StippleCanvas } from './StippleCanvas';
 import {
   crowdScene,
@@ -15,117 +17,18 @@ import {
   peerColumns,
   usagePosts,
   useCaseScene,
+  type Dot,
 } from './stipple';
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
+import { useScrollBeats } from './useScrollBeats';
 
-const usageCards = [
-  {
-    id: 'gap',
-    kicker: 'Finding · Connectivity',
-    statement: '4G coverage reaches approximately 82 percent of the population. Only 25 percent use the internet.',
-    note: 'World Bank, 2026, Sierra Leone AI Readiness Diagnostic.',
-  },
-  {
-    id: 'offline',
-    kicker: 'Finding · Coverage without use',
-    statement: 'An estimated 3.29 million adults live within covered areas but do not use the internet.',
-    note: 'About 210,000 adults remain outside coverage.',
-  },
-  {
-    id: 'power',
-    kicker: 'Finding · Electricity',
-    statement: 'Only 36 percent of the population has access to electricity.',
-    note: 'Electricity powers devices and the networks, cloud, and computing equipment AI depends on.',
-  },
-  {
-    id: 'device',
-    kicker: 'Finding · Affordability',
-    statement: 'Smartphone ownership is 28.5 percent of adults. The cheapest 4G device costs SLE 300 ($14).',
-    note: 'That device is 22 percent of a month’s income for the average citizen, and 66 percent for the bottom 10 percent.',
-  },
-] as const;
-
-export function UsageFinding() {
-  const dots = useMemo(() => (width: number, height: number) => usagePosts(width, height), []);
-  return (
-    <section className="ready-find" id="gap">
-      <div className="ready-find-copy">
-        <p className="ready-num">01</p>
-        <h2>The network reaches most people. Use does not.</h2>
-        <FindingDeck cards={usageCards} label="Usage-gap findings" />
-        <p>
-          While 4G coverage reaches approximately 82 percent of Sierra Leone’s population, only 25 percent
-          use the internet. Device and data costs, reliability, and electricity sit behind that gap.
-          Figure 5.1 reports internet use as 25.1 percent.
-        </p>
-        <p className="ready-caption">
-          Figure 5.1. International Telecommunication Union via World Bank WDI. Sierra Leone, Benin, and Ghana: 2024.
-        </p>
-      </div>
-      <div className="ready-pic ready-pic-chart">
-        <StippleCanvas dots={dots} label="Stippled chart of 82 percent 4G coverage, 36 percent electricity access, 25 percent internet use, and Figure 5.1 peer internet-use rates." />
-        <div className="ready-chart-legend ready-chart-legend-top">
-          <span>82% coverage</span>
-          <span>36% electricity</span>
-          <span>25% use</span>
-        </div>
-        <div className="ready-chart-legend ready-chart-legend-peers">
-          <span>Sierra Leone 25.1</span>
-          <span>Benin 34.0</span>
-          <span>Ghana 72.2</span>
-          <span>AFWC 41.4</span>
-          <span>HIC 91.7</span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function FoundationsFinding() {
-  const pillars = aiReadinessReport.framework.pillars;
-  const [active, setActive] = useState<PillarId>('connectivity');
-  const index = pillars.findIndex((pillar) => pillar.id === active);
-  const pillar = pillars[index] ?? pillars[0];
-  const dots = useMemo(
-    () => (width: number, height: number) => foundationTown(width, height, Math.max(0, index)),
-    [index],
-  );
-
-  return (
-    <section className="ready-find ready-find-flip" id="framework">
-      <div className="ready-pic">
-        <StippleCanvas dots={dots} label="Five stippled buildings for the 4Cs+R foundations." />
-        <p className="ready-pic-label">{pillar.name}</p>
-      </div>
-      <div className="ready-find-copy">
-        <p className="ready-num">02</p>
-        <h2>Four foundations, plus responsible AI.</h2>
-        <p>
-          AI readiness depends on Context, Connectivity, Compute, and Competency, which in turn require
-          legal and institutional enablers for coordination and responsible AI governance. Key elements of
-          that framework have been drafted and are not yet enacted.
-        </p>
-        <div className="ready-tabs" role="tablist" aria-label="4Cs+R pillars">
-          {pillars.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={item.id === active}
-              className={item.id === active ? 'is-on' : undefined}
-              onClick={() => setActive(item.id)}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
-        <p className="ready-statement">{pillar.finding}</p>
-        <p className="ready-caption">
-          {pillar.headline} — {pillar.headlineNote}. SPI rose from 46 in 2016 to 60 in 2024.
-        </p>
-      </div>
-    </section>
-  );
-}
+type Beat = {
+  id: string;
+  kicker: string;
+  statement: string;
+  note: string;
+  extra?: ReactNode;
+};
 
 function parseValue(raw: string) {
   if (raw === 'N/A') return 0;
@@ -133,146 +36,446 @@ function parseValue(raw: string) {
   return Number(raw.replace(/[% ,]/g, ''));
 }
 
-export function PeersFinding() {
-  const headlineIds = ['spi', 'internet', 'g4', 'servers', 'papers'] as const;
-  const rows = aiReadinessReport.benchmarks.filter((row) => headlineIds.includes(row.id as (typeof headlineIds)[number]));
-  const [activeId, setActiveId] = useState<(typeof headlineIds)[number]>('internet');
-  const row = rows.find((item) => item.id === activeId) ?? rows[0];
-  const values = COUNTRIES.map((country) => parseValue(row.values[country.key]));
-  const visual = values.map((value, index) => {
-    if (row.id === 'servers' || row.id === 'papers') {
-      return index === 4 ? Math.max(...values.slice(0, 4)) : value;
-    }
-    return value;
-  });
-  const dots = useMemo(
-    () => (width: number, height: number) => peerColumns(width, height, visual, 0),
-    [visual],
-  );
+function ScrollFinding({
+  id,
+  flip,
+  num,
+  title,
+  intro,
+  beats,
+  pills,
+  visual,
+  visualLabel,
+  picClass,
+  legend,
+}: {
+  id: string;
+  flip?: boolean;
+  num: string;
+  title: string;
+  intro: ReactNode;
+  beats: readonly Beat[];
+  pills: ReadonlyArray<{ id: string; label: string }>;
+  visual: (stage: number) => (width: number, height: number) => Dot[];
+  visualLabel: (stage: number) => string;
+  picClass?: string;
+  legend?: (stage: number) => ReactNode;
+}) {
+  const reduced = usePrefersReducedMotion();
+  const { active, setBeatRef, jumpTo } = useScrollBeats(beats.length, reduced);
+  const dots = useMemo(() => visual(active), [visual, active]);
+  const visualFor = visual;
 
   return (
-    <section className="ready-find" id="peers">
+    <section className={`ready-find ready-scroll${flip ? ' ready-find-flip' : ''}`} id={id} data-active-beat={reduced ? 'all' : String(active)}>
       <div className="ready-find-copy">
-        <p className="ready-num">03</p>
-        <h2>Where Sierra Leone stands against peers.</h2>
-        <p>
-          Five headline indicators from Table 1.1. Sierra Leone’s internet use is 25 percent, against
-          34 percent in Benin and 72 percent in Ghana. Local compute is 11 secure internet servers per
-          million people. AI research output is 22 publications from 2000 to 2024.
-        </p>
-        <div className="ready-tabs" role="tablist" aria-label="Table 1.1 indicators">
-          {rows.map((item) => (
+        <p className="ready-num">{num}</p>
+        <h2>{title}</h2>
+        {intro}
+      </div>
+      <div className={`ready-pic${picClass ? ` ${picClass}` : ''}`}>
+        <div className="ready-tabs" role="tablist" aria-label={`${title} beats`}>
+          {pills.map((pill, index) => (
             <button
-              key={item.id}
+              key={pill.id}
               type="button"
               role="tab"
-              aria-selected={item.id === activeId}
-              className={item.id === activeId ? 'is-on' : undefined}
-              onClick={() => setActiveId(item.id as (typeof headlineIds)[number])}
+              aria-selected={!reduced && index === active}
+              className={!reduced && index === active ? 'is-on' : undefined}
+              onClick={() => jumpTo(index)}
             >
-              {item.label}
+              {pill.label}
             </button>
           ))}
         </div>
-        <ul className="ready-figure-list">
-          {COUNTRIES.map((country) => (
-            <li key={country.key}>
-              <span>{country.label}</span>
-              <strong>{row.values[country.key]}</strong>
-            </li>
-          ))}
-        </ul>
-        {(row.id === 'servers' || row.id === 'papers') && (
-          <p className="ready-caption">
-            High-income values sit far above the other comparators. The column is capped so Sierra Leone remains visible; the figure list keeps the source values.
-          </p>
-        )}
+        <div className="ready-pic-frame">
+          {reduced ? (
+            <StippleCanvas dots={visualFor(beats.length - 1)} label={visualLabel(beats.length - 1)} />
+          ) : (
+            <MorphCanvas dots={dots} sceneKey={active} label={visualLabel(active)} />
+          )}
+          {legend ? legend(reduced ? beats.length - 1 : active) : null}
+        </div>
       </div>
-      <div className="ready-pic">
-        <StippleCanvas dots={dots} label={`Stippled columns for ${row.label}.`} />
-        <p className="ready-pic-label">{row.label}</p>
+      <div className="ready-beats">
+        {beats.map((beat, index) => (
+          <article
+            key={beat.id}
+            className={`ready-beat${!reduced && index === active ? ' is-on' : ''}`}
+            data-scroll-beat={index}
+            ref={(node) => setBeatRef(index, node)}
+          >
+            {reduced ? (
+              <div className="ready-beat-visual">
+                <div className="ready-pic-frame">
+                  <StippleCanvas dots={visualFor(index)} label={visualLabel(index)} />
+                  {legend ? legend(index) : null}
+                </div>
+              </div>
+            ) : null}
+            <p className="ready-deck-kicker">{beat.kicker}</p>
+            <p className="ready-statement">{beat.statement}</p>
+            <p className="ready-caption">{beat.note}</p>
+            {beat.extra}
+          </article>
+        ))}
       </div>
     </section>
+  );
+}
+
+const usageBeats: Beat[] = [
+  {
+    id: 'coverage',
+    kicker: 'Beat 1 · 4G coverage',
+    statement: '4G coverage reaches approximately 82 percent of Sierra Leone’s population.',
+    note: 'World Bank, 2026, Sierra Leone AI Readiness Diagnostic.',
+  },
+  {
+    id: 'electricity',
+    kicker: 'Beat 2 · Electricity',
+    statement: 'Only 36 percent of the population has access to electricity.',
+    note: 'Electricity powers devices and the networks, cloud, and computing equipment AI depends on.',
+  },
+  {
+    id: 'use',
+    kicker: 'Beat 3 · Internet use',
+    statement: 'Only 25 percent use the internet. An estimated 3.29 million adults live within covered areas but do not use it.',
+    note: 'About 210,000 adults remain outside coverage. Figure 5.1 reports internet use as 25.1 percent.',
+  },
+  {
+    id: 'peers',
+    kicker: 'Beat 4 · Figure 5.1',
+    statement: 'Sierra Leone’s internet use is 25.1 percent, against 34.0 in Benin, 72.2 in Ghana, 41.4 in AFWC, and 91.7 in high-income countries.',
+    note: 'Figure 5.1. International Telecommunication Union via World Bank WDI. Sierra Leone, Benin, and Ghana: 2024.',
+  },
+];
+
+export function UsageFinding() {
+  const visual = useMemo(
+    () => (stage: number) => (width: number, height: number) => usagePosts(width, height, stage),
+    [],
+  );
+  return (
+    <ScrollFinding
+      id="gap"
+      num="01"
+      title="The network reaches most people. Use does not."
+      intro={
+        <p>
+          While 4G coverage reaches approximately 82 percent of Sierra Leone’s population, only 25 percent
+          use the internet. Device and data costs, reliability, and electricity sit behind that gap.
+        </p>
+      }
+      beats={usageBeats}
+      pills={[
+        { id: 'coverage', label: '82% coverage' },
+        { id: 'electricity', label: '36% electricity' },
+        { id: 'use', label: '25% use' },
+        { id: 'peers', label: 'Figure 5.1' },
+      ]}
+      visual={visual}
+      visualLabel={(stage) =>
+        [
+          'Stippled chart highlighting 82 percent 4G coverage.',
+          'Stippled chart highlighting 36 percent electricity access.',
+          'Stippled chart highlighting 25 percent internet use.',
+          'Stippled chart of Figure 5.1 peer internet-use rates.',
+        ][stage] ?? 'Stippled usage-gap chart.'
+      }
+      picClass="ready-pic-chart"
+      legend={(stage) => (
+        <>
+          <div className="ready-chart-legend ready-chart-legend-top">
+            <span className={stage === 0 ? 'is-on' : undefined}>82% coverage</span>
+            <span className={stage === 1 ? 'is-on' : undefined}>36% electricity</span>
+            <span className={stage === 2 ? 'is-on' : undefined}>25% use</span>
+          </div>
+          <div className={`ready-chart-legend ready-chart-legend-peers${stage >= 3 ? ' is-on' : ''}`}>
+            <span>Sierra Leone 25.1</span>
+            <span>Benin 34.0</span>
+            <span>Ghana 72.2</span>
+            <span>AFWC 41.4</span>
+            <span>HIC 91.7</span>
+          </div>
+        </>
+      )}
+    />
+  );
+}
+
+export function FoundationsFinding() {
+  const pillars = ['context', 'connectivity', 'compute', 'competency', 'responsible'].map(
+    (id) => aiReadinessReport.framework.pillars.find((pillar) => pillar.id === id)!,
+  );
+  const visual = useMemo(
+    () => (stage: number) => (width: number, height: number) => foundationTown(width, height, stage),
+    [],
+  );
+  const beats: Beat[] = pillars.map((pillar) => ({
+    id: pillar.id,
+    kicker: `${pillar.code} · ${pillar.name}`,
+    statement: pillar.finding,
+    note: `${pillar.headline} — ${pillar.headlineNote}.`,
+    extra:
+      pillar.id === 'context' ? (
+        <p className="ready-spi" data-spi-flow="true">
+          SPI rose from 46 in 2016 to 60 in 2024.
+        </p>
+      ) : null,
+  }));
+
+  return (
+    <ScrollFinding
+      id="framework"
+      flip
+      num="02"
+      title="Four foundations, plus responsible AI."
+      intro={
+        <p>
+          AI readiness depends on Context, Connectivity, Compute, and Competency, which in turn require
+          legal and institutional enablers for coordination and responsible AI governance. Key elements of
+          that framework have been drafted and are not yet enacted. SPI rose from 46 in 2016 to 60 in 2024.
+        </p>
+      }
+      beats={beats}
+      pills={pillars.map((pillar) => ({
+        id: pillar.id,
+        label: pillar.id === 'responsible' ? 'Responsible' : pillar.name,
+      }))}
+      visual={visual}
+      visualLabel={(stage) => `Stippled buildings for the 4Cs+R foundations, highlighting ${pillars[stage]?.name ?? 'Responsible AI'}.`}
+      legend={(stage) => <p className="ready-pic-label">{pillars[stage]?.name}</p>}
+    />
+  );
+}
+
+const PEER_IDS = ['internet', 'g4', 'servers', 'papers'] as const;
+
+export function PeersFinding() {
+  const rows = useMemo(
+    () => PEER_IDS.map((id) => aiReadinessReport.benchmarks.find((row) => row.id === id)!),
+    [],
+  );
+  const visuals = useMemo(
+    () =>
+      rows.map((row) => {
+        const values = COUNTRIES.map((country) => parseValue(row.values[country.key]));
+        return values.map((value, index) => {
+          if (row.id === 'servers' || row.id === 'papers') {
+            return index === 4 ? Math.max(...values.slice(0, 4)) : value;
+          }
+          return value;
+        });
+      }),
+    [rows],
+  );
+
+  const visual = useMemo(
+    () => (stage: number) => (width: number, height: number) =>
+      peerColumns(width, height, visuals[stage] ?? visuals[0], 0),
+    [visuals],
+  );
+  const beats: Beat[] = rows.map((row) => ({
+    id: row.id,
+    kicker: `Table 1.1 · ${row.label}`,
+    statement: `Sierra Leone: ${row.values.sierraLeone}. Benin ${row.values.benin}. Ghana ${row.values.ghana}.`,
+    note:
+      row.id === 'servers' || row.id === 'papers'
+        ? `AFWC ${row.values.afwc}. High-income countries ${row.values.hic}. The column is capped so Sierra Leone remains visible; the figures keep the source values.`
+        : `AFWC ${row.values.afwc}. High-income countries ${row.values.hic}.`,
+    extra: (
+      <ul className="ready-figure-list">
+        {COUNTRIES.map((country) => (
+          <li key={country.key}>
+            <span>{country.label}</span>
+            <strong>{row.values[country.key]}</strong>
+          </li>
+        ))}
+      </ul>
+    ),
+  }));
+
+  return (
+    <ScrollFinding
+      id="peers"
+      num="03"
+      title="Where Sierra Leone stands against peers."
+      intro={
+        <p>
+          Four headline indicators from Table 1.1. Sierra Leone’s internet use is 25 percent, against
+          34 percent in Benin and 72 percent in Ghana. Local compute is 11 secure internet servers per
+          million people. AI research output is 22 publications from 2000 to 2024.
+        </p>
+      }
+      beats={beats}
+      pills={rows.map((row) => ({
+        id: row.id,
+        label:
+          row.id === 'internet'
+            ? 'Internet use'
+            : row.id === 'g4'
+              ? '4G coverage'
+              : row.id === 'servers'
+                ? 'Secure servers'
+                : 'AI papers',
+      }))}
+      visual={visual}
+      visualLabel={(stage) => `Stippled columns for ${rows[stage]?.label ?? rows[0].label}.`}
+      legend={(stage) => <p className="ready-pic-label">{rows[stage]?.label}</p>}
+    />
   );
 }
 
 export function PathwaysFinding() {
   const pathways = aiReadinessReport.pathways;
-  const [stage, setStage] = useState(0);
-  const current = pathways[stage];
-  const dots = useMemo(() => (width: number, height: number) => pathwayScene(width, height, stage), [stage]);
+  const visual = useMemo(
+    () => (stage: number) => (width: number, height: number) => pathwayScene(width, height, stage),
+    [],
+  );
+  const beats: Beat[] = pathways.map((item) => ({
+    id: item.id,
+    kicker: `${item.step} · ${item.name}${item.id === 'advance' ? ' · locked' : ''}`,
+    statement: item.sierraLeone,
+    note: `${item.verb}. ${item.cost}. ${item.skills}.`,
+  }));
 
   return (
-    <section className="ready-find ready-find-flip" id="pathways">
-      <div className="ready-pic">
-        <StippleCanvas dots={dots} label="Stippled path through Adopt, Adapt, and Advance." />
-        <p className="ready-pic-label">{current.name}</p>
-      </div>
-      <div className="ready-find-copy">
-        <p className="ready-num">04</p>
-        <h2>Adopt now. Adapt as foundations strengthen.</h2>
+    <ScrollFinding
+      id="pathways"
+      flip
+      num="04"
+      title="Adopt now. Adapt as foundations strengthen."
+      intro={
         <p>
           Given the maturity of Sierra Leone’s digital ecosystem, the Report proposes a combination of
           adoption and, later, adaptation. Countries do not need every foundation in place before they
           begin to benefit from AI. {aiReadinessReport.smallAi}
         </p>
-        <div className="ready-tabs" role="tablist" aria-label="3A pathways">
-          {pathways.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={index === stage}
-              className={index === stage ? 'is-on' : undefined}
-              onClick={() => setStage(index)}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
-        <p className="ready-statement">{current.sierraLeone}</p>
-        <p className="ready-caption">
-          {current.verb}. {current.cost}. {current.skills}.
-        </p>
-      </div>
-    </section>
+      }
+      beats={beats}
+      pills={pathways.map((item) => ({ id: item.id, label: item.id === 'advance' ? 'Advance · locked' : item.name }))}
+      visual={visual}
+      visualLabel={(stage) => `Stippled path highlighting ${pathways[stage]?.name ?? 'Adopt'}.`}
+      legend={(stage) => <p className="ready-pic-label">{pathways[stage]?.name}</p>}
+    />
   );
 }
 
 export function UseCasesFinding() {
   const cases = aiReadinessReport.useCases;
-  const [active, setActive] = useState(0);
-  const current = cases[active];
-  const kind = current.id as 'nuru' | 'chilecompra' | 'mbaza';
-  const dots = useMemo(() => (width: number, height: number) => useCaseScene(width, height, kind), [kind]);
+  const visual = useMemo(
+    () => (stage: number) => (width: number, height: number) =>
+      useCaseScene(width, height, (cases[stage]?.id ?? 'nuru') as 'nuru' | 'chilecompra' | 'mbaza'),
+    [cases],
+  );
+  const beats: Beat[] = cases.map((item) => ({
+    id: item.id,
+    kicker: `${item.sector} · ${item.title}`,
+    statement: item.summary,
+    note: `Based on ${item.basedOn}. ${item.lesson}`,
+    extra: (
+      <ul className="ready-figure-list" data-requirements={item.id}>
+        {(Object.keys(item.requirements) as PillarId[]).map((pillar) => (
+          <li key={pillar}>
+            <span>{aiReadinessReport.framework.pillars.find((entry) => entry.id === pillar)?.name ?? pillar}</span>
+            <strong>{item.requirements[pillar]}</strong>
+          </li>
+        ))}
+      </ul>
+    ),
+  }));
 
   return (
-    <section className="ready-find" id="usecases">
-      <div className="ready-find-copy">
-        <p className="ready-num">05</p>
-        <h2>Not every AI tool asks the same of the foundations.</h2>
-        <p>{aiReadinessReport.useCaseNote}</p>
-        <div className="ready-tabs" role="tablist" aria-label="Illustrative use cases">
-          {cases.map((item, index) => (
+    <ScrollFinding
+      id="usecases"
+      num="05"
+      title="Not every AI tool asks the same of the foundations."
+      intro={<p>{aiReadinessReport.useCaseNote}</p>}
+      beats={beats}
+      pills={cases.map((item) => ({ id: item.id, label: item.sector }))}
+      visual={visual}
+      visualLabel={(stage) => `Stippled scene for ${cases[stage]?.title ?? cases[0].title}.`}
+      legend={(stage) => <p className="ready-pic-label">{cases[stage]?.sector}</p>}
+    />
+  );
+}
+
+const ROADMAP_HIGHLIGHTS: Record<HorizonId, readonly string[]> = {
+  short: ['r1', 'r15', 'r34', 'r41'],
+  medium: ['r9', 'r27', 'r32', 'r43'],
+  long: ['r7', 'r17', 'r44', 'r48'],
+};
+
+export function RoadmapFinding() {
+  const reduced = usePrefersReducedMotion();
+  const horizons: Array<{ id: HorizonId; label: string; title: string }> = [
+    { id: 'short', label: 'Short', title: 'Short-term actions' },
+    { id: 'medium', label: 'Medium', title: 'Medium-term actions' },
+    { id: 'long', label: 'Long', title: 'Long-term actions' },
+  ];
+  const { active, setBeatRef, jumpTo } = useScrollBeats(horizons.length, reduced);
+  const horizon = horizons[active] ?? horizons[0];
+
+  return (
+    <section className="ready-find ready-find-flip ready-scroll" id="roadmap" data-active-beat={reduced ? 'all' : String(active)} data-horizon={reduced ? 'all' : horizon.id}>
+      <div className="ready-pic">
+        <div className="ready-tabs" role="tablist" aria-label="Recommendation horizon">
+          {horizons.map((item, index) => (
             <button
               key={item.id}
               type="button"
               role="tab"
-              aria-selected={index === active}
-              className={index === active ? 'is-on' : undefined}
-              onClick={() => setActive(index)}
+              aria-selected={!reduced && index === active}
+              className={!reduced && index === active ? 'is-on' : undefined}
+              onClick={() => jumpTo(index)}
             >
-              {item.sector}
+              {item.label}
             </button>
           ))}
         </div>
-        <p className="ready-statement">{current.title}</p>
-        <p>{current.summary}</p>
-        <p className="ready-caption">Based on {current.basedOn}. {current.lesson}</p>
+        <RoadmapScene horizon={horizon.id} morph={!reduced} />
       </div>
-      <div className="ready-pic">
-        <StippleCanvas dots={dots} label={`Stippled scene for ${current.title}.`} />
-        <p className="ready-pic-label">{current.sector}</p>
+      <div className="ready-find-copy">
+        <p className="ready-num">06</p>
+        <h2>A sequenced roadmap for the national AI strategy.</h2>
+        <p>
+          The Report groups quick wins, medium-term actions, and long-term actions under four objectives.
+          Every item is taken from Table A and Table 9.1. The lines below are findings from the diagnostic, not quotations.
+        </p>
+      </div>
+      <div className="ready-beats">
+        {horizons.map((item, index) => {
+          const actions = ROADMAP_HIGHLIGHTS[item.id]
+            .map((id) => aiReadinessReport.recommendations.find((row) => row.id === id))
+            .filter((row): row is NonNullable<typeof row> => Boolean(row));
+          return (
+            <article
+              key={item.id}
+              className={`ready-beat${!reduced && index === active ? ' is-on' : ''}`}
+              data-scroll-beat={index}
+              data-horizon={item.id}
+              ref={(node) => setBeatRef(index, node)}
+            >
+              {reduced ? (
+                <div className="ready-beat-visual">
+                  <RoadmapScene horizon={item.id} morph={false} />
+                </div>
+              ) : null}
+              <p className="ready-deck-kicker">06 · {item.title}</p>
+              <ul className="ready-action-list">
+                {actions.map((action) => (
+                  <li key={action.id}>
+                    <strong>
+                      Objective {action.objective} · {action.area}
+                    </strong>
+                    <span>{action.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

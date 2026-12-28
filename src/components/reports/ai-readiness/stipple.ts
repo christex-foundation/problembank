@@ -220,16 +220,33 @@ function stippleColumn(
   }
 }
 
-export function usagePosts(width: number, height: number): Dot[] {
+export function usagePosts(width: number, height: number, stage = 3): Dot[] {
   const dots: Dot[] = [];
-  const topBase = height * 0.5;
-  const topH = height * 0.36;
-  [
+  const topBase = height * 0.42;
+  const topH = height * 0.32;
+  const national = [
     { value: 82, color: INK, x: 0.22 },
     { value: 36, color: SAGE, x: 0.5 },
     { value: 25, color: OXBLOOD, x: 0.78 },
-  ].forEach((item, index) => {
-    stippleColumn(dots, item.x * width, topBase, topH, item.value, 82, item.color, index + 1, 9);
+  ];
+  national.forEach((item, index) => {
+    const shown = stage >= index;
+    const focus = stage === index || (stage >= 3 && index === 2);
+    const start = dots.length;
+    stippleColumn(
+      dots,
+      item.x * width,
+      topBase,
+      topH,
+      shown ? item.value : Math.max(8, item.value * 0.16),
+      82,
+      focus ? OXBLOOD : item.color,
+      index + 1,
+      9,
+    );
+    if (!shown) {
+      for (let i = start; i < dots.length; i += 1) dots[i] = { ...dots[i], a: 0.16 };
+    }
   });
   const peers = [
     { value: 25.1, color: OXBLOOD },
@@ -240,7 +257,22 @@ export function usagePosts(width: number, height: number): Dot[] {
   ];
   peers.forEach((item, index) => {
     const x = ((index + 0.7) / (peers.length + 0.4)) * width;
-    stippleColumn(dots, x, height * 0.9, height * 0.26, item.value, 91.7, item.color, index + 8, 6);
+    const shown = stage >= 3;
+    const start = dots.length;
+    stippleColumn(
+      dots,
+      x,
+      height * 0.84,
+      height * 0.22,
+      shown ? item.value : Math.max(6, item.value * 0.1),
+      91.7,
+      item.color,
+      index + 8,
+      6,
+    );
+    if (!shown) {
+      for (let i = start; i < dots.length; i += 1) dots[i] = { ...dots[i], a: 0.12 };
+    }
   });
   return dots;
 }
@@ -249,6 +281,7 @@ export function roadmapScene(
   width: number,
   height: number,
   counts: ReadonlyArray<{ short: number; medium: number; long: number }>,
+  active: 'short' | 'medium' | 'long' | null = null,
 ): Dot[] {
   const dots: Dot[] = [];
   const horizons = [
@@ -278,6 +311,7 @@ export function roadmapScene(
       const cx = horizon.x * width;
       const cy = height * (0.24 + objectiveIndex * 0.17);
       const fill = value / max;
+      const selected = active === null || active === horizon.key;
       const cols = Math.max(4, Math.round(colW / pitch));
       const rows = Math.max(3, Math.round((rowH * (0.38 + fill * 0.62)) / pitch));
       for (let r = 0; r < rows; r += 1) {
@@ -286,9 +320,9 @@ export function roadmapScene(
           dots.push({
             x: cx + (c - (cols - 1) / 2) * pitch + (hash(n) - 0.5) * 1.4,
             y: cy + (r - (rows - 1) / 2) * pitch + (hash(n + 2) - 0.5) * 1.4,
-            r: 1.35 + hash(n) * 0.25,
-            color: horizon.color,
-            a: value === 0 ? 0.22 : 0.55 + fill * 0.4,
+            r: selected ? 1.45 + hash(n) * 0.25 : 1.2 + hash(n) * 0.2,
+            color: selected ? horizon.color : MUTED,
+            a: selected ? (value === 0 ? 0.28 : 0.62 + fill * 0.34) : 0.22,
           });
         }
       }

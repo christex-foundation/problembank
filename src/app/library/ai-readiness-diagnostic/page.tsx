@@ -8,11 +8,10 @@ import {
   FoundationsFinding,
   PathwaysFinding,
   PeersFinding,
+  RoadmapFinding,
   UsageFinding,
   UseCasesFinding,
 } from '@/components/reports/ai-readiness/FindingScenes';
-import { RoadmapDeck } from '@/components/reports/ai-readiness/RoadmapDeck';
-import { RoadmapScene } from '@/components/reports/ai-readiness/RoadmapScene';
 import { aiReadinessReport as report } from '@/data/reports/ai-readiness-diagnostic';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 
@@ -59,20 +58,7 @@ export default function AiReadinessReportPage() {
           <PathwaysFinding />
           <UseCasesFinding />
 
-          <section className="ready-find ready-find-flip" id="roadmap">
-            <div className="ready-pic">
-              <RoadmapScene />
-            </div>
-            <div className="ready-find-copy">
-              <p className="ready-num">06</p>
-              <h2>A sequenced roadmap for the national AI strategy.</h2>
-              <p>
-                The Report groups quick wins, medium-term actions, and long-term actions under four objectives.
-                Every item is taken from Table A and Table 9.1. Cards are findings from the diagnostic, not quotations.
-              </p>
-              <RoadmapDeck />
-            </div>
-          </section>
+          <RoadmapFinding />
 
           <section className="ready-close" id="method">
             <p className="ready-num">Close</p>
