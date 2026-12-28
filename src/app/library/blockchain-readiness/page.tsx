@@ -4,7 +4,7 @@ import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
-import { ProgressCompare, GapExplorer, PilotChecklist } from './Controls';
+import { ReportIndex, ProgressCompare, GapExplorer, PilotChecklist } from './Controls';
 import s from './brief.module.css';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -17,21 +17,6 @@ export const metadata: Metadata = buildPageMetadata({
   path: `/library/${r.slug}`,
   image: REPORT_OG_IMAGES['blockchain-readiness'],
 });
-
-const navSections = [
-  ['executive-summary', '01', 'Executive summary'],
-  ['digital-foundations', '02', 'Digital foundations'],
-  ['national-strategy', '03', 'National strategy'],
-  ['legal-regulatory', '04', 'Legal & regulatory'],
-  ['institutions', '05', 'Institutions'],
-  ['delivery-enablers', '06', 'Delivery enablers'],
-  ['blockchain-history', '07', 'History'],
-  ['critical-gaps', '08', 'Critical gaps'],
-  ['priority-use-cases', '09', 'Priority use cases'],
-  ['immediate-actions', '10', 'Immediate actions'],
-  ['references', '11', 'References'],
-  ['glossary', '12', 'Glossary'],
-] as const;
 
 function BriefSection({
   id,
@@ -138,16 +123,7 @@ export default function BlockchainReadinessPage() {
           </div>
 
           {/* ─── Section Index Nav ─── */}
-          <nav id="index" className={s.indexNav} aria-label="Report sections">
-            <div className={s.indexNavInner}>
-              {navSections.map(([id, num, label]) => (
-                <a key={id} href={`#${id}`}>
-                  <span>{num}</span>
-                  {label}
-                </a>
-              ))}
-            </div>
-          </nav>
+          <ReportIndex />
 
           {/* ─── Section 01 · Executive Summary (PDF p. 3) ─── */}
           <BriefSection id="executive-summary" num="01" title="Executive summary.">

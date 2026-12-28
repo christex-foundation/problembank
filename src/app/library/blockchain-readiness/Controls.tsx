@@ -1,11 +1,54 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   blockchainReadinessReport as r,
   type GapStatus,
 } from '@/data/reports/blockchain-readiness';
 import s from './brief.module.css';
+
+const navSections = [
+  ['executive-summary', '01', 'Executive summary'],
+  ['digital-foundations', '02', 'Digital foundations'],
+  ['national-strategy', '03', 'National strategy'],
+  ['legal-regulatory', '04', 'Legal & regulatory'],
+  ['institutions', '05', 'Institutions'],
+  ['delivery-enablers', '06', 'Delivery enablers'],
+  ['blockchain-history', '07', 'History'],
+  ['critical-gaps', '08', 'Critical gaps'],
+  ['priority-use-cases', '09', 'Priority use cases'],
+  ['immediate-actions', '10', 'Immediate actions'],
+  ['references', '11', 'References'],
+  ['glossary', '12', 'Glossary'],
+] as const;
+
+function openArchive(id: string) {
+  if (id !== 'references' && id !== 'glossary') return;
+  const section = document.getElementById(id);
+  if (section instanceof HTMLDetailsElement) section.open = true;
+}
+
+export function ReportIndex() {
+  useEffect(() => {
+    const reveal = () => openArchive(window.location.hash.slice(1));
+    reveal();
+    window.addEventListener('hashchange', reveal);
+    return () => window.removeEventListener('hashchange', reveal);
+  }, []);
+
+  return (
+    <nav id="index" className={s.indexNav} aria-label="Report sections">
+      <div className={s.indexNavInner}>
+        {navSections.map(([id, num, label]) => (
+          <a key={id} href={`#${id}`} onClick={() => openArchive(id)}>
+            <span>{num}</span>
+            {label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
 
 /* ─── Section 02 · Interactive Digital Progress Comparison (2018 vs 2025–26) ─── */
 
@@ -124,15 +167,11 @@ export function GapExplorer() {
     filter === 'ALL' ? allGaps : allGaps.filter((g) => g.status === filter);
 
   function focusGap(num: string) {
-    const gap = allGaps.find((g) => g.num === num);
-    if (!gap) return;
-    if (filter !== 'ALL' && gap.status !== filter) {
-      setFilter('ALL');
-    }
     setActiveNum(num);
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`gap-${num}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(`gap-${num}`)?.scrollIntoView({
+      behavior: reduced ? 'instant' : 'smooth',
+      block: 'nearest',
     });
   }
 
@@ -177,7 +216,7 @@ export function GapExplorer() {
                 type="button"
                 className={s.stripCell}
                 data-status={gap.status}
-                data-dim={!matches || undefined}
+                disabled={!matches}
                 aria-pressed={activeNum === gap.num}
                 aria-label={`Gap ${gap.num}: ${gap.title} (${gap.status === 'MISSING' ? 'Missing' : 'Partial'})`}
                 title={`${gap.num} · ${gap.title} (${gap.status})`}

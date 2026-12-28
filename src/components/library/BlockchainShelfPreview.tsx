@@ -26,13 +26,8 @@ export function BlockchainShelfPreview() {
       <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#a32424]">
         Framework status &middot; April 2026
       </div>
-      <div className="mt-3 flex items-baseline justify-between gap-4">
-        <span className="text-3xl font-bold tracking-[-0.03em] text-foreground num">
-          12 policy gaps
-        </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted num">
-          {missingCount} missing &middot; {partialCount} partial
-        </span>
+      <div className="mt-3 text-3xl font-bold tracking-[-0.03em] text-foreground num">
+        {gaps.length} policy gaps
       </div>
 
       <div
