@@ -220,14 +220,19 @@ try {
   assert.ok(await upcomingList.evaluate((upcoming, published) =>
     Boolean(published.compareDocumentPosition(upcoming) & Node.DOCUMENT_POSITION_FOLLOWING),
     await shelf.elementHandle()), 'Upcoming reports follow published reports');
-  for (const title of ['AI Readiness Diagnostic']) {
+  const upcomingTitles = [
+    'AI Readiness Diagnostic',
+    'Sierra Leone Blockchain Readiness and Policy Gap Assessment',
+    'State of the Sierra Leone Fintech Ecosystem Report',
+  ];
+  for (const title of upcomingTitles) {
     const heading = upcomingList.getByRole('heading', { name: title });
     assert.ok(await heading.isVisible(), `Upcoming report visible: ${title}`);
     assert.equal(await heading.evaluate((el) => Boolean(el.closest('a'))), false, `Upcoming title is not a link: ${title}`);
   }
   const notifyButtons = upcomingList.getByRole('button', { name: 'Notify me when published' });
-  assert.equal(await notifyButtons.count(), 1, 'One upcoming notification button renders');
-  for (const [index, title] of ['AI Readiness Diagnostic'].entries()) {
+  assert.equal(await notifyButtons.count(), upcomingTitles.length, 'Upcoming notification buttons match upcoming reports');
+  for (const [index, title] of upcomingTitles.entries()) {
     await notifyButtons.nth(index).click();
     const dialog = page.getByRole('dialog');
     assert.ok((await dialog.innerText()).includes(title), `Signup modal targets ${title}`);
