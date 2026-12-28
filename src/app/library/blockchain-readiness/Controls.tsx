@@ -1,360 +1,327 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import report from '@/data/reports/blockchain-readiness.json';
+import { useState } from 'react';
+import {
+  blockchainReadinessReport as r,
+  type GapStatus,
+} from '@/data/reports/blockchain-readiness';
 import s from './brief.module.css';
 
-export function Progress() {
-  const chart = useRef<HTMLElement>(null);
-  const [period, setPeriod] = useState(1);
-  useEffect(() => {
-    const element = chart.current!;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    function sync() {
-      const rect = element.getBoundingClientRect();
-      setPeriod(reduced.matches || rect.top < innerHeight * 0.44 ? 2 : 1);
-    }
-    sync();
-    window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    reduced.addEventListener('change', sync);
-    return () => {
-      window.removeEventListener('scroll', sync);
-      window.removeEventListener('resize', sync);
-      reduced.removeEventListener('change', sync);
-    };
-  }, []);
+/* ─── Section 02 · Interactive Digital Progress Comparison (2018 vs 2025–26) ─── */
+
+type PeriodKey = 'current' | 'baseline';
+
+export function ProgressCompare() {
+  const [period, setPeriod] = useState<PeriodKey>('current');
+  const pctRows = r.digitalFoundations.progress.filter(
+    (row) => typeof row.currentPct === 'number' && typeof row.baselinePct === 'number',
+  );
+  const milestoneRows = r.digitalFoundations.progress.filter(
+    (row) => typeof row.currentPct !== 'number',
+  );
+
   return (
-    <figure ref={chart} className={s.chart}>
-      <figcaption>Access across Sierra Leone</figcaption>
-      <div className={s.years}>
-        <span aria-current={period === 1}>2018</span>
-        <i />
-        <span aria-current={period === 2}>2025–26</span>
+    <figure className={s.progressPanel}>
+      <div className={s.progressHead}>
+        <div>
+          <figcaption className={s.panelEyebrow}>2.4 · Digital progress at a glance</figcaption>
+          <p className={s.panelLead}>
+            {period === 'current'
+              ? 'Current operating picture (2025–26) against 2018 baselines and national targets.'
+              : '2018 baseline indicators before the NIDS, NDDS, and National Payment Switch rollout.'}
+          </p>
+        </div>
+        <div className={s.segmented} role="group" aria-label="Select baseline or current period">
+          <button
+            type="button"
+            aria-pressed={period === 'baseline'}
+            onClick={() => setPeriod('baseline')}
+          >
+            2018 Baseline
+          </button>
+          <button
+            type="button"
+            aria-pressed={period === 'current'}
+            onClick={() => setPeriod('current')}
+          >
+            2025–26 Current
+          </button>
+        </div>
       </div>
-      <div aria-live="polite">
-        {report.progress.slice(0, 2).map((row) => (
-          <div key={row[0]} className={s.bar}>
-            <span>{row[0]}</span>
-            <span>{row[period].split(' ')[0]}</span>
-            <div>
-              <i style={{ width: row[period].replace('~', '').split(' ')[0] }} />
-              {row[3] !== '—' && <small>50% target by 2030</small>}
+
+      <div className={s.barList} aria-live="polite">
+        {pctRows.map((row) => {
+          const pct = period === 'current' ? row.currentPct! : row.baselinePct!;
+          const display = period === 'current' ? row.current2025_26 : row.baseline2018;
+          const compareNote =
+            period === 'current'
+              ? `Up from ${row.baseline2018} in 2018`
+              : `2025–26: ${row.current2025_26}`;
+          return (
+            <div key={row.indicator} className={s.barRow}>
+              <div className={s.barMeta}>
+                <span className={s.barName}>{row.indicator}</span>
+                <span className={s.barVal}>
+                  <strong>{display}</strong>
+                  <span className={s.barDelta}>{compareNote}</span>
+                </span>
+              </div>
+              <div className={s.barTrack}>
+                <div
+                  className={s.barFill}
+                  style={{ transform: `scaleX(${pct / 100})` }}
+                />
+                {row.targetPct && (
+                  <span
+                    className={s.targetTick}
+                    style={{ left: `${row.targetPct}%` }}
+                  >
+                    <span>Target · {row.target}</span>
+                  </span>
+                )}
+              </div>
             </div>
+          );
+        })}
+      </div>
+
+      <dl className={s.milestoneGrid}>
+        {milestoneRows.map((row) => (
+          <div key={row.indicator} className={s.milestoneCard}>
+            <dt>{row.indicator}</dt>
+            <dd className={s.milestoneValue}>
+              {period === 'current' ? row.current2025_26 : row.baseline2018}
+            </dd>
+            <dd className={s.milestoneMeta}>
+              {period === 'current'
+                ? `2018: ${row.baseline2018}`
+                : `2025–26: ${row.current2025_26}`}
+              {row.target !== '—' ? ` · Target: ${row.target}` : ''}
+            </dd>
           </div>
         ))}
-        {report.progress.slice(2).map((row) => (
-          <p key={row[0]}>
-            {row[0]} · {row[period]}
-            {row[3] !== '—' && ' / target ' + row[3]}
-          </p>
-        ))}
-      </div>
+      </dl>
+
+      <p className={s.panelSources}>
+        <span>Sources</span> {r.digitalFoundations.progressSources}
+      </p>
     </figure>
   );
 }
 
-const related = [3, 3, 6, 3, 3, 1, 2, 3, 6, 7, 4, 4];
+/* ─── Section 08 · Interactive Policy Gap Explorer (Zero Scroll-Hijack) ─── */
 
-const filters = ['All', 'Missing', 'Partial'];
-const gapIndices = report.gaps.map((_, i) => i);
-function matching(label: string) {
-  return gapIndices.filter((i) => label === 'All' || report.gaps[i][2] === label.toUpperCase());
-}
+type GapFilter = 'ALL' | GapStatus;
 
-export function Gaps() {
-  const reader = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const [filter, setFilter] = useState('All');
-  const [step, setStep] = useState(0);
-  const indices = matching(filter);
-  const selected = indices[step - 1];
-  const gap = report.gaps[selected];
-  const action = related[selected];
+export function GapExplorer() {
+  const [filter, setFilter] = useState<GapFilter>('ALL');
+  const [activeNum, setActiveNum] = useState<string | null>(null);
 
-  // Give the overview and each gap one full interval inside the pinned track.
-  function jump(next: number) {
-    const root = reader.current!;
-    const distance = (root.offsetHeight - stage.current!.offsetHeight) / (indices.length + 1);
-    window.scrollBy({
-      top: root.getBoundingClientRect().top + (next + 0.5) * distance,
-      behavior: 'instant',
-    });
-    setStep(next);
-  }
-  useEffect(() => {
-    const root = reader.current!;
-    const panel = stage.current!;
-    function sync() {
-      const travel = Math.max(1, root.offsetHeight - panel.offsetHeight);
-      const progress = -root.getBoundingClientRect().top / travel;
-      setStep(Math.min(indices.length, Math.max(0, Math.floor(progress * (indices.length + 1)))));
+  const allGaps = r.criticalGaps.gaps;
+  const missingCount = allGaps.filter((g) => g.status === 'MISSING').length;
+  const partialCount = allGaps.filter((g) => g.status === 'PARTIAL').length;
+  const visibleGaps =
+    filter === 'ALL' ? allGaps : allGaps.filter((g) => g.status === filter);
+
+  function focusGap(num: string) {
+    const gap = allGaps.find((g) => g.num === num);
+    if (!gap) return;
+    if (filter !== 'ALL' && gap.status !== filter) {
+      setFilter('ALL');
     }
-    sync();
-    window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    return () => {
-      window.removeEventListener('scroll', sync);
-      window.removeEventListener('resize', sync);
-    };
-  }, [indices.length]);
+    setActiveNum(num);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`gap-${num}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
 
   return (
-    <div
-      id="chapter-8"
-      ref={reader}
-      className={s.reader}
-      style={{ '--steps': indices.length + 1 } as React.CSSProperties}
-    >
-      <div
-        ref={stage}
-        className={s.pin}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') jump(0);
-        }}
-      >
-        <div className={s.dark}>
-          <div className={s.gapStage} aria-live="polite">
-            {gap ? (
-              <article key={selected} className={s.finding}>
-                <div>
-                  <small>
-                    Gap {String(selected + 1).padStart(2, '0')} ·{' '}
-                    {gap[2] === 'MISSING' ? 'Missing' : 'Partial'}
-                  </small>
-                  <button aria-label="Return to overview" onClick={() => jump(0)}>
-                    ×
-                  </button>
-                </div>
-                <h3>{gap[0]}</h3>
-                <p>{gap[1]}</p>
-                <a href={'#action-' + action} title={report.actions[action - 1][0]}>
-                  See action 0{action} ↓
-                </a>
-              </article>
-            ) : (
-              <div className={s.overview}>
-                <h2>What stands in the way?</h2>
-                <p>
-                  In April 2026, Sierra Leone still lacked two laws that would protect people using
-                  digital services. One would govern how institutions handle personal data. The
-                  other would establish when courts can recognise electronic signatures and records.
-                </p>
-              </div>
-            )}
-          </div>
-          <div className={s.buttons} role="group" aria-label="Framework status">
-            {filters.map((label) => (
+    <div id="chapter-8" className={s.gapExplorer}>
+      <div className={s.gapToolbar}>
+        <div className={s.filterGroup} role="group" aria-label="Filter policy gaps by status">
+          {(
+            [
+              ['ALL', 'All', allGaps.length],
+              ['MISSING', 'Missing', missingCount],
+              ['PARTIAL', 'Partial', partialCount],
+            ] as const
+          ).map(([key, label, count]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => {
+                setFilter(key);
+                setActiveNum(null);
+              }}
+            >
+              {key !== 'ALL' && (
+                <i
+                  aria-hidden="true"
+                  className={s.swatch}
+                  data-status={key}
+                />
+              )}
+              {label} · {count}
+            </button>
+          ))}
+        </div>
+
+        <div className={s.statusStrip} role="group" aria-label="Jump to policy gap">
+          {allGaps.map((gap) => {
+            const matches = filter === 'ALL' || gap.status === filter;
+            return (
               <button
-                key={label}
-                aria-pressed={label === filter}
-                onClick={() => {
-                  setFilter(label);
-                  jump(1);
-                }}
+                key={gap.num}
+                type="button"
+                className={s.stripCell}
+                data-status={gap.status}
+                data-dim={!matches || undefined}
+                aria-pressed={activeNum === gap.num}
+                aria-label={`Gap ${gap.num}: ${gap.title} (${gap.status === 'MISSING' ? 'Missing' : 'Partial'})`}
+                title={`${gap.num} · ${gap.title} (${gap.status})`}
+                onClick={() => focusGap(gap.num)}
               >
-                {label !== 'All' && <i aria-hidden className={s.key} data-kind={label} />}
-                {label} · {matching(label).length}
+                {gap.num}
               </button>
-            ))}
-          </div>
-          <div className={s.segments} role="group" aria-label="Explore policy gaps">
-            {indices.map((i, index) => (
-              <button
-                key={i}
-                data-status={report.gaps[i][2]}
-                aria-label={report.gaps[i][0] + ' · ' + report.gaps[i][2]}
-                aria-pressed={selected === i}
-                onClick={() => jump(index + 1)}
-              >
-                {String(i + 1).padStart(2, '0')}
-              </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
+
+      <ol className={s.gapList} aria-live="polite">
+        {visibleGaps.map((gap) => (
+          <li
+            key={gap.num}
+            id={`gap-${gap.num}`}
+            className={s.gapRow}
+            data-status={gap.status}
+            data-active={activeNum === gap.num || undefined}
+          >
+            <div className={s.gapIdentity}>
+              <span className={s.gapNum}>{gap.num}</span>
+              <div>
+                {gap.group && <span className={s.gapGroup}>{gap.group}</span>}
+                <h3>{gap.title}</h3>
+              </div>
+            </div>
+            <p className={s.gapConsequence}>{gap.consequence}</p>
+            <div className={s.gapBadgeWrap}>
+              <span className={s.statusBadge} data-status={gap.status}>
+                {gap.status}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
-const topics = ['Identity', 'Wallets', 'Public payments', 'Remittances'];
-const PilotContext = createContext<[number, (index: number) => void]>([0, () => {}]);
-export function PilotProvider({ children }: { children: React.ReactNode }) {
-  const state = useState(0);
-  return <PilotContext.Provider value={state}>{children}</PilotContext.Provider>;
-}
 
-export function Cases() {
-  const [, selectPilot] = useContext(PilotContext);
-  return (
-    <details>
-      <summary>Requirements for the four proposals</summary>
-      {report.cases.map(([area, , , blockers], i) => (
-        <div key={area} className={s.caseRow}>
-          <p>
-            <strong>{topics[i]}.</strong> {blockers}
-          </p>
-          <a href="#pilot" onClick={() => selectPilot(i)}>
-            Review {topics[i].toLowerCase()} ↓
-          </a>
-        </div>
-      ))}
-    </details>
-  );
-}
+/* ─── Section 10 · Action 08 Illustrative Pre-Pilot Readiness Check ─── */
 
-const criteria = [
-  'Written go/no-go criteria',
-  'Budget owner',
-  'Legal basis',
-  'Data-governance controls',
-  'User safeguards',
-  'Exit condition',
-];
-const paths = [
-  [1, 2, 5, 8],
-  [3, 5, 6, 8],
-  [2, 6, 8],
-  [3, 6, 8],
-];
-export function Pilot() {
-  const [selected, select] = useContext(PilotContext);
+export function PilotChecklist() {
+  const cases = r.priorityUseCases.cases;
+  const criteria = r.immediateActions.prePilotCriteria;
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [checked, setChecked] = useState<number[]>([]);
+
+  const activeCase = cases[selectedIndex];
+  const remaining = criteria.filter((_, idx) => !checked.includes(idx));
+
+  function selectCase(idx: number) {
+    setSelectedIndex(idx);
+    setChecked([]);
+  }
+
+  function toggleCriterion(idx: number) {
+    setChecked((prev) =>
+      prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx],
+    );
+  }
+
   return (
-    <div className={s.pilot}>
-      <div className={s.buttons} role="group" aria-label="Pilot focus">
-        {topics.map((name, i) => (
-          <button key={name} aria-pressed={selected === i} onClick={() => select(i)}>
-            {name}
+    <div id="pilot" className={s.pilotBox}>
+      <div className={s.pilotHeader}>
+        <span className={s.panelEyebrow}>Action 08 · Pre-pilot readiness check (illustrative)</span>
+        <p className={s.panelLead}>
+          Select a near-term priority area and mark the six entry and exit conditions required by
+          Action 08 before a pilot begins.
+        </p>
+      </div>
+
+      <div className={s.pilotTabs} role="group" aria-label="Priority use case">
+        {cases.map((useCase, idx) => (
+          <button
+            key={useCase.id}
+            type="button"
+            aria-pressed={selectedIndex === idx}
+            onClick={() => selectCase(idx)}
+          >
+            {useCase.area}
           </button>
         ))}
       </div>
-      <Checklist key={selected} selected={selected} />
-    </div>
-  );
-}
-function Checklist({ selected }: { selected: number }) {
-  const [checks, setChecks] = useState<number[]>([]);
 
-  const pending = criteria.filter((_, i) => !checks.includes(i));
-  return (
-    <>
-      <div className={s.review}>
-        <div className={s.decision}>
-          <small>{topics[selected]} · Pilot decision</small>
+      <div className={s.pilotGrid}>
+        <div className={s.pilotSummary}>
           <div className={s.dial}>
             <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="54" />
+              <circle cx="60" cy="60" r="52" />
               <circle
                 cx="60"
                 cy="60"
-                r="54"
+                r="52"
                 pathLength="6"
                 strokeDasharray="6"
-                strokeDashoffset={6 - checks.length}
+                strokeDashoffset={6 - checked.length}
               />
             </svg>
-            <span>{checks.length} / 6</span>
+            <span>{checked.length} / 6</span>
           </div>
-          <output>{pending.length ? 'Hold the pilot' : 'Ready for review'}</output>
-          <p>
-            {pending.length
-              ? 'Still needed · ' + pending[0]
-              : 'Confirm success, failure and shutdown conditions before deciding.'}
+          <output className={s.pilotVerdict}>
+            {remaining.length === 0 ? 'All six criteria documented' : 'Do not begin pilot yet'}
+          </output>
+          <p className={s.pilotHint}>
+            {remaining.length === 0
+              ? 'All six Action 08 pre-pilot conditions are checked for formal governance review.'
+              : `Still missing: ${remaining[0]}.`}
           </p>
+          <div className={s.pilotBlockers}>
+            <span>Main blockers for {activeCase.area}</span>
+            <p>{activeCase.mainBlockers}</p>
+          </div>
         </div>
-        <fieldset>
-          <legend>Which conditions are documented?</legend>
-          {criteria.map((name, i) => (
-            <label key={name}>
+
+        <fieldset className={s.pilotFieldset}>
+          <legend>Required pre-pilot conditions (Action 08)</legend>
+          {criteria.map((label, idx) => (
+            <label key={label} className={s.checkRow}>
               <input
                 type="checkbox"
-                checked={checks.includes(i)}
-                onChange={(e) =>
-                  setChecks(e.target.checked ? [...checks, i] : checks.filter((n) => n !== i))
-                }
+                checked={checked.includes(idx)}
+                onChange={() => toggleCriterion(idx)}
               />
-              {name}
+              <span>{label}</span>
             </label>
           ))}
-          <button disabled={!checks.length} onClick={() => setChecks([])}>
-            Reset review
+          <button
+            type="button"
+            className={s.resetBtn}
+            disabled={checked.length === 0}
+            onClick={() => setChecked([])}
+          >
+            Reset checklist
           </button>
         </fieldset>
       </div>
-      <details>
-        <summary>Policy requirements for {topics[selected].toLowerCase()}</summary>
-        <p>{report.cases[selected][3]}</p>
-        {paths[selected].map((i) => (
-          <p key={i}>
-            <a href={'#action-' + i}>{report.actions[i - 1][0]}</a>
-          </p>
-        ))}
-      </details>
-      <small>
-        Changing proposals clears your answers. A completed checklist still requires formal review.
-      </small>
-    </>
-  );
-}
 
-const stops = [
-  [40, 40],
-  [145, 40],
-  [250, 40],
-  [250, 150],
-  [145, 150],
-  [40, 150],
-  [40, 260],
-  [145, 260],
-];
-export function RouteMap() {
-  const [active, set] = useState(0);
-  useEffect(() => {
-    function reveal() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target instanceof HTMLDetailsElement) target.open = true;
-    }
-    reveal();
-    window.addEventListener('hashchange', reveal);
-    const actions = stops.map((_, i) => document.getElementById('action-' + (i + 1))!);
-    function track() {
-      const next = actions.findIndex((el) => el.getBoundingClientRect().top > innerHeight * 0.52);
-      set(next < 0 ? stops.length - 1 : Math.max(0, next - 1));
-    }
-    track();
-    window.addEventListener('scroll', track, { passive: true });
-    window.addEventListener('resize', track);
-    return () => {
-      window.removeEventListener('hashchange', reveal);
-      window.removeEventListener('scroll', track);
-      window.removeEventListener('resize', track);
-    };
-  }, []);
-  return (
-    <nav className={s.map} aria-label="Implementation roadmap">
-      <small>Action 0{active + 1} / 08</small>
-      <svg viewBox="0 0 290 300" aria-hidden="true">
-        <path d="M40 40H250V150H40V260H145" stroke="#ffffff42" strokeWidth="3" fill="none" />
-        <path
-          d="M40 40H250V150H40V260H145"
-          stroke="#ff6868"
-          strokeWidth="4"
-          fill="none"
-          pathLength="7"
-          strokeDasharray="7"
-          strokeDashoffset={7 - active}
-        />
-      </svg>
-      {stops.map(([x, y], i) => (
-        <a
-          key={i}
-          aria-current={active === i ? 'step' : undefined}
-          aria-label={report.actions[i][0]}
-          href={'#action-' + (i + 1)}
-          style={{ left: (x / 290) * 100 + '%', top: (y / 300) * 100 + '%' }}
-        >
-          0{i + 1}
-        </a>
-      ))}
-    </nav>
+      <p className={s.pilotDisclaimer}>
+        Illustrative exercise based on Section 10 (Action 08). Responses stay local in your browser
+        and are not saved. Completing this checklist does not constitute regulatory or NDDC
+        approval.
+      </p>
+    </div>
   );
 }

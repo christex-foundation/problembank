@@ -1,407 +1,564 @@
-import { ScrollWordReveal } from '@/design/motion';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
-import r from '@/data/reports/blockchain-readiness.json';
-import { RouteMap, Progress, PilotProvider, Cases, Gaps, Pilot } from './Controls';
+import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
+import { ProgressCompare, GapExplorer, PilotChecklist } from './Controls';
 import s from './brief.module.css';
 
-export const metadata = buildPageMetadata({
+export const metadata: Metadata = buildPageMetadata({
   title: r.title,
-  socialTitle: r.title + ' · Problem Bank',
+  socialTitle: `${r.title} · Problem Bank`,
   description:
-    'Christex Foundation identifies 12 policy gaps and eight immediate government actions for blockchain readiness in Sierra Leone.',
+    "Christex Foundation's April 2026 government action brief assessing Sierra Leone's blockchain readiness, 12 policy gaps, four priority use cases, and eight immediate government actions.",
   type: 'article',
-  path: '/library/' + r.slug,
+  publishedTime: '2026-04-01',
+  section: 'Infrastructure',
+  path: `/library/${r.slug}`,
   image: REPORT_OG_IMAGES['blockchain-readiness'],
 });
 
-const chapters = [
-  'From identity to payments',
-  'Could a wallet work without reliable internet?',
-  'From hackathons to a national commitment',
-  'What stands in the way?',
-  'When does a shared record help?',
-  'Eight steps towards a first pilot',
-  'When should a pilot go ahead?',
-];
-const pdf = '/blockchain-readiness.pdf';
-function Chapter({ n, children }: { n: number; children: React.ReactNode }) {
+const navSections = [
+  ['executive-summary', '01', 'Executive summary'],
+  ['digital-foundations', '02', 'Digital foundations'],
+  ['national-strategy', '03', 'National strategy'],
+  ['legal-regulatory', '04', 'Legal & regulatory'],
+  ['institutions', '05', 'Institutions'],
+  ['delivery-enablers', '06', 'Delivery enablers'],
+  ['blockchain-history', '07', 'History'],
+  ['critical-gaps', '08', 'Critical gaps'],
+  ['priority-use-cases', '09', 'Priority use cases'],
+  ['immediate-actions', '10', 'Immediate actions'],
+  ['references', '11', 'References'],
+  ['glossary', '12', 'Glossary'],
+] as const;
+
+function BriefSection({
+  id,
+  num,
+  title,
+  intro,
+  children,
+}: {
+  id: string;
+  num: string;
+  title: string;
+  intro?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section id={'chapter-' + n} tabIndex={-1} className={s.chapter}>
-      <h2 className={n === 1 ? 'sr-only' : undefined}>{chapters[n - 1]}</h2>
-      {children}
+    <section id={id} className={s.section} aria-labelledby={`${id}-title`}>
+      <div className={s.wrap}>
+        <div className={s.sectionHead}>
+          <span className={s.sectionNum}>Section {num}</span>
+          <div className={s.sectionTitleWrap}>
+            <h2 id={`${id}-title`}>{title}</h2>
+            {intro && <p className={s.sectionIntro}>{intro}</p>}
+          </div>
+        </div>
+        <div className={s.sectionBody}>{children}</div>
+      </div>
     </section>
   );
 }
-function Matrix({ headers, rows }: { headers: string[]; rows: string[][] }) {
-  return (
-    <table>
-      <thead>
-        <tr>
-          {headers.map((h) => (
-            <th key={h}>{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([key, ...cells]) => (
-          <tr key={key}>
-            <th scope="row">{key}</th>
-            {cells.map((value, i) => (
-              <td data-label={headers[i + 1]} key={headers[i + 1]}>
-                {value}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-export default function Report() {
+
+export default function BlockchainReadinessPage() {
+  const missingCount = r.criticalGaps.gaps.filter((g) => g.status === 'MISSING').length;
+  const partialCount = r.criticalGaps.gaps.filter((g) => g.status === 'PARTIAL').length;
+  const totalRefs = r.references.reduce((sum, group) => sum + group.items.length, 0);
+
   return (
     <>
-      <SiteNav active="library" variant="overlay" />
-      <main id="main-content" className={s.brief}>
-        <div className={s.cover} tabIndex={-1} id="opening">
-          <svg
-            className={s.weave}
-            viewBox="0 0 1440 800"
-            preserveAspectRatio="xMidYMid slice"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 24 }, (_, i) => (
-              <path
-                key={i}
-                transform={'translate(' + i * 11 + ' ' + i * 6 + ')'}
-                d="M-340 480 H-120 Q-92 480 -72 500 L170 742 Q190 762 220 762 H540 M940 -140 V-70 Q940 -45 960 -25 L1220 235 Q1240 255 1270 255 H1600"
-              />
-            ))}
-          </svg>
-          <div className={s.top}>
-            <Link href="/library">← Library</Link>
-          </div>
-          <small>Christex Foundation · Sierra Leone</small>
-          <h1>
-            Blockchain
-            <br />
-            <span>Readiness Report</span>
-          </h1>
-          <p className="font-serif">
-            Sierra Leone has a national ID system and a payment switch. What would it take to
-            connect them so a family could receive money safely?
-          </p>
-          <div className={s.ledger}>
-            {[
-              ['6.4M', 'People with an ID number', 1],
-              ['~21%', 'Internet penetration', 2],
-              ['$300M+', 'Annual diaspora remittances', 5],
-              ['12', 'Policy gaps', 4],
-            ].map(([v, l, n]) => (
-              <a href={'#chapter-' + n} key={l}>
-                <span>{l}</span>
-                <b>{v}</b>
-              </a>
-            ))}
-          </div>
-        </div>
-        <Chapter n={1}>
-          <div className={s.intro + ' font-serif'}>
-            <ScrollWordReveal
-              segments={[
-                'By December 2025, Sierra Leone had assigned ',
-                { text: '6.4 million national identification numbers.', strong: true },
-                ' Card issuance lagged behind. Around four in five people remained unbanked.',
-              ]}
-            />
-            <ScrollWordReveal
-              segments={[
-                'Every year, Sierra Leoneans abroad send home ',
-                { text: 'more than $300 million.', strong: true },
-                ' A digital wallet could lower the cost of a transfer. But if the money goes missing, who helps the family recover it?',
-              ]}
-            />
-            <ScrollWordReveal
-              segments={[
-                'Christex Foundation examined where blockchain could help institutions verify the same payment. For families, access comes first. ',
-                { text: 'Can the person receiving it get online?', strong: true },
-              ]}
-            />
-          </div>
-          <details id="scope">
-            <summary>Executive summary and scope</summary>
-            <p>{r.summary}</p>
-            <p>{r.caveat}</p>
-            <p>{r.scope}</p>
-            <p>Three in four people are under 35.</p>
-          </details>
-        </Chapter>
-        <Chapter n={2}>
-          <p>
-            Mobile voice coverage reached 93%. Internet penetration stood at about 21%. Requiring a
-            continuous data connection would leave many people out.
-          </p>
-          <Progress />
-          <p>
-            Design for intermittent power. Give people a way to use services offline and through SMS
-            or USSD where possible.
-          </p>
-          <details>
-            <summary>Infrastructure figures and design constraints</summary>
-            <Matrix headers={['Indicator', '2018', '2025–26', 'Target']} rows={r.progress} />
-            <p>{r.constraint}</p>
-          </details>
-          {r.foundations.map(([name, body]) => (
-            <details key={name}>
-              <summary>{name}</summary>
-              <p>{body}</p>
-            </details>
-          ))}
-          <p className={s.bridge}>
-            Sierra Leone can build on existing investments. The fibre backbone reaches 14 of 16
-            districts, and the National Payment Switch already connects payment providers. A new
-            wallet would have to work with both.
-          </p>
-          <details>
-            <summary>How existing projects support identity and payments</summary>
-            <figure className={s.funds}>
-              <figcaption>Digital infrastructure programmes · US dollars</figcaption>
-              {r.partners
-                .filter(([, v]) => v.startsWith('$'))
-                .map(([name, value, focus]) => (
-                  <div key={name}>
-                    <span>{name}</span>
-                    <span>{value}</span>
-                    <meter
-                      min="0"
-                      max="137"
-                      value={parseInt(value.slice(1))}
-                      aria-label={name + ' in millions of US dollars'}
-                    />
-                    <small>{focus}</small>
-                  </div>
-                ))}
-              <p>Euro funding · EU / UNCDF €352M</p>
-              <p>
-                Technical partners · MOSIP / IIITB and SIGN Foundation. UNICEF provides technical
-                and funding support.
-              </p>
-            </figure>
-            <p>{r.partnership}</p>
-            <Matrix headers={['Partner', 'Investment', 'Focus', 'Period']} rows={r.partners} />
-          </details>
-        </Chapter>
-        <Chapter n={3}>
-          <p>
-            The 2019 digital strategy proposed linking wallets to national IDs. The next six years
-            changed who was building the technology and who was responsible for delivering it.
-          </p>
-          <ol className={s.timeline}>
-            {r.history.map(([date, name, body]) => (
-              <li key={name}>
-                <small>{date}</small>
-                <h4>{name}</h4>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ol>
-          <details>
-            <summary>National strategy and sector priorities</summary>
-            <p>{r.vision}</p>
-            <div className={s.pillars}>
-              {r.pillars.map(([title, body], i) => (
-                <div key={title}>
-                  <span>0{i + 1}</span>
-                  <h3>{title}</h3>
-                  {body}
+      <SiteNav active="library" />
+      <main id="main-content" tabIndex={-1} className={s.brief}>
+        <article>
+          {/* ─── Cover (PDF Page 1) ─── */}
+          <div className={s.cover}>
+            <div className={s.wrap}>
+              <div className={s.coverTop}>
+                <Link href="/library">← Library</Link>
+                <div className={s.coverTopMeta}>
+                  <span>
+                    {r.date} · {r.pages} pages
+                  </span>
+                  <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer">
+                    Original PDF ↗
+                  </a>
                 </div>
-              ))}
-            </div>
-            <p>{r.wallets} A strategy reference alone gives no implementation mandate.</p>
-            <p>{r.blueprint}</p>
-            <p>
-              The Medium-Term National Development Plan elevates technology to a Big Five Game
-              Changer.
-            </p>
-            <Matrix
-              headers={['Strategy', 'Year', 'Digital priority', 'Blockchain relevance']}
-              rows={r.strategies}
-            />
-          </details>
-        </Chapter>
-        <section id="chapter-4" aria-label="Policy gaps">
-          <Gaps />
-          <div className={s.lawNotes}>
-            <details>
-              <summary>Legal readiness · {r.laws.length} enacted laws</summary>
-              <div className={s.laws}>
-                {r.laws.map(([name, year, what, who]) => (
-                  <details key={name}>
-                    <summary>
-                      <span>{year}</span>
-                      <span>{name}</span>
-                      <span>{who}</span>
-                    </summary>
-                    <p>{what}</p>
-                  </details>
-                ))}
               </div>
-              <p>{r.ambiguity}</p>
-              <p>{r.dependency}</p>
-              {r.regional.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </details>
-          </div>
-        </section>
-        <PilotProvider>
-          <Chapter n={5}>
-            <p className="font-serif">
-              When a ministry pays a household, the recipient needs proof of payment and an auditor
-              needs to check that the ministry paid only once. A shared record could let both verify
-              the same transfer. People could also reuse a verified identity across services, send
-              money between wallets or receive funds from abroad at lower cost.
-            </p>
-            <Cases />
-          </Chapter>
-          <Chapter n={6}>
-            <p>
-              The report proposes a national task force to coordinate the work. Its first technical
-              priority would be to build on the identity register. Wallets and payment integration
-              would follow.
-            </p>
-            <figure className={s.org}>
-              <figcaption>Proposed responsibilities</figcaption>
-              <ol>
-                {[
-                  'Oversees the programme',
-                  'Receives task force reports for the Council',
-                  [
-                    'Blockchain Task Force',
-                    'Coordinates delivery with the civil registration authority',
-                  ],
-                ].map(([name, role]) => (
-                  <li key={name}>
-                    {name}
-                    <p>{role}</p>
-                  </li>
-                ))}
-              </ol>
-            </figure>
-            <details>
-              <summary>Institutional responsibilities</summary>
-              <Matrix
-                headers={['Institution', 'Role in digital governance']}
-                rows={r.institutions}
-              />
-            </details>
 
-            <div className={s.route}>
-              <RouteMap />
-              <ol className={s.road}>
-                {[
-                  'Complete the legal foundations',
-                  'Assign responsibility and build on identity',
-                  'Set the conditions for pilots',
-                ].map((phase, i) => (
-                  <li key={phase}>
-                    <span>Phase {i + 1}</span>
-                    <h4>{phase}</h4>
-                    {r.actions.slice(i * 3, i * 3 + 3).map(([title, why], j) => (
-                      <details id={'action-' + (i * 3 + j + 1)} key={title}>
-                        <summary>
-                          <span>0{i * 3 + j + 1}</span>
-                          {title}
-                        </summary>
-                        <p>{why}</p>
-                      </details>
-                    ))}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </Chapter>
-          <Chapter n={7}>
-            <p>
-              Choose a proposal and tick each safeguard your team can document. A pilot needs all
-              six before it can go forward for review.
-            </p>
-            <div id="pilot">
-              <Pilot />
-            </div>
-          </Chapter>
-        </PilotProvider>
-        <div className={s.archive}>
-          <details id="chapter-11">
-            <summary>Sources and references</summary>
-            {r.references.map((group, i) => (
-              <div key={i}>
-                <h3>
-                  {
-                    [
-                      'National strategy documents',
-                      'Legislation',
-                      'International partnerships and projects',
-                      'Comparative and data sources',
-                    ][i]
-                  }
-                </h3>
-                <ul>
-                  {group.map((ref) => {
-                    const [title, url] = ref.split(/ (?=(?:mocti|moped)\.gov\.sl\/)/);
-                    return (
-                      <li key={ref}>{url ? <a href={'https://' + url}>{title}</a> : title}</li>
-                    );
-                  })}
-                </ul>
+              <div className={s.coverGrid}>
+                <div className={s.coverMain}>
+                  <div>
+                    <p className={s.kicker}>
+                      {r.organization} · {r.briefType}
+                    </p>
+                    <h1>{r.coverTitle}</h1>
+                    <p className={`${s.coverLead} font-serif`}>{r.coverSubtitle}</p>
+                  </div>
+
+                  <dl className={s.coverMetaStrip}>
+                    <div>
+                      <dt>Date</dt>
+                      <dd>{r.date}</dd>
+                    </div>
+                    <div>
+                      <dt>Prepared by</dt>
+                      <dd>{r.organization}</dd>
+                    </div>
+                    <div>
+                      <dt>Scope</dt>
+                      <dd>Sierra Leone · 12-section operational brief</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className={s.coverSignal}>
+                  <a href="#critical-gaps" className={s.signalTop}>
+                    <span className={s.signalEyebrow}>For government</span>
+                    <div className={s.signalStat}>
+                      <strong>{r.criticalGaps.gaps.length}</strong>
+                      <span>Policy gaps identified</span>
+                    </div>
+                    <span className={s.signalSplit}>
+                      {missingCount} missing · {partialCount} partial →
+                    </span>
+                  </a>
+                  <div className={s.signalBottom}>
+                    <span className={s.signalEyebrow}>An action brief</span>
+                    <p>
+                      Not whether.
+                      <br />
+                      <em>But how.</em>
+                    </p>
+                  </div>
+                </div>
               </div>
-            ))}
-          </details>
-          <details id="chapter-12">
-            <summary>Glossary ({r.glossary.length} terms)</summary>
-            <dl>
-              {r.glossary.map(([term, meaning]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{meaning}</dd>
+            </div>
+          </div>
+
+          {/* ─── Section Index Nav ─── */}
+          <nav id="index" className={s.indexNav} aria-label="Report sections">
+            <div className={s.indexNavInner}>
+              {navSections.map(([id, num, label]) => (
+                <a key={id} href={`#${id}`}>
+                  <span>{num}</span>
+                  {label}
+                </a>
+              ))}
+            </div>
+          </nav>
+
+          {/* ─── Section 01 · Executive Summary (PDF p. 3) ─── */}
+          <BriefSection id="executive-summary" num="01" title="Executive summary.">
+            <p className={`${s.prose} font-serif`}>{r.executiveSummary.opening}</p>
+            <blockquote className={`${s.pullQuote} font-serif`}>
+              {r.executiveSummary.pullQuote}
+            </blockquote>
+            <p className={`${s.prose} font-serif`}>{r.executiveSummary.recommendation}</p>
+            <p className={`${s.prose} font-serif`}>{r.executiveSummary.criticalGap}</p>
+
+            <dl className={s.metricsGrid}>
+              {r.executiveSummary.metrics.map((m) => (
+                <div key={m.label} className={s.metricCell}>
+                  <dd className={s.metricValue}>{m.value}</dd>
+                  <dt className={s.metricLabel}>{m.label}</dt>
+                  <dd className={s.metricDetail}>{m.detail}</dd>
                 </div>
               ))}
             </dl>
-          </details>
-        </div>
-        <div className={s.end}>
-          <aside>
-            <small>A note on public safeguards</small>
-            <p className="font-serif">
-              A family receiving money needs to know who can see their information and who will help
-              if a transfer fails. Before a pilot begins, its owners should agree on what success
-              looks like, what counts as failure and when to stop.
-            </p>
-          </aside>
-          <div className={s.colophon}>
-            <div>
-              <small>Source and scope</small>
-              <p className="font-serif">
-                Based on the{' '}
-                <a href={pdf}>Sierra Leone Blockchain Readiness &amp; Policy Gap Assessment</a>,
-                prepared by Christex Foundation in April 2026. The assessment reviews national
-                strategies, laws, institutions and digital infrastructure. Policy classifications
-                reflect that date.
-              </p>
+          </BriefSection>
+
+          {/* ─── Section 02 · Current Readiness: Digital Foundations (PDF p. 4–5) ─── */}
+          <BriefSection
+            id="digital-foundations"
+            num="02"
+            title="Current readiness: digital foundations."
+            intro={r.digitalFoundations.intro}
+          >
+            <div className={s.threeCol}>
+              {r.digitalFoundations.blocks.map((block) => (
+                <div key={block.code} className={s.foundationCard}>
+                  <span className={s.foundationCode}>{block.code}</span>
+                  <h3>{block.title}</h3>
+                  <p>{block.body}</p>
+                </div>
+              ))}
             </div>
-            <div>
-              <small>Government action brief</small>
-              <p className="font-serif">
-                Prepared by <strong>Christex Foundation</strong>
-                <br />
-                April 2026
-              </p>
-              <small>Christex Foundation · Built in Freetown</small>
+
+            <ProgressCompare />
+
+            <div className={s.callout}>
+              <span className={s.calloutLabel}>Design constraint</span>
+              <p>{r.digitalFoundations.designConstraint}</p>
             </div>
-          </div>
-        </div>
+          </BriefSection>
+
+          {/* ─── Section 03 · Why Blockchain Fits Existing National Strategy (PDF p. 6–7) ─── */}
+          <BriefSection
+            id="national-strategy"
+            num="03"
+            title="Why blockchain fits existing national strategy."
+            intro={r.nationalStrategy.intro}
+          >
+            <h3 className={s.subhead} style={{ marginTop: 0 }}>
+              <span>3.1</span>The vision · NIDS 2019–2029
+            </h3>
+            <p className={s.prose}>{r.nationalStrategy.nidsIntro}</p>
+
+            <div className={s.pillarsGrid}>
+              {r.nationalStrategy.nidsPillars.map((pillar) => (
+                <div key={pillar.num} className={s.pillarCell}>
+                  <span>{pillar.num}</span>
+                  <h4>{pillar.title}</h4>
+                  <p>{pillar.description}</p>
+                </div>
+              ))}
+            </div>
+
+            <p className={s.prose}>{r.nationalStrategy.nidsBlockchainNote}</p>
+
+            <h3 className={s.subhead}>
+              <span>3.2</span>The implementation blueprint · NDDS (Dec 2022)
+            </h3>
+            <p className={s.prose}>{r.nationalStrategy.nddsBlueprint}</p>
+
+            <h3 className={s.subhead}>
+              <span>3.3</span>Sector-specific strategies
+            </h3>
+            <p className={s.prose}>{r.nationalStrategy.sectorIntro}</p>
+
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Strategy</th>
+                  <th>Year</th>
+                  <th>Key digital commitments</th>
+                  <th>Blockchain relevance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.nationalStrategy.sectorStrategies.map((row) => (
+                  <tr key={row.strategy}>
+                    <th scope="row">{row.strategy}</th>
+                    <td data-label="Year" className={s.yearCol}>
+                      {row.year}
+                    </td>
+                    <td data-label="Key digital commitments">{row.keyDigitalCommitments}</td>
+                    <td data-label="Blockchain relevance">{row.blockchainRelevance}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <blockquote className={`${s.pullQuote} font-serif`}>
+              {r.nationalStrategy.callout}
+            </blockquote>
+          </BriefSection>
+
+          {/* ─── Section 04 · Current Readiness: Legal & Regulatory (PDF p. 8) ─── */}
+          <BriefSection
+            id="legal-regulatory"
+            num="04"
+            title="Current readiness: legal & regulatory."
+            intro={r.legalRegulatory.intro}
+          >
+            <h3 className={s.subhead} style={{ marginTop: 0 }}>
+              <span>4.1</span>Enacted legislation
+            </h3>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Legislation</th>
+                  <th>Year</th>
+                  <th>Key provisions</th>
+                  <th>Implementing body</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.legalRegulatory.enactedLegislation.map((law) => (
+                  <tr key={law.legislation}>
+                    <th scope="row">{law.legislation}</th>
+                    <td data-label="Year" className={s.yearCol}>
+                      {law.year}
+                    </td>
+                    <td data-label="Key provisions">{law.keyProvisions}</td>
+                    <td data-label="Implementing body" className={s.bodyCol}>
+                      {law.implementingBody}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <h3 className={s.subhead}>
+              <span>4.2</span>Regional &amp; continental obligations
+            </h3>
+            <ul className={s.obligationList}>
+              {r.legalRegulatory.regionalObligations.map((item) => (
+                <li key={item.name}>
+                  <strong>{item.name}</strong> — {item.detail}
+                </li>
+              ))}
+            </ul>
+
+            <div className={s.callout}>
+              <span className={s.calloutLabel}>Key observation</span>
+              <p>{r.legalRegulatory.keyObservation}</p>
+            </div>
+          </BriefSection>
+
+          {/* ─── Section 05 · Current Readiness: Institutions & Delivery (PDF p. 9) ─── */}
+          <BriefSection
+            id="institutions"
+            num="05"
+            title="Current readiness: institutions & delivery."
+            intro={r.institutions.intro}
+          >
+            <ul className={s.institutionList}>
+              {r.institutions.list.map((inst) => (
+                <li key={inst.acronym}>
+                  <div className={s.instName}>
+                    <strong>{inst.acronym}</strong>
+                    {inst.fullName !== inst.role && <span>{inst.fullName}</span>}
+                  </div>
+                  <p>{inst.role}</p>
+                </li>
+              ))}
+            </ul>
+
+            <p className={`${s.noteLine} font-serif`}>{r.institutions.closingObservation}</p>
+          </BriefSection>
+
+          {/* ─── Section 06 · Delivery Enablers & Execution Constraints (PDF p. 10) ─── */}
+          <BriefSection
+            id="delivery-enablers"
+            num="06"
+            title="Delivery enablers & execution constraints."
+            intro={r.deliveryEnablers.intro}
+          >
+            <table className={s.table} style={{ marginTop: 0 }}>
+              <thead>
+                <tr>
+                  <th>Partner</th>
+                  <th>Investment</th>
+                  <th>Focus area</th>
+                  <th>Period</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.deliveryEnablers.partners.map((partner) => (
+                  <tr key={partner.partner}>
+                    <th scope="row">{partner.partner}</th>
+                    <td data-label="Investment">
+                      <span className={s.investBadge} data-scope={partner.scope}>
+                        {partner.investment}
+                      </span>
+                    </td>
+                    <td data-label="Focus area">{partner.focusArea}</td>
+                    <td data-label="Period" className={s.yearCol}>
+                      {partner.period}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className={s.callout}>
+              <span className={s.calloutLabel}>Key observation</span>
+              <p>{r.deliveryEnablers.keyObservation}</p>
+            </div>
+          </BriefSection>
+
+          {/* ─── Section 07 · Sierra Leone's Blockchain History (PDF p. 11) ─── */}
+          <BriefSection
+            id="blockchain-history"
+            num="07"
+            title="Sierra Leone's blockchain history."
+            intro={r.blockchainHistory.intro}
+          >
+            <ol className={s.timeline}>
+              {r.blockchainHistory.milestones.map((item) => (
+                <li key={`${item.date}-${item.title}`}>
+                  <span className={s.timelineDate}>{item.date}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </BriefSection>
+
+          {/* ─── Section 08 · Critical Gaps Blocking Execution (PDF p. 12–13) ─── */}
+          <BriefSection
+            id="critical-gaps"
+            num="08"
+            title="Critical gaps blocking execution."
+            intro={r.criticalGaps.intro}
+          >
+            <GapExplorer />
+
+            <div className={s.callout}>
+              <span className={s.calloutLabel}>Critical dependency</span>
+              <p>{r.criticalGaps.criticalDependency}</p>
+            </div>
+          </BriefSection>
+
+          {/* ─── Section 09 · Priority Use Cases for Near-Term Focus (PDF p. 14) ─── */}
+          <BriefSection
+            id="priority-use-cases"
+            num="09"
+            title="Priority use cases for near-term focus."
+            intro={r.priorityUseCases.intro}
+          >
+            <div className={s.useCaseGrid}>
+              {r.priorityUseCases.cases.map((useCase) => (
+                <div key={useCase.id} className={s.useCaseCard}>
+                  <div>
+                    <h3>{useCase.area}</h3>
+                    <p className={s.useCaseSub}>{useCase.subtitle}</p>
+                  </div>
+                  <div className={s.useCaseBlock}>
+                    <span>Why blockchain might help</span>
+                    <p>{useCase.whyBlockchainMightHelp}</p>
+                  </div>
+                  <div className={`${s.useCaseBlock} ${s.useCaseBlockers}`}>
+                    <span>Main blockers</span>
+                    <p>{useCase.mainBlockers}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className={s.callout}>
+              <span className={s.calloutLabel}>What this report deliberately leaves out</span>
+              <p>{r.priorityUseCases.deliberatelyLeftOut}</p>
+            </div>
+          </BriefSection>
+
+          {/* ─── Section 10 · Immediate Government Actions (PDF p. 15) ─── */}
+          <BriefSection
+            id="immediate-actions"
+            num="10"
+            title="Immediate government actions."
+            intro={r.immediateActions.intro}
+          >
+            <figure className={s.govFigure}>
+              <figcaption>Proposed operating governance (Actions 04–05)</figcaption>
+              <ol className={s.govFlow}>
+                {r.immediateActions.governanceLayers.map((layer) => (
+                  <li key={layer.name}>
+                    <strong>{layer.name}</strong>
+                    <span className={s.govSub}>{layer.subtitle}</span>
+                    <p>{layer.role}</p>
+                  </li>
+                ))}
+              </ol>
+            </figure>
+
+            <div className={s.phaseList}>
+              {r.immediateActions.phases.map((phase) => (
+                <div key={phase.numeral} className={s.phaseBlock}>
+                  <div className={s.phaseHeader}>
+                    <span className={s.phaseNumeral}>{phase.numeral}</span>
+                    <h3>{phase.title}</h3>
+                  </div>
+                  <ol className={s.actionList}>
+                    {phase.actions.map((action) => (
+                      <li
+                        key={action.num}
+                        id={`action-${Number(action.num)}`}
+                        className={s.actionItem}
+                      >
+                        <span className={s.actionTag}>Action {action.num}</span>
+                        <div>
+                          <h4>{action.title}</h4>
+                          <p>{action.detail}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+
+            <PilotChecklist />
+
+            <aside className={s.summaryPrinciple}>
+              <span>Summary principle · Section 10 closing</span>
+              <p className="font-serif">{r.immediateActions.summaryPrinciple}</p>
+            </aside>
+          </BriefSection>
+
+          {/* ─── Sections 11 & 12 · References, Glossary & Colophon (PDF p. 16–17) ─── */}
+          <section className={s.archiveSection} aria-label="References, glossary, and attribution">
+            <div className={s.wrap}>
+              <div className={s.disclosureList}>
+                <details id="references" className={s.disclosure}>
+                  <summary>
+                    Section 11 · Key documents &amp; references ({totalRefs} sources)
+                  </summary>
+                  <div className={s.disclosureBody}>
+                    <div className={s.refGroups}>
+                      {r.references.map((group) => (
+                        <div key={group.heading} className={s.refGroup}>
+                          <h3>{group.heading}</h3>
+                          <ul>
+                            {group.items.map((item) => (
+                              <li key={item.label}>
+                                {item.url ? (
+                                  <a href={item.url} target="_blank" rel="noopener noreferrer">
+                                    {item.label}
+                                  </a>
+                                ) : (
+                                  item.label
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </details>
+
+                <details id="glossary" className={s.disclosure}>
+                  <summary>Section 12 · Glossary ({r.glossary.length} terms)</summary>
+                  <div className={s.disclosureBody}>
+                    <dl className={s.glossaryList}>
+                      {r.glossary.map((entry) => (
+                        <div key={entry.term}>
+                          <dt>{entry.term}</dt>
+                          <dd>{entry.definition}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </details>
+              </div>
+
+              <div className={s.colophon}>
+                <div className={s.colophonLeft}>
+                  <span className={s.colophonEyebrow}>About Christex Foundation</span>
+                  <p className="font-serif">{r.colophon.aboutChristex}</p>
+                  <div className={s.colophonLinks}>
+                    <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer">
+                      Download original PDF (17 pages) ↗
+                    </a>
+                  </div>
+                </div>
+                <div className={s.colophonRight}>
+                  <span className={s.colophonEyebrow}>Closing note</span>
+                  <p className="font-serif">{r.colophon.closingNote}</p>
+                  <div className={s.colophonLinks}>
+                    <span>{r.colophon.location}</span>
+                    <Link href="/library">← Back to the Library</Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </article>
       </main>
       <Footer />
     </>
