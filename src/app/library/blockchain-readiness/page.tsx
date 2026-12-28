@@ -4,7 +4,9 @@ import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
-import { ReportIndex, Legislation, ProgressCompare, GapExplorer, PilotChecklist } from './Controls';
+import { ReportIndex, GapExplorer, PilotChecklist } from './Controls';
+import { Institutions, Legislation, ProgressCompare, Roadmap } from './Explorers';
+import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt, UseCaseArt } from './Figures';
 import { Story } from './Story';
 import { StoryArt } from './StoryArt';
@@ -103,24 +105,31 @@ export default function BlockchainReadinessPage() {
           </BriefSection>
 
           <BriefSection id="digital-foundations" title="Digital foundations" intro={r.digitalFoundations.intro}>
-            {r.digitalFoundations.blocks.map((block) => (
-              <div key={block.code} className={s.foundationText}>
-                {block.code === '2.2' && (
-                  <figure className={s.network}>
-                    <StoryArt scene="network" />
-                    <figcaption>14 of 16 districts connected</figcaption>
-                  </figure>
-                )}
-                <p><strong>{block.title}.</strong> {block.body}</p>
-              </div>
-            ))}
-
             <ProgressCompare />
-
-            <div className={s.callout}>
-              <span className={s.calloutLabel}>Design constraint</span>
-              <p>{r.digitalFoundations.designConstraint}</p>
+            <div className={s.foundationText}>
+              {r.digitalFoundations.blocks.map(block => (
+                <details key={block.code}>
+                  <summary>{block.title}</summary>
+                  {block.code === '2.2' && (
+                    <figure className={s.network}>
+                      <StoryArt scene="network" />
+                      <figcaption>14 of 16 districts connected</figcaption>
+                    </figure>
+                  )}
+                  <p>{block.body}</p>
+                </details>
+              ))}
             </div>
+            <ul className={s.constraints} aria-label="Design constraints">
+              <li><LuMessageSquare />2G/3G and USSD/SMS</li>
+              <li><LuZapOff />Intermittent power</li>
+              <li><LuWifiOff />Offline access</li>
+              <li><LuSmartphone />Low digital literacy</li>
+            </ul>
+            <details className={s.more}>
+              <summary>What this means for blockchain design</summary>
+              <p>{r.digitalFoundations.designConstraint}</p>
+            </details>
           </BriefSection>
 
           {/* ─── Section 03 · Why Blockchain Fits Existing National Strategy (PDF p. 6–7) ─── */}
@@ -188,20 +197,16 @@ export default function BlockchainReadinessPage() {
           >
             <Legislation />
 
-            <h3 className={s.subhead}>
-              Regional &amp; continental obligations
-            </h3>
-            <ul className={s.obligationList}>
-              {r.legalRegulatory.regionalObligations.map((item) => (
-                <li key={item.name}>
-                  <strong>{item.name}</strong> — {item.detail}
-                </li>
+            <details className={s.more}>
+              <summary>Regional and continental obligations</summary>
+              {r.legalRegulatory.regionalObligations.map(item => (
+                <p key={item.name}><strong>{item.name}</strong> — {item.detail}</p>
               ))}
-            </ul>
-
-            <div className={s.callout}>
+            </details>
+            <details className={s.more}>
+              <summary>Where the law remains unclear</summary>
               <p>{r.legalRegulatory.keyObservation}</p>
-            </div>
+            </details>
           </BriefSection>
 
           {/* ─── Section 05 · Current Readiness: Institutions & Delivery (PDF p. 9) ─── */}
@@ -210,18 +215,7 @@ export default function BlockchainReadinessPage() {
             title="Institutions and delivery"
             intro={r.institutions.intro}
           >
-            <ul className={s.institutionList}>
-              {r.institutions.list.map((inst) => (
-                <li key={inst.acronym} id={`institution-${inst.acronym}`}>
-                  <div className={s.instName}>
-                    <strong>{inst.acronym}</strong>
-                    {inst.fullName && <span>{inst.fullName}</span>}
-                  </div>
-                  <p>{inst.role}</p>
-                </li>
-              ))}
-            </ul>
-
+            <Institutions />
             <p className={`${s.noteLine} font-serif`}>{r.institutions.closingObservation}</p>
           </BriefSection>
 
@@ -293,10 +287,7 @@ export default function BlockchainReadinessPage() {
           >
             <GapExplorer />
 
-            <div className={s.callout}>
-              <span className={s.calloutLabel}>Critical dependency</span>
-              <p>{r.criticalGaps.criticalDependency}</p>
-            </div>
+
           </BriefSection>
 
           {/* ─── Section 09 · Priority Use Cases for Near-Term Focus (PDF p. 14) ─── */}
@@ -337,51 +328,11 @@ export default function BlockchainReadinessPage() {
             title="Immediate government actions"
             intro={r.immediateActions.intro}
           >
-            <figure className={s.govFigure}>
-              <figcaption>Proposed reporting structure</figcaption>
-              <ol className={s.govFlow}>
-                {r.immediateActions.governanceLayers.map((layer) => (
-                  <li key={layer.name}>
-                    <strong>{layer.name}</strong>
-                    <span className={s.govSub}>{layer.subtitle}</span>
-                    <p>{layer.role}</p>
-                  </li>
-                ))}
-              </ol>
-            </figure>
-
-            <div className={s.phaseList}>
-              {r.immediateActions.phases.map((phase) => (
-                <div key={phase.numeral} className={s.phaseBlock}>
-                  <div className={s.phaseHeader}>
-                    <span className={s.phaseNumeral}>{phase.numeral}</span>
-                    <h3>{phase.title}</h3>
-                  </div>
-                  <ol className={s.actionList}>
-                    {phase.actions.map((action) => (
-                      <li
-                        key={action.num}
-                        id={`action-${Number(action.num)}`}
-                        className={s.actionItem}
-                      >
-                        <span className={s.actionTag}>Action {action.num}</span>
-                        <div>
-                          <h4>{action.title}</h4>
-                          <p>{action.detail}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </div>
-
+            <Roadmap />
             <PilotChecklist />
-
-            <aside className={s.summaryPrinciple}>
-              <span>Summary principle</span>
-              <p className="font-serif">{r.immediateActions.summaryPrinciple}</p>
-            </aside>
+            <blockquote className={`${s.summaryPrinciple} font-serif`}>
+              {r.immediateActions.summaryPrinciple}
+            </blockquote>
           </BriefSection>
 
           {/* ─── Sections 11 & 12 · References, Glossary & Colophon (PDF p. 16–17) ─── */}
@@ -445,7 +396,7 @@ export default function BlockchainReadinessPage() {
                   </div>
                 </div>
                 <div className={s.colophonRight}>
-                  <span className={s.colophonEyebrow}>Closing note</span>
+                  <span className={s.colophonEyebrow}>{r.date} · Sierra Leone</span>
                   <p className="font-serif">{r.colophon.closingNote}</p>
                   <div className={s.colophonLinks}>
                     <span>{r.colophon.location}</span>

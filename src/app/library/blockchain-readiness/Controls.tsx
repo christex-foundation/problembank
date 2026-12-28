@@ -5,6 +5,7 @@ import {
   blockchainReadinessReport as r,
   type GapStatus,
 } from '@/data/reports/blockchain-readiness';
+import { LuArrowLeft, LuArrowRight, LuX } from 'react-icons/lu';
 import s from './brief.module.css';
 
 const navSections = [
@@ -73,115 +74,13 @@ export function ReportIndex() {
   );
 }
 
-/* ─── Section 02 · Interactive Digital Progress Comparison (2018 vs 2025–26) ─── */
-
-type PeriodKey = 'current' | 'baseline';
-
-export function ProgressCompare() {
-  const [period, setPeriod] = useState<PeriodKey>('current');
-  const pctRows = r.digitalFoundations.progress.filter(
-    (row) => typeof row.currentPct === 'number' && typeof row.baselinePct === 'number',
-  );
-  const milestoneRows = r.digitalFoundations.progress.filter(
-    (row) => typeof row.currentPct !== 'number',
-  );
-
-  return (
-    <figure className={s.progressPanel}>
-      <figcaption className={s.panelEyebrow}>Digital progress</figcaption>
-      <div className={s.progressHead}>
-        <div>
-          <p className={s.panelLead}>
-            {period === 'current'
-              ? 'The assessment estimates internet penetration at 21% for 2025–26, up from 13% in 2018.'
-              : '2018 baseline indicators before the NIDS, NDDS, and National Payment Switch rollout.'}
-          </p>
-        </div>
-        <div className={s.segmented} role="group" aria-label="Select baseline or current period">
-          <button
-            type="button"
-            aria-pressed={period === 'baseline'}
-            onClick={() => setPeriod('baseline')}
-          >
-            2018 Baseline
-          </button>
-          <button
-            type="button"
-            aria-pressed={period === 'current'}
-            onClick={() => setPeriod('current')}
-          >
-            2025–26 Current
-          </button>
-        </div>
-      </div>
-
-      <div className={s.barList} aria-live="polite">
-        {pctRows.map((row) => {
-          const pct = period === 'current' ? row.currentPct! : row.baselinePct!;
-          const display = period === 'current' ? row.current2025_26 : row.baseline2018;
-          const compareNote =
-            period === 'current'
-              ? `Up from ${row.baseline2018} in 2018`
-              : `2025–26: ${row.current2025_26}`;
-          return (
-            <div key={row.indicator} className={s.barRow}>
-              <div className={s.barMeta}>
-                <span className={s.barName}>{row.indicator}</span>
-                <span className={s.barVal}>
-                  <strong>{display}</strong>
-                  <span className={s.barDelta}>{compareNote}</span>
-                </span>
-              </div>
-              <div className={s.barTrack}>
-                <div
-                  className={s.barFill}
-                  style={{ transform: `scaleX(${pct / 100})` }}
-                />
-                {row.targetPct && (
-                  <span
-                    className={s.targetTick}
-                    style={{ left: `${row.targetPct}%` }}
-                  >
-                    <span>Target · {row.target}</span>
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <dl className={s.milestoneGrid}>
-        {milestoneRows.map((row) => (
-          <div key={row.indicator} className={s.milestoneCard}>
-            <dt>{row.indicator}</dt>
-            <dd className={s.milestoneValue}>
-              {period === 'current' ? row.current2025_26 : row.baseline2018}
-            </dd>
-            <dd className={s.milestoneMeta}>
-              {period === 'current'
-                ? `2018: ${row.baseline2018}`
-                : `2025–26: ${row.current2025_26}`}
-              {row.target !== '—' ? ` · Target: ${row.target}` : ''}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className={s.panelSources}>
-        <span>Sources · p. 5</span> {r.digitalFoundations.progressSources}
-      </p>
-    </figure>
-  );
-}
-
-/* ─── Section 08 · Interactive Policy Gap Explorer (Zero Scroll-Hijack) ─── */
-
 type GapFilter = 'ALL' | GapStatus;
 
 export function GapExplorer() {
   const [filter, setFilter] = useState<GapFilter>('ALL');
-  const [activeNum, setActiveNum] = useState<string | null>(null);
+  const [position, setPosition] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
 
   const allGaps = r.criticalGaps.gaps;
   const missingCount = allGaps.filter((g) => g.status === 'MISSING').length;
@@ -189,14 +88,29 @@ export function GapExplorer() {
   const visibleGaps =
     filter === 'ALL' ? allGaps : allGaps.filter((g) => g.status === filter);
 
-  function focusGap(num: string) {
-    setActiveNum(num);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById(`gap-${num}`)?.scrollIntoView({
-      behavior: reduced ? 'instant' : 'smooth',
-      block: 'nearest',
-    });
+  const active = visibleGaps[position];
+
+  function step(direction: number) {
+    setPosition(index => (index + direction + visibleGaps.length) % visibleGaps.length);
+    dialog.current?.scrollTo(0, 0);
   }
+
+  const swipe = {
+    onTouchStart(event: React.TouchEvent) {
+      const touch = event.touches[0];
+      start.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    },
+    onTouchEnd(event: React.TouchEvent) {
+      if (!start.current) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.current.x;
+      const dy = touch.clientY - start.current.y;
+      start.current = null;
+      if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy)) return;
+      if (!dialog.current?.open) dialog.current?.showModal();
+      step(dx < 0 ? 1 : -1);
+    },
+  };
 
   return (
     <div id="chapter-8" className={s.gapExplorer}>
@@ -215,7 +129,7 @@ export function GapExplorer() {
               aria-pressed={filter === key}
               onClick={() => {
                 setFilter(key);
-                setActiveNum(null);
+                setPosition(0);
               }}
             >
               {key !== 'ALL' && (
@@ -230,53 +144,56 @@ export function GapExplorer() {
           ))}
         </div>
 
-        <div className={s.statusStrip} role="group" aria-label="Jump to policy gap">
-          {allGaps.map((gap) => {
-            const matches = filter === 'ALL' || gap.status === filter;
-            return (
-              <button
-                key={gap.num}
-                type="button"
-                className={s.stripCell}
-                data-status={gap.status}
-                disabled={!matches}
-                aria-pressed={activeNum === gap.num}
-                aria-label={`Gap ${gap.num}: ${gap.title} (${gap.status === 'MISSING' ? 'Missing' : 'Partial'})`}
-                title={`${gap.num} · ${gap.title} (${gap.status})`}
-                onClick={() => focusGap(gap.num)}
-              >
+        <ol className={s.statusStrip} {...swipe} aria-label="Open a policy gap">
+          {visibleGaps.map((gap, i) => (
+            <li key={gap.num} data-status={gap.status}>
+              <button type="button" className={s.stripCell} data-status={gap.status}
+                aria-haspopup="dialog" aria-label={`Gap ${gap.num}: ${gap.title} (${gap.status})`}
+                title={gap.title} onClick={() => {
+                  setPosition(i);
+                  dialog.current?.showModal();
+                }}>
                 {gap.num}
               </button>
-            );
-          })}
-        </div>
+            </li>
+          ))}
+        </ol>
+        <button className={s.readGap} onClick={() => dialog.current?.showModal()}>
+          <span>{active.num} · {active.title}</span> <LuArrowRight aria-hidden="true" />
+        </button>
       </div>
-
-      <ol className={s.gapList} aria-live="polite">
-        {visibleGaps.map((gap) => (
-          <li
-            key={gap.num}
-            id={`gap-${gap.num}`}
-            className={s.gapRow}
-            data-status={gap.status}
-            data-active={activeNum === gap.num || undefined}
-          >
-            <div className={s.gapIdentity}>
-              <span className={s.gapNum}>{gap.num}</span>
-              <div>
-                {gap.group && <span className={s.gapGroup}>{gap.group}</span>}
-                <h3>{gap.title}</h3>
-              </div>
+      <dialog ref={dialog} className={s.dialog} aria-labelledby="gap-heading" {...swipe}
+        onClick={event => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+        onKeyDown={event => {
+          if (event.key === 'ArrowLeft') step(-1);
+          if (event.key === 'ArrowRight') step(1);
+        }}>
+        <div className={s.dialogBody}>
+          <div className={s.dialogBar}>
+            <span data-status={active.status}>Gap {active.num} · {active.status === 'PARTIAL' ? 'Partial' : 'Missing'}</span>
+            <button aria-label="Close policy gap" onClick={() => dialog.current?.close()}><LuX /></button>
+          </div>
+          <div aria-live="polite">
+            <div key={active.num}>
+              <h3 id="gap-heading">{active.title}</h3>
+              <p>{active.consequence}</p>
+              {(active.num === '06' || active.num === '07') && (
+                <details className={s.more}>
+                  <summary>Why both laws matter</summary>
+                  <p>{r.criticalGaps.criticalDependency}</p>
+                </details>
+              )}
             </div>
-            <p className={s.gapConsequence}>{gap.consequence}</p>
-            <div className={s.gapBadgeWrap}>
-              <span className={s.statusBadge} data-status={gap.status}>
-                {gap.status}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ol>
+          </div>
+          <div className={s.dialogBar}>
+            <button aria-label="Previous gap" onClick={() => step(-1)}><LuArrowLeft /></button>
+            {position + 1} / {visibleGaps.length}
+            <button aria-label="Next gap" onClick={() => step(1)}><LuArrowRight /></button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }
@@ -291,7 +208,7 @@ export function PilotChecklist() {
 
   const activeCase = cases[selectedIndex];
   const checked = checks[activeCase.id] ?? [];
-  const remaining = criteria.filter((_, idx) => !checked.includes(idx));
+
 
   function setChecked(next: number[]) {
     setChecks((prev) => ({ ...prev, [activeCase.id]: next }));
@@ -303,14 +220,7 @@ export function PilotChecklist() {
 
   return (
     <div id="pilot" className={s.pilotBox}>
-      <div className={s.pilotHeader}>
-        <span className={s.panelEyebrow}>Action 08 · Pre-pilot readiness check (illustrative)</span>
-        <p className={s.panelLead}>
-          Select a near-term priority area and mark the six entry and exit conditions required by
-          Action 08 before a pilot begins.
-        </p>
-      </div>
-
+      <h3>Before a pilot starts</h3>
       <div className={s.pilotTabs} role="group" aria-label="Priority use case">
         {cases.map((useCase, idx) => (
           <button
@@ -319,7 +229,8 @@ export function PilotChecklist() {
             aria-pressed={selectedIndex === idx}
             onClick={() => setSelectedIndex(idx)}
           >
-            {useCase.area}
+            <span aria-hidden="true">{['Identity', 'Wallets', 'Public payments', 'Remittances'][idx]}</span>
+            <span className="sr-only">{useCase.area}</span>
           </button>
         ))}
       </div>
@@ -341,21 +252,16 @@ export function PilotChecklist() {
             <span>{checked.length} / 6</span>
           </div>
           <output className={s.pilotVerdict}>
-            {remaining.length === 0 ? 'All six criteria checked' : 'Pre-pilot requirements incomplete'}
+            {checked.length === criteria.length ? 'All criteria checked' : `${criteria.length - checked.length} still to check`}
           </output>
-          <p className={s.pilotHint}>
-            {remaining.length === 0
-              ? 'Review the supporting evidence with the responsible authorities.'
-              : `Next unchecked requirement: ${remaining[0]}.`}
-          </p>
-          <div className={s.pilotBlockers}>
-            <span>Main blockers for {activeCase.area}</span>
+          <details className={s.pilotBlockers}>
+            <summary>Main blockers</summary>
             <p>{activeCase.mainBlockers}</p>
-          </div>
+          </details>
         </div>
 
         <fieldset className={s.pilotFieldset}>
-          <legend>Required pre-pilot conditions (Action 08)</legend>
+          <legend>Action 08 · Readiness checklist</legend>
           {criteria.map((label, idx) => (
             <label key={label} className={s.checkRow}>
               <input
@@ -378,56 +284,8 @@ export function PilotChecklist() {
       </div>
 
       <p className={s.pilotDisclaimer}>
-        Illustrative exercise based on Section 10 (Action 08). Responses stay local in your browser
-        and are not saved. Completing this checklist does not constitute regulatory or NDDC
-        approval.
+        Illustrative only. Selections are temporary and do not constitute regulatory or NDDC approval.
       </p>
-    </div>
-  );
-}
-
-const laws = [...r.legalRegulatory.enactedLegislation].sort((a, b) => a.year.localeCompare(b.year));
-const years = [...new Set(laws.flatMap((law) => law.year.split('/')))].sort();
-
-export function Legislation() {
-  const [year, setYear] = useState('');
-  const filtered = year ? laws.filter((law) => law.year.split('/').includes(year)) : laws;
-
-  return (
-    <div>
-      <div className={s.years} role="group" aria-label="Filter legislation by year">
-        {['', ...years].map((value) => (
-          <button key={value} type="button" aria-pressed={value === year} onClick={() => setYear(value)}>
-            {value || 'All years'}
-          </button>
-        ))}
-      </div>
-      <table className={s.table}>
-        <thead>
-          <tr>
-            <th>Legislation</th>
-            <th>Year</th>
-            <th>Key provisions</th>
-            <th>Implementing body</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filtered.map((law) => (
-            <tr key={law.legislation}>
-              <th scope="row">{law.legislation}</th>
-              <td data-label="Year" className={s.yearCol}>
-                {law.year}
-              </td>
-              <td data-label="Key provisions">{law.keyProvisions}</td>
-              <td data-label="Implementing body" className={s.bodyCol}>
-                {r.institutions.list.some((inst) => inst.acronym === law.implementingBody) ? (
-                  <a href={`#institution-${law.implementingBody}`}>{law.implementingBody} ↓</a>
-                ) : law.implementingBody}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }
