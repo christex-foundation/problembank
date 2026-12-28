@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   blockchainReadinessReport as r,
   type GapStatus,
@@ -29,24 +29,47 @@ function openArchive(id: string) {
 }
 
 export function ReportIndex() {
+  const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
+    const dismiss = (event: Event) => {
+      if (menu.current && event.target instanceof Node && !menu.current.contains(event.target)) {
+        menu.current.open = false;
+      }
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
     const reveal = () => openArchive(window.location.hash.slice(1));
     reveal();
     window.addEventListener('hashchange', reveal);
-    return () => window.removeEventListener('hashchange', reveal);
+    return () => {
+      window.removeEventListener('hashchange', reveal);
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
   }, []);
 
   return (
-    <nav id="index" className={s.indexNav} aria-label="Report sections">
-      <div className={s.indexNavInner}>
-        {navSections.map(([id, num, label]) => (
-          <a key={id} href={`#${id}`} onClick={() => openArchive(id)}>
-            <span>{num}</span>
-            {label}
-          </a>
-        ))}
-      </div>
-    </nav>
+    <details ref={menu} className={s.contents} onKeyDown={(event) => {
+      if (event.key === 'Escape') {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary')?.focus();
+      }
+    }}>
+      <summary>Contents</summary>
+      <nav id="index" className={s.indexNav} aria-label="Report sections">
+        <div className={s.indexNavInner}>
+          {navSections.map(([id, num, label]) => (
+            <a key={id} href={`#${id}`} onClick={(event) => {
+              openArchive(id);
+              event.currentTarget.closest('details')?.removeAttribute('open');
+            }}>
+              <span>{num}</span>
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </details>
   );
 }
 
@@ -65,9 +88,9 @@ export function ProgressCompare() {
 
   return (
     <figure className={s.progressPanel}>
+      <figcaption className={s.panelEyebrow}>Digital progress</figcaption>
       <div className={s.progressHead}>
         <div>
-          <figcaption className={s.panelEyebrow}>2.4 · Digital progress at a glance</figcaption>
           <p className={s.panelLead}>
             {period === 'current'
               ? 'The assessment estimates internet penetration at 21% for 2025–26, up from 13% in 2018.'
@@ -146,7 +169,7 @@ export function ProgressCompare() {
       </dl>
 
       <p className={s.panelSources}>
-        <span>Section 2.4 sources · PDF p. 5</span> {r.digitalFoundations.progressSources}
+        <span>Sources · p. 5</span> {r.digitalFoundations.progressSources}
       </p>
     </figure>
   );
@@ -359,6 +382,52 @@ export function PilotChecklist() {
         and are not saved. Completing this checklist does not constitute regulatory or NDDC
         approval.
       </p>
+    </div>
+  );
+}
+
+const laws = [...r.legalRegulatory.enactedLegislation].sort((a, b) => a.year.localeCompare(b.year));
+const years = [...new Set(laws.flatMap((law) => law.year.split('/')))].sort();
+
+export function Legislation() {
+  const [year, setYear] = useState('');
+  const filtered = year ? laws.filter((law) => law.year.split('/').includes(year)) : laws;
+
+  return (
+    <div>
+      <div className={s.years} role="group" aria-label="Filter legislation by year">
+        {['', ...years].map((value) => (
+          <button key={value} type="button" aria-pressed={value === year} onClick={() => setYear(value)}>
+            {value || 'All years'}
+          </button>
+        ))}
+      </div>
+      <table className={s.table}>
+        <thead>
+          <tr>
+            <th>Legislation</th>
+            <th>Year</th>
+            <th>Key provisions</th>
+            <th>Implementing body</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filtered.map((law) => (
+            <tr key={law.legislation}>
+              <th scope="row">{law.legislation}</th>
+              <td data-label="Year" className={s.yearCol}>
+                {law.year}
+              </td>
+              <td data-label="Key provisions">{law.keyProvisions}</td>
+              <td data-label="Implementing body" className={s.bodyCol}>
+                {r.institutions.list.some((inst) => inst.acronym === law.implementingBody) ? (
+                  <a href={`#institution-${law.implementingBody}`}>{law.implementingBody} ↓</a>
+                ) : law.implementingBody}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

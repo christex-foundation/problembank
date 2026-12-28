@@ -4,7 +4,8 @@ import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
-import { ReportIndex, ProgressCompare, GapExplorer, PilotChecklist } from './Controls';
+import { ReportIndex, Legislation, ProgressCompare, GapExplorer, PilotChecklist } from './Controls';
+import { CoverArt, FoundationFigure, UseCaseArt } from './Figures';
 import s from './brief.module.css';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -35,7 +36,7 @@ function BriefSection({
     <section id={id} className={s.section} aria-labelledby={`${id}-title`}>
       <div className={s.wrap}>
         <div className={s.sectionHead}>
-          <span className={s.sectionNum}>Section {num}</span>
+          <span aria-hidden="true" className={s.sectionNum}>{num}</span>
           <div className={s.sectionTitleWrap}>
             <h2 id={`${id}-title`}>{title}</h2>
             {intro && <p className={s.sectionIntro}>{intro}</p>}
@@ -47,9 +48,16 @@ function BriefSection({
   );
 }
 
+function nationalUsdMillions(partner: (typeof r.deliveryEnablers.partners)[number]) {
+  const amount = partner.investment.match(/^\$(\d+(?:\.\d+)?)M$/);
+  return partner.scope === 'national' && amount ? Number(amount[1]) : 0;
+}
+
+const largestInvestment = Math.max(...r.deliveryEnablers.partners.map(nationalUsdMillions));
+
 export default function BlockchainReadinessPage() {
-  const missingCount = r.criticalGaps.gaps.filter((g) => g.status === 'MISSING').length;
-  const partialCount = r.criticalGaps.gaps.filter((g) => g.status === 'PARTIAL').length;
+  const [topic, emphasis] = r.coverTitle.split(', ');
+
   const totalRefs = r.references.reduce((sum, group) => sum + group.items.length, 0);
 
   return (
@@ -57,73 +65,20 @@ export default function BlockchainReadinessPage() {
       <SiteNav active="library" />
       <main id="main-content" tabIndex={-1} className={s.brief}>
         <article>
-          {/* ─── Cover (PDF Page 1) ─── */}
           <div className={s.cover}>
-            <div className={s.wrap}>
-              <div className={s.coverTop}>
-                <Link href="/library">← Library</Link>
-                <div className={s.coverTopMeta}>
-                  <span>
-                    {r.date} · {r.pages} pages
-                  </span>
-                  <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer">
-                    Original PDF ↗
-                  </a>
+            <div className={`${s.wrap} ${s.coverGrid}`}>
+              <div>
+                <p className={s.byline}>Sierra Leone · {r.organization} · {r.date}</p>
+                <h1>{topic}, <em>{emphasis}</em></h1>
+                <p className={`${s.coverLead} font-serif`}>{r.coverSubtitle}</p>
+                <div className={s.tools}>
+                  <ReportIndex />
+                  <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer">Original PDF ↗</a>
                 </div>
               </div>
-
-              <div className={s.coverGrid}>
-                <div className={s.coverMain}>
-                  <div>
-                    <p className={s.kicker}>
-                      {r.organization} · {r.briefType}
-                    </p>
-                    <h1>{r.coverTitle}</h1>
-                    <p className={`${s.coverLead} font-serif`}>{r.coverSubtitle}</p>
-                  </div>
-
-                  <dl className={s.coverMetaStrip}>
-                    <div>
-                      <dt>Date</dt>
-                      <dd>{r.date}</dd>
-                    </div>
-                    <div>
-                      <dt>Prepared by</dt>
-                      <dd>{r.organization}</dd>
-                    </div>
-                    <div>
-                      <dt>Scope</dt>
-                      <dd>Sierra Leone · 12-section operational brief</dd>
-                    </div>
-                  </dl>
-                </div>
-
-                <div className={s.coverSignal}>
-                  <a href="#critical-gaps" className={s.signalTop}>
-                    <span className={s.signalEyebrow}>For government</span>
-                    <div className={s.signalStat}>
-                      <strong>{r.criticalGaps.gaps.length}</strong>
-                      <span>Policy gaps identified</span>
-                    </div>
-                    <span className={s.signalSplit}>
-                      {missingCount} missing · {partialCount} partial →
-                    </span>
-                  </a>
-                  <div className={s.signalBottom}>
-                    <span className={s.signalEyebrow}>An action brief</span>
-                    <p>
-                      Not whether.
-                      <br />
-                      <em>But how.</em>
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <CoverArt />
             </div>
           </div>
-
-          {/* ─── Section Index Nav ─── */}
-          <ReportIndex />
 
           {/* ─── Section 01 · Executive Summary (PDF p. 3) ─── */}
           <BriefSection id="executive-summary" num="01" title="Executive summary.">
@@ -152,12 +107,14 @@ export default function BlockchainReadinessPage() {
             title="Current readiness: digital foundations."
             intro={r.digitalFoundations.intro}
           >
-            <div className={s.threeCol}>
+            <div>
               {r.digitalFoundations.blocks.map((block) => (
                 <div key={block.code} className={s.foundationCard}>
-                  <span className={s.foundationCode}>{block.code}</span>
-                  <h3>{block.title}</h3>
-                  <p>{block.body}</p>
+                  <FoundationFigure code={block.code} />
+                  <div>
+                    <h3>{block.title}</h3>
+                    <p>{block.body}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -178,14 +135,13 @@ export default function BlockchainReadinessPage() {
             intro={r.nationalStrategy.intro}
           >
             <h3 className={s.subhead} style={{ marginTop: 0 }}>
-              <span>3.1</span>The vision · NIDS 2019–2029
+              The vision · NIDS 2019–2029
             </h3>
             <p className={s.prose}>{r.nationalStrategy.nidsIntro}</p>
 
             <div className={s.pillarsGrid}>
               {r.nationalStrategy.nidsPillars.map((pillar) => (
                 <div key={pillar.num} className={s.pillarCell}>
-                  <span>{pillar.num}</span>
                   <h4>{pillar.title}</h4>
                   <p>{pillar.description}</p>
                 </div>
@@ -195,12 +151,12 @@ export default function BlockchainReadinessPage() {
             <p className={s.prose}>{r.nationalStrategy.nidsBlockchainNote}</p>
 
             <h3 className={s.subhead}>
-              <span>3.2</span>The implementation blueprint · NDDS (Dec 2022)
+              The implementation blueprint · NDDS (Dec 2022)
             </h3>
             <p className={s.prose}>{r.nationalStrategy.nddsBlueprint}</p>
 
             <h3 className={s.subhead}>
-              <span>3.3</span>Sector-specific strategies
+              Sector-specific strategies
             </h3>
             <p className={s.prose}>{r.nationalStrategy.sectorIntro}</p>
 
@@ -240,35 +196,12 @@ export default function BlockchainReadinessPage() {
             intro={r.legalRegulatory.intro}
           >
             <h3 className={s.subhead} style={{ marginTop: 0 }}>
-              <span>4.1</span>Enacted legislation
+              Enacted legislation
             </h3>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th>Legislation</th>
-                  <th>Year</th>
-                  <th>Key provisions</th>
-                  <th>Implementing body</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.legalRegulatory.enactedLegislation.map((law) => (
-                  <tr key={law.legislation}>
-                    <th scope="row">{law.legislation}</th>
-                    <td data-label="Year" className={s.yearCol}>
-                      {law.year}
-                    </td>
-                    <td data-label="Key provisions">{law.keyProvisions}</td>
-                    <td data-label="Implementing body" className={s.bodyCol}>
-                      {law.implementingBody}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Legislation />
 
             <h3 className={s.subhead}>
-              <span>4.2</span>Regional &amp; continental obligations
+              Regional &amp; continental obligations
             </h3>
             <ul className={s.obligationList}>
               {r.legalRegulatory.regionalObligations.map((item) => (
@@ -279,7 +212,6 @@ export default function BlockchainReadinessPage() {
             </ul>
 
             <div className={s.callout}>
-              <span className={s.calloutLabel}>Key observation</span>
               <p>{r.legalRegulatory.keyObservation}</p>
             </div>
           </BriefSection>
@@ -293,7 +225,7 @@ export default function BlockchainReadinessPage() {
           >
             <ul className={s.institutionList}>
               {r.institutions.list.map((inst) => (
-                <li key={inst.acronym}>
+                <li key={inst.acronym} id={`institution-${inst.acronym}`}>
                   <div className={s.instName}>
                     <strong>{inst.acronym}</strong>
                     {inst.fullName && <span>{inst.fullName}</span>}
@@ -330,6 +262,11 @@ export default function BlockchainReadinessPage() {
                       <span className={s.investBadge} data-scope={partner.scope}>
                         {partner.investment}
                       </span>
+                      {nationalUsdMillions(partner) > 0 && (
+                        <span className={s.investBar} aria-hidden="true">
+                          <span style={{ width: `${nationalUsdMillions(partner) / largestInvestment * 100}%` }} />
+                        </span>
+                      )}
                     </td>
                     <td data-label="Focus area">{partner.focusArea}</td>
                     <td data-label="Period" className={s.yearCol}>
@@ -341,7 +278,6 @@ export default function BlockchainReadinessPage() {
             </table>
 
             <div className={s.callout}>
-              <span className={s.calloutLabel}>Key observation</span>
               <p>{r.deliveryEnablers.keyObservation}</p>
             </div>
           </BriefSection>
@@ -389,6 +325,7 @@ export default function BlockchainReadinessPage() {
             <div className={s.useCaseGrid}>
               {r.priorityUseCases.cases.map((useCase) => (
                 <div key={useCase.id} className={s.useCaseCard}>
+                  <UseCaseArt id={useCase.id} />
                   <div>
                     <h3>{useCase.area}</h3>
                     <p className={s.useCaseSub}>{useCase.subtitle}</p>
@@ -419,7 +356,7 @@ export default function BlockchainReadinessPage() {
             intro={r.immediateActions.intro}
           >
             <figure className={s.govFigure}>
-              <figcaption>Proposed operating governance (Actions 04–05)</figcaption>
+              <figcaption>Proposed reporting structure</figcaption>
               <ol className={s.govFlow}>
                 {r.immediateActions.governanceLayers.map((layer) => (
                   <li key={layer.name}>
@@ -460,7 +397,7 @@ export default function BlockchainReadinessPage() {
             <PilotChecklist />
 
             <aside className={s.summaryPrinciple}>
-              <span>Summary principle · Section 10 closing</span>
+              <span>Summary principle</span>
               <p className="font-serif">{r.immediateActions.summaryPrinciple}</p>
             </aside>
           </BriefSection>
@@ -471,7 +408,7 @@ export default function BlockchainReadinessPage() {
               <div className={s.disclosureList}>
                 <details id="references" className={s.disclosure}>
                   <summary>
-                    Section 11 · Key documents &amp; references ({totalRefs} sources)
+                    Key documents &amp; references ({totalRefs} sources)
                   </summary>
                   <div className={s.disclosureBody}>
                     <div className={s.refGroups}>
@@ -498,7 +435,7 @@ export default function BlockchainReadinessPage() {
                 </details>
 
                 <details id="glossary" className={s.disclosure}>
-                  <summary>Section 12 · Glossary ({r.glossary.length} terms)</summary>
+                  <summary>Glossary ({r.glossary.length} terms)</summary>
                   <div className={s.disclosureBody}>
                     <dl className={s.glossaryList}>
                       {r.glossary.map((entry) => (
