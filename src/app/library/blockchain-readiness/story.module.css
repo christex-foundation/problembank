@@ -1,14 +1,14 @@
 .story {
   --accent: #cf3826;
-  margin: clamp(32px, 4vw, 60px) auto 0;
-  width: min(1030px, 90vw);
+  margin: clamp(40px, 5vw, 72px) 0 0;
+  width: 100%;
 }
 
 .story figure {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: clamp(40px, 7vw, 110px);
+  gap: clamp(32px, 5.5vw, 84px);
   margin: 0;
 }
 

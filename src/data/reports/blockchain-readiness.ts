@@ -119,7 +119,7 @@ export interface GlossaryEntry {
 export const blockchainReadinessReport = {
   slug: 'blockchain-readiness',
   title: 'Sierra Leone Blockchain Readiness & Policy Gap Assessment',
-  coverTitle: 'Blockchain readiness, and the gaps blocking execution.',
+  coverTitle: 'Blockchain readiness and the gaps blocking execution',
   coverSubtitle:
     "A government-facing assessment of policy alignment, current readiness, execution gaps, and immediate state actions for Sierra Leone's blockchain priority.",
   briefType: 'Government Action Brief · Strategic Analysis',
@@ -503,7 +503,7 @@ export const blockchainReadinessReport = {
       "Sierra Leone's engagement with blockchain has matured significantly. What began with institutional experimentation in fintech has evolved through the emergence of local technical capacity and into direct government prioritisation.",
     milestones: [
       {
-        date: '2023 · 2025',
+        date: '2023–2025',
         title: 'Blockchain hackathons build local developer capacity',
         detail:
           "A series of hackathons created Sierra Leone's first generation of blockchain developers: DaVinci Hackathon, Colosseum Radar Hackathon (15 Sierra Leonean projects), Solana Mobile Hackathon. A shift from externally driven blockchain experiments to Sierra Leoneans building blockchain products themselves.",
@@ -528,7 +528,7 @@ export const blockchainReadinessReport = {
       },
       {
         date: 'Nov 2025',
-        title: 'SIGN Foundation MoU · National blockchain infrastructure',
+        title: 'SIGN Foundation MoU: National blockchain infrastructure',
         detail:
           "MoCTI signed an MoU with the SIGN Foundation for sovereign blockchain-based national digital infrastructure. Covers four foundational areas: sovereign blockchain infrastructure, blockchain-based digital identity, a digital wallet platform, and an asset tokenisation framework. The most ambitious sovereign blockchain commitment in Sierra Leone's history.",
       },

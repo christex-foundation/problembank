@@ -41,7 +41,7 @@ export function ProgressCompare() {
                 <strong>{row.indicator === 'Internet penetration' && '~'}{value}%</strong>
               </div>
               {row.indicator}
-              {row.targetPct && <p>Target · {row.target}</p>}
+              {row.targetPct && <p>Target: {row.target}</p>}
             </div>
           );
         })}
@@ -51,12 +51,12 @@ export function ProgressCompare() {
         <dl>{progress.map(row => (
           <div key={row.indicator}>
             <dt>{row.indicator}</dt>
-            <dd>2018 · {row.baseline2018}</dd>
-            <dd>2025–26 · {row.current2025_26}</dd>
-            {row.target !== '—' && <dd>Target · {row.target}</dd>}
+            <dd>2018: {row.baseline2018}</dd>
+            <dd>2025–26: {row.current2025_26}</dd>
+            {row.target !== '—' && <dd>Target: {row.target}</dd>}
           </div>
         ))}</dl>
-        <p>{progressSources} · Report p. 5</p>
+        <p>{progressSources} (Report p. 5)</p>
       </details>
     </figure>
   );
@@ -80,17 +80,20 @@ export function Legislation() {
         ))}
       </div>
       <div className={s.selection}>
-        <button aria-pressed={!year} onClick={() => setYear('')}>All {laws.length} laws</button>
-        <span>Each block marks a law listed for that year.</span>
+        <button aria-pressed={!year} onClick={() => setYear('')}>Show all {laws.length} laws</button>
+        <span>Select a year to filter; each block marks a statute enacted or amended that year.</span>
       </div>
       <div key={year} className={s.statutes} aria-live="polite">
         {(year ? matches(year) : laws).map(law => (
           <details key={law.legislation} open={!!year}>
-            <summary>{law.legislation} · {law.year}</summary>
+            <summary>
+              <span>{law.legislation}</span>
+              <span className={s.statuteYear}>{law.year}</span>
+            </summary>
             <p>{law.keyProvisions}</p>
             {institutions.some(inst => inst.acronym === law.implementingBody)
-              ? <a href={`#institution-${law.implementingBody}`}>{law.implementingBody} ↓</a>
-              : <span>{law.implementingBody}</span>}
+              ? <a href={`#institution-${law.implementingBody}`}>Implementing body: {law.implementingBody}</a>
+              : <span className={s.statuteBody}>Implementing body: {law.implementingBody}</span>}
           </details>
         ))}
       </div>
@@ -130,6 +133,7 @@ export function Institutions() {
       <div aria-live="polite">
         <div className={s.institution} key={active.acronym}>
           <Icon aria-hidden="true"/>
+          {active.fullName && <span className={s.instCode}>{active.acronym}</span>}
           <h3>{active.fullName || active.acronym}</h3>
           <p>{active.role}</p>
         </div>
@@ -176,7 +180,7 @@ export function Roadmap() {
       </div>
       <div aria-live="polite">
         <div key={number} className={s.action}>
-          <span>Phase {phase.numeral} · {phase.title}</span>
+          <span>Phase {phase.numeral}: {phase.title}</span>
           <h4>{action.title}</h4>
           <p>{action.detail}</p>
         </div>
@@ -184,7 +188,7 @@ export function Roadmap() {
       <details className={s.notes}>
         <summary>Proposed reporting structure</summary>
         <ol>{[...r.immediateActions.governanceLayers].reverse().map(layer => (
-          <li key={layer.name}><strong>{layer.name}</strong> · {layer.subtitle}<p>{layer.role}</p></li>
+          <li key={layer.name}><strong>{layer.name}</strong> ({layer.subtitle})<p>{layer.role}</p></li>
         ))}</ol>
       </details>
     </div>

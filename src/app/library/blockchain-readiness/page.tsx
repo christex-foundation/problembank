@@ -49,16 +49,7 @@ function BriefSection({
   );
 }
 
-function nationalUsdMillions(partner: (typeof r.deliveryEnablers.partners)[number]) {
-  const amount = partner.investment.match(/^\$(\d+(?:\.\d+)?)M$/);
-  return partner.scope === 'national' && amount ? Number(amount[1]) : 0;
-}
-
-const largestInvestment = Math.max(...r.deliveryEnablers.partners.map(nationalUsdMillions));
-
 export default function BlockchainReadinessPage() {
-  const [topic, emphasis] = r.coverTitle.split(', ');
-
   const totalRefs = r.references.reduce((sum, group) => sum + group.items.length, 0);
 
   return (
@@ -69,12 +60,17 @@ export default function BlockchainReadinessPage() {
           <div className={s.cover}>
             <div className={`${s.wrap} ${s.coverGrid}`}>
               <div>
-                <p className={s.byline}>Sierra Leone · {r.organization} · {r.date}</p>
-                <h1>{topic}, <em>{emphasis}</em></h1>
+                <p className={s.byline}>
+                  <span>{r.organization}</span>
+                  <span className={s.bylineMeta}>Sierra Leone, {r.date}</span>
+                </p>
+                <h1>{r.coverTitle}</h1>
                 <p className={`${s.coverLead} font-serif`}>{r.coverSubtitle}</p>
                 <div className={s.tools}>
                   <ReportIndex />
-                  <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer">Original PDF ↗</a>
+                  <a className={s.pdfLink} href={r.pdfUrl} target="_blank" rel="noopener noreferrer">
+                    Read original PDF
+                  </a>
                 </div>
               </div>
               <CoverArt />
@@ -82,7 +78,7 @@ export default function BlockchainReadinessPage() {
           </div>
 
           {/* ─── Section 01 · Executive Summary (PDF p. 3) ─── */}
-          <BriefSection id="executive-summary" title="Executive summary.">
+          <BriefSection id="executive-summary" title="Executive summary">
             <p className={`${s.prose} font-serif`}>{r.executiveSummary.opening}</p>
             <blockquote className={`${s.pullQuote} font-serif`}>
               {r.executiveSummary.pullQuote}
@@ -120,12 +116,15 @@ export default function BlockchainReadinessPage() {
                 </details>
               ))}
             </div>
-            <ul className={s.constraints} aria-label="Design constraints">
-              <li><LuMessageSquare />2G/3G and USSD/SMS</li>
-              <li><LuZapOff />Intermittent power</li>
-              <li><LuWifiOff />Offline access</li>
-              <li><LuSmartphone />Low digital literacy</li>
-            </ul>
+            <div className={s.constraintsWrap}>
+              <h3 className={s.constraintsLabel}>Operating constraints for any blockchain layer</h3>
+              <ul className={s.constraints} aria-label="Design constraints">
+                <li><LuMessageSquare aria-hidden="true" />2G/3G and USSD/SMS</li>
+                <li><LuZapOff aria-hidden="true" />Intermittent power</li>
+                <li><LuWifiOff aria-hidden="true" />Offline access</li>
+                <li><LuSmartphone aria-hidden="true" />Low digital literacy</li>
+              </ul>
+            </div>
             <details className={s.more}>
               <summary>What this means for blockchain design</summary>
               <p>{r.digitalFoundations.designConstraint}</p>
@@ -152,7 +151,7 @@ export default function BlockchainReadinessPage() {
             <p className={s.prose}>{r.nationalStrategy.nidsBlockchainNote}</p>
 
             <h3 className={s.subhead}>
-              The implementation blueprint · NDDS (Dec 2022)
+              The implementation blueprint: NDDS (December 2022)
             </h3>
             <p className={s.prose}>{r.nationalStrategy.nddsBlueprint}</p>
 
@@ -197,16 +196,18 @@ export default function BlockchainReadinessPage() {
           >
             <Legislation />
 
-            <details className={s.more}>
-              <summary>Regional and continental obligations</summary>
-              {r.legalRegulatory.regionalObligations.map(item => (
-                <p key={item.name}><strong>{item.name}</strong> — {item.detail}</p>
-              ))}
-            </details>
-            <details className={s.more}>
-              <summary>Where the law remains unclear</summary>
-              <p>{r.legalRegulatory.keyObservation}</p>
-            </details>
+            <div className={s.legalNotes}>
+              <details className={s.more}>
+                <summary>Regional and continental obligations</summary>
+                {r.legalRegulatory.regionalObligations.map(item => (
+                  <p key={item.name}><strong>{item.name}</strong> — {item.detail}</p>
+                ))}
+              </details>
+              <details className={s.more}>
+                <summary>Where the law remains unclear</summary>
+                <p>{r.legalRegulatory.keyObservation}</p>
+              </details>
+            </div>
           </BriefSection>
 
           {/* ─── Section 05 · Current Readiness: Institutions & Delivery (PDF p. 9) ─── */}
@@ -216,7 +217,9 @@ export default function BlockchainReadinessPage() {
             intro={r.institutions.intro}
           >
             <Institutions />
-            <p className={`${s.noteLine} font-serif`}>{r.institutions.closingObservation}</p>
+            <div className={s.noteLine}>
+              <p className="font-serif">{r.institutions.closingObservation}</p>
+            </div>
           </BriefSection>
 
           {/* ─── Section 06 · Delivery Enablers & Execution Constraints (PDF p. 10) ─── */}
@@ -242,11 +245,6 @@ export default function BlockchainReadinessPage() {
                       <span className={s.investBadge} data-scope={partner.scope}>
                         {partner.investment}
                       </span>
-                      {nationalUsdMillions(partner) > 0 && (
-                        <span className={s.investBar} aria-hidden="true">
-                          <span style={{ width: `${nationalUsdMillions(partner) / largestInvestment * 100}%` }} />
-                        </span>
-                      )}
                     </td>
                     <td data-label="Focus area">{partner.focusArea}</td>
                     <td data-label="Period" className={s.yearCol}>
@@ -287,7 +285,10 @@ export default function BlockchainReadinessPage() {
           >
             <GapExplorer />
 
-
+            <div className={s.callout}>
+              <span className={s.calloutLabel}>Critical legal prerequisite</span>
+              <p>{r.criticalGaps.criticalDependency}</p>
+            </div>
           </BriefSection>
 
           {/* ─── Section 09 · Priority Use Cases for Near-Term Focus (PDF p. 14) ─── */}
@@ -330,9 +331,12 @@ export default function BlockchainReadinessPage() {
           >
             <Roadmap />
             <PilotChecklist />
-            <blockquote className={`${s.summaryPrinciple} font-serif`}>
-              {r.immediateActions.summaryPrinciple}
-            </blockquote>
+            <div className={s.summaryPrincipleWrap}>
+              <span className={s.calloutLabel}>Summary principle</span>
+              <blockquote className={`${s.summaryPrinciple} font-serif`}>
+                {r.immediateActions.summaryPrinciple}
+              </blockquote>
+            </div>
           </BriefSection>
 
           {/* ─── Sections 11 & 12 · References, Glossary & Colophon (PDF p. 16–17) ─── */}
@@ -391,16 +395,16 @@ export default function BlockchainReadinessPage() {
                       href={r.pdfUrl}
                       download="Sierra-Leone-Blockchain-Readiness-Policy-Gap-Assessment-Christex-Foundation.pdf"
                     >
-                      Download original PDF (17 pages) ↓
+                      Download original PDF (17 pages)
                     </a>
                   </div>
                 </div>
                 <div className={s.colophonRight}>
-                  <span className={s.colophonEyebrow}>{r.date} · Sierra Leone</span>
+                  <span className={s.colophonEyebrow}>{r.date}, Sierra Leone</span>
                   <p className="font-serif">{r.colophon.closingNote}</p>
                   <div className={s.colophonLinks}>
                     <span>{r.colophon.location}</span>
-                    <Link href="/library">← Back to the Library</Link>
+                    <Link href="/library">Back to the Library</Link>
                   </div>
                 </div>
               </div>

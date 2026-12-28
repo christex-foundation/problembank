@@ -5,7 +5,7 @@ import {
   blockchainReadinessReport as r,
   type GapStatus,
 } from '@/data/reports/blockchain-readiness';
-import { LuArrowLeft, LuArrowRight, LuX } from 'react-icons/lu';
+import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 import s from './brief.module.css';
 
 const navSections = [
@@ -79,7 +79,6 @@ type GapFilter = 'ALL' | GapStatus;
 export function GapExplorer() {
   const [filter, setFilter] = useState<GapFilter>('ALL');
   const [position, setPosition] = useState(0);
-  const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
 
   const allGaps = r.criticalGaps.gaps;
@@ -88,11 +87,10 @@ export function GapExplorer() {
   const visibleGaps =
     filter === 'ALL' ? allGaps : allGaps.filter((g) => g.status === filter);
 
-  const active = visibleGaps[position];
+  const active = visibleGaps[position] ?? visibleGaps[0];
 
   function step(direction: number) {
-    setPosition(index => (index + direction + visibleGaps.length) % visibleGaps.length);
-    dialog.current?.scrollTo(0, 0);
+    setPosition((index) => (index + direction + visibleGaps.length) % visibleGaps.length);
   }
 
   const swipe = {
@@ -107,13 +105,19 @@ export function GapExplorer() {
       const dy = touch.clientY - start.current.y;
       start.current = null;
       if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy)) return;
-      if (!dialog.current?.open) dialog.current?.showModal();
       step(dx < 0 ? 1 : -1);
     },
   };
 
   return (
-    <div id="chapter-8" className={s.gapExplorer}>
+    <div
+      id="chapter-8"
+      className={s.gapExplorer}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft') step(-1);
+        if (event.key === 'ArrowRight') step(1);
+      }}
+    >
       <div className={s.gapToolbar}>
         <div className={s.filterGroup} role="group" aria-label="Filter policy gaps by status">
           {(
@@ -144,56 +148,47 @@ export function GapExplorer() {
           ))}
         </div>
 
-        <ol className={s.statusStrip} {...swipe} aria-label="Open a policy gap">
+        <ol className={s.statusStrip} {...swipe} aria-label="Select a policy gap">
           {visibleGaps.map((gap, i) => (
             <li key={gap.num} data-status={gap.status}>
-              <button type="button" className={s.stripCell} data-status={gap.status}
-                aria-haspopup="dialog" aria-label={`Gap ${gap.num}: ${gap.title} (${gap.status})`}
-                title={gap.title} onClick={() => {
-                  setPosition(i);
-                  dialog.current?.showModal();
-                }}>
+              <button
+                type="button"
+                className={s.stripCell}
+                data-status={gap.status}
+                aria-pressed={i === position}
+                aria-label={`Gap ${gap.num}: ${gap.title} (${gap.status})`}
+                title={gap.title}
+                onClick={() => setPosition(i)}
+              >
                 {gap.num}
               </button>
             </li>
           ))}
         </ol>
-        <button className={s.readGap} onClick={() => dialog.current?.showModal()}>
-          <span>{active.num} · {active.title}</span> <LuArrowRight aria-hidden="true" />
-        </button>
       </div>
-      <dialog ref={dialog} className={s.dialog} aria-labelledby="gap-heading" {...swipe}
-        onClick={event => {
-          if (event.target === event.currentTarget) dialog.current?.close();
-        }}
-        onKeyDown={event => {
-          if (event.key === 'ArrowLeft') step(-1);
-          if (event.key === 'ArrowRight') step(1);
-        }}>
-        <div className={s.dialogBody}>
-          <div className={s.dialogBar}>
-            <span data-status={active.status}>Gap {active.num} · {active.status === 'PARTIAL' ? 'Partial' : 'Missing'}</span>
-            <button aria-label="Close policy gap" onClick={() => dialog.current?.close()}><LuX /></button>
-          </div>
-          <div aria-live="polite">
-            <div key={active.num}>
-              <h3 id="gap-heading">{active.title}</h3>
-              <p>{active.consequence}</p>
-              {(active.num === '06' || active.num === '07') && (
-                <details className={s.more}>
-                  <summary>Why both laws matter</summary>
-                  <p>{r.criticalGaps.criticalDependency}</p>
-                </details>
-              )}
-            </div>
-          </div>
-          <div className={s.dialogBar}>
-            <button aria-label="Previous gap" onClick={() => step(-1)}><LuArrowLeft /></button>
-            {position + 1} / {visibleGaps.length}
-            <button aria-label="Next gap" onClick={() => step(1)}><LuArrowRight /></button>
+
+      <div className={s.gapCard} {...swipe} aria-live="polite">
+        <div className={s.gapCardTop}>
+          <span className={s.gapStatusBadge} data-status={active.status}>
+            Gap {active.num}: {active.status === 'PARTIAL' ? 'Partial' : 'Missing'}
+          </span>
+          <div className={s.gapNav}>
+            <button type="button" aria-label="Previous gap" onClick={() => step(-1)}>
+              <LuArrowLeft aria-hidden="true" />
+            </button>
+            <span className={s.gapCounter}>
+              {position + 1} / {visibleGaps.length}
+            </span>
+            <button type="button" aria-label="Next gap" onClick={() => step(1)}>
+              <LuArrowRight aria-hidden="true" />
+            </button>
           </div>
         </div>
-      </dialog>
+        <div key={active.num} className={s.gapCardBody}>
+          <h3>{active.title}</h3>
+          <p>{active.consequence}</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -252,7 +247,9 @@ export function PilotChecklist() {
             <span>{checked.length} / 6</span>
           </div>
           <output className={s.pilotVerdict}>
-            {checked.length === criteria.length ? 'All criteria checked' : `${criteria.length - checked.length} still to check`}
+            {checked.length === criteria.length
+              ? 'All 6 conditions checked'
+              : `${criteria.length - checked.length} ${criteria.length - checked.length === 1 ? 'condition' : 'conditions'} remaining`}
           </output>
           <details className={s.pilotBlockers}>
             <summary>Main blockers</summary>
@@ -261,7 +258,7 @@ export function PilotChecklist() {
         </div>
 
         <fieldset className={s.pilotFieldset}>
-          <legend>Action 08 · Readiness checklist</legend>
+          <legend>Six pre-pilot conditions (Action 08)</legend>
           {criteria.map((label, idx) => (
             <label key={label} className={s.checkRow}>
               <input
@@ -278,13 +275,13 @@ export function PilotChecklist() {
             disabled={checked.length === 0}
             onClick={() => setChecked([])}
           >
-            Reset this checklist
+            Clear selections
           </button>
         </fieldset>
       </div>
 
       <p className={s.pilotDisclaimer}>
-        Illustrative only. Selections are temporary and do not constitute regulatory or NDDC approval.
+        Illustrative tool only. Selections stay in your browser and do not represent regulatory or NDDC approval.
       </p>
     </div>
   );
