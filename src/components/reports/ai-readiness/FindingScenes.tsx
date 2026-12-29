@@ -204,7 +204,7 @@ export function FoundationsFinding() {
       pillar.id === 'context'
         ? 'ODIN openness is 43, against a regional average of 56. World Bank, 2026.'
         : pillar.id === 'connectivity'
-          ? 'World Bank, 2026. Coverage, use, and electricity were set out in the opening scene.'
+          ? 'World Bank, 2026.'
           : pillar.id === 'competency'
             ? '22 AI research publications, 2000–2024. World Bank, 2026.'
             : pillar.headlineNote,

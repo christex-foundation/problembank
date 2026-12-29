@@ -346,7 +346,7 @@ export function person(
   const farmer = opts.role === 'farmer';
   const clerk = opts.role === 'clerk';
   const health = opts.role === 'health';
-  const lean = farmer ? 2.6 * s : clerk ? 0.35 * s : (hash(x * 0.17 + y * 0.31) - 0.5) * 1.55 * s;
+  const lean = farmer ? 4.4 * s : clerk ? 0.2 * s : health ? -0.4 * s : (hash(x * 0.17 + y * 0.31) - 0.5) * 1.55 * s;
   const stride = farmer ? 0.4 * s : (hash(x * 0.41 + y * 0.13) - 0.5) * 1.7 * s;
   const turn = farmer || health ? 1 : hash(x * 0.29 + y * 0.11) > 0.5 ? 1 : -1;
   const coat = clerk || (!farmer && !health && hash(x * 0.23 + y * 0.19) > 0.46);
@@ -538,23 +538,24 @@ export function person(
   }
 
   if (farmer) {
-    const hatY = headY - 1.15 * s;
+    const hatY = headY - 1.35 * s;
     const brim = [
-      { x: headX - 6.2 * s, y: hatY + 0.35 * s },
-      { x: headX + 6.3 * s, y: hatY + 0.15 * s },
-      { x: headX + 5.5 * s, y: hatY + 1.2 * s },
-      { x: headX - 5.6 * s, y: hatY + 1.3 * s },
+      { x: headX - 8.1 * s, y: hatY + 0.45 * s },
+      { x: headX + 8.2 * s, y: hatY + 0.2 * s },
+      { x: headX + 7.1 * s, y: hatY + 1.45 * s },
+      { x: headX - 7.2 * s, y: hatY + 1.55 * s },
     ];
     const crown = [
-      { x: headX - 3.1 * s, y: hatY },
-      { x: headX - 2.4 * s, y: hatY - 3.2 * s },
-      { x: headX + 2.5 * s, y: hatY - 3.2 * s },
-      { x: headX + 3.2 * s, y: hatY },
+      { x: headX - 3.6 * s, y: hatY },
+      { x: headX - 2.8 * s, y: hatY - 4.1 * s },
+      { x: headX + 2.9 * s, y: hatY - 4.1 * s },
+      { x: headX + 3.7 * s, y: hatY },
     ];
     fillBody(dots, brim, color, x + 11, cloth, step, grain);
     fillBody(dots, crown, color, x + 13, Math.min(0.94, cloth + 0.06), step, grain);
-    stroke(dots, [...brim, brim[0]], color, 1.35, 0.9 * fade);
-    stroke(dots, crown, color, 1.35, 0.88 * fade);
+    stroke(dots, [...brim, brim[0]], color, 1.25, 0.96 * fade);
+    stroke(dots, crown, color, 1.25, 0.94 * fade);
+    line(dots, headX - 7.4 * s, hatY + 1.15 * s, headX + 7.5 * s, hatY + 0.95 * s, color, 1.3, 0.9 * fade);
     fillBody(
       dots,
       [
@@ -570,11 +571,41 @@ export function person(
       grain,
     );
   }
-  if (clerk && s >= 1.05) {
-    line(dots, x + lean * 0.1, shoulder + 1.9 * s, x + 0.15 * s, waist + 0.4 * s, color, 1.3, 0.55 * fade);
+  if (clerk) {
+    line(dots, x - 2.4 * s + lean, shoulder + 0.2 * s, x + lean * 0.1, shoulder + 3.1 * s, color, 1.3, 0.92 * fade);
+    line(dots, x + 2.5 * s + lean, shoulder + 0.15 * s, x + lean * 0.1, shoulder + 3.1 * s, color, 1.3, 0.92 * fade);
+    line(dots, x + lean * 0.1, shoulder + 3 * s, x + 0.15 * s, waist + 1.6 * s, color, 1.35, 0.9 * fade);
+    line(dots, x - 4.8 * s, hem, x + 4.9 * s, hem, color, 1.3, 0.7 * fade);
   }
   if (health) {
-    line(dots, x - 3.4 * s, shoulder + 2.2 * s, x + 3.5 * s, shoulder + 2.2 * s, color, 1.35, 0.5 * fade);
+    fillBody(
+      dots,
+      [
+        { x: x - 5.4 * s, y: shoulder + 1.4 * s },
+        { x: x + 5.5 * s, y: shoulder + 1.5 * s },
+        { x: x + 5.8 * s, y: hem + 2.2 * s },
+        { x: x - 5.6 * s, y: hem + 2.3 * s },
+      ],
+      color,
+      x + 19,
+      Math.min(0.9, cloth + 0.04),
+      step,
+      grain,
+    );
+    line(dots, x - 5.2 * s, waist - 0.2 * s, x + 5.3 * s, waist, color, 1.35, 0.88 * fade);
+    line(dots, x - 5.4 * s, hem + 2.1 * s, x + 5.5 * s, hem + 2.2 * s, color, 1.35, 0.86 * fade);
+    stroke(
+      dots,
+      [
+        { x: headX - 3.3 * s, y: headY - 0.2 * s },
+        { x: headX - 2.6 * s, y: headY - 3.4 * s },
+        { x: headX + 2.8 * s, y: headY - 3.5 * s },
+        { x: headX + 3.4 * s, y: headY - 0.1 * s },
+      ],
+      color,
+      1.3,
+      0.94 * fade,
+    );
   }
 
   if (opts.phone) {
@@ -1430,111 +1461,82 @@ export function peerScene(width: number, height: number, kind: 'internet' | 'g4'
     return dots;
   }
   if (kind === 'servers') {
-    const counts = [11, 20, 49, 64];
+    const counts = [11, 20, 49, 64, 0];
     counts.forEach((count, index) => {
       const plaza = peerPlaza(index, width, height, height * 0.1);
-      const color = index === 0 ? OXBLOOD : INK;
+      const color = index === 0 ? OXBLOOD : index === 4 ? NAVY : INK;
       const roomW = plaza.w * 0.72;
-      const roomH = plaza.h * 0.62;
-      block(dots, plaza.x + plaza.w * 0.08, plaza.y + plaza.h * 0.78, roomW, roomH, plaza.w * 0.16, plaza.h * 0.1, color, 0.14);
-      const cols = count > 24 ? 4 : 3;
-      const rows = Math.ceil(count / cols);
-      for (let i = 0; i < count; i += 1) {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const unitW = Math.min(11 * s, (roomW - 10) / cols);
-        serverUnit(
-          dots,
-          plaza.x + plaza.w * 0.12 + col * unitW,
-          plaza.y + plaza.h * 0.7 - (row + 1) * Math.min(9 * s, (roomH - 12) / rows),
-          color,
-          Math.max(0.55, unitW / 14),
-        );
+      const roomH = plaza.h * 0.58;
+      const base = plaza.y + plaza.h * 0.78;
+      const left = plaza.x + plaza.w * 0.05;
+      block(dots, left, base, roomW, roomH, plaza.w * 0.12, plaza.h * 0.07, color, 0.12);
+      const shelves = index < 2 ? 4 : 5;
+      const cols = index === 0 ? 4 : index === 1 ? 5 : index === 2 ? 10 : 13;
+      const drawn = index === 4 ? shelves * cols : count;
+      const unitW = (roomW * 0.8) / cols;
+      const unitScale = Math.max(0.22, Math.min(0.72, unitW / 14));
+      for (let shelf = 0; shelf < shelves; shelf += 1) {
+        const shelfY = base - roomH * (0.12 + shelf * (index < 2 ? 0.2 : 0.16));
+        line(dots, left + roomW * 0.06, shelfY, left + roomW * 0.9, shelfY, color, 1.45, 0.55);
+        for (let col = 0; col < cols; col += 1) {
+          const slot = shelf * cols + col;
+          if (slot >= drawn) continue;
+          serverUnit(dots, left + roomW * 0.08 + col * unitW, shelfY - 9.4 * unitScale, color, unitScale);
+          if (index === 4) {
+            serverUnit(
+              dots,
+              left + roomW * 0.1 + col * unitW,
+              shelfY - 14.2 * unitScale,
+              color,
+              unitScale * 0.78,
+            );
+          }
+        }
       }
+      person(dots, plaza.x + plaza.w * 0.8, base + plaza.h * 0.08, Math.max(1.15, s * 1.25), {
+        reach: index < 4,
+        seated: index === 4,
+      });
     });
-    const hall = peerPlaza(4, width, height, height * 0.1);
-    block(dots, hall.x, hall.y + hall.h * 0.86, hall.w * 0.78, hall.h * 0.7, hall.w * 0.16, hall.h * 0.1, NAVY, 0.26);
-    for (let row = 0; row < 5; row += 1) {
-      for (let col = 0; col < 4; col += 1) {
-        serverUnit(dots, hall.x + 10 + col * 12 * s, hall.y + hall.h * 0.28 + row * 10 * s, NAVY, 0.72 * s);
-      }
-    }
     return dots;
   }
   for (let index = 0; index < 5; index += 1) {
     const plaza = peerPlaza(index, width, height, height * 0.12);
-    const tableY = plaza.y + plaza.h * 0.78;
-    rect(dots, plaza.x + 4, tableY, plaza.w * 0.78, plaza.h * 0.08, INK, 1.8, 0.7);
-    fillRect(dots, plaza.x + 6, tableY + 2, plaza.w * 0.76, plaza.h * 0.06, INK, 4, index, 0.1);
-    if (index === 0) {
-      for (let i = 0; i < 22; i += 1) {
-        const col = i % 6;
-        const row = Math.floor(i / 6);
-        page(dots, plaza.x + 10 + col * 12 * s, tableY - 16 * s - row * 8 * s, OXBLOOD, 0.58 * s);
+    const color = index === 0 ? OXBLOOD : index === 4 ? NAVY : INK;
+    const roomW = plaza.w * 0.72;
+    const roomH = plaza.h * 0.56;
+    const base = plaza.y + plaza.h * 0.78;
+    const left = plaza.x + plaza.w * 0.05;
+    block(dots, left, base, roomW, roomH, plaza.w * 0.12, plaza.h * 0.07, color, 0.12);
+    const shelves = 4;
+    const perShelf = index === 0 ? [8, 7, 5, 2] : index === 1 ? [12, 11, 10, 6] : index === 2 ? [13, 12, 11, 9] : index === 3 ? [14, 14, 13, 12] : [14, 14, 14, 14];
+    for (let shelf = 0; shelf < shelves; shelf += 1) {
+      const shelfY = base - roomH * (0.16 + shelf * 0.19);
+      line(dots, left + roomW * 0.06, shelfY, left + roomW * 0.9, shelfY, color, 1.45, 0.6);
+      const books = perShelf[shelf] ?? 0;
+      const bookW = (roomW * 0.78) / 14;
+      for (let book = 0; book < books; book += 1) {
+        rect(
+          dots,
+          left + roomW * 0.08 + book * bookW,
+          shelfY - roomH * 0.15,
+          bookW * 0.78,
+          roomH * 0.14,
+          color,
+          1.3,
+          0.84,
+        );
       }
-    } else if (index === 1) {
-      for (let pile = 0; pile < 4; pile += 1) {
-        for (let i = 0; i < 8; i += 1) {
-          page(
-            dots,
-            plaza.x + 12 + pile * 16 * s + (hash(i + pile) - 0.5) * 3,
-            tableY - 14 * s - i * 3.2 * s,
-            INK,
-            0.62 * s,
-          );
-        }
-      }
-    } else if (index === 2) {
-      block(dots, plaza.x + 8, tableY, plaza.w * 0.62, plaza.h * 0.42, plaza.w * 0.12, plaza.h * 0.08, INK, 0.16);
-      for (let shelf = 0; shelf < 3; shelf += 1) {
-        for (let book = 0; book < 5; book += 1) {
-          rect(
-            dots,
-            plaza.x + 14 + book * 10 * s,
-            tableY - plaza.h * 0.34 + shelf * plaza.h * 0.1,
-            7 * s,
-            plaza.h * 0.08,
-            INK,
-            1.5,
-            0.86,
-          );
-        }
-      }
-    } else if (index === 3) {
-      block(dots, plaza.x + 6, tableY, plaza.w * 0.66, plaza.h * 0.5, plaza.w * 0.12, plaza.h * 0.08, MUTED, 0.18);
-      for (let shelf = 0; shelf < 4; shelf += 1) {
-        line(dots, plaza.x + 12, tableY - plaza.h * 0.42 + shelf * plaza.h * 0.1, plaza.x + plaza.w * 0.62, tableY - plaza.h * 0.42 + shelf * plaza.h * 0.1, MUTED, 1.6, 0.7);
-        for (let book = 0; book < 6; book += 1) {
-          rect(
-            dots,
-            plaza.x + 14 + book * 9 * s,
-            tableY - plaza.h * 0.4 + shelf * plaza.h * 0.1,
-            6.5 * s,
-            plaza.h * 0.08,
-            MUTED,
-            1.5,
-            0.8,
-          );
-        }
-      }
-    } else {
-      block(dots, plaza.x + 4, tableY + 4, plaza.w * 0.7, plaza.h * 0.58, plaza.w * 0.14, plaza.h * 0.1, NAVY, 0.22);
-      for (let shelf = 0; shelf < 4; shelf += 1) {
-        for (let book = 0; book < 7; book += 1) {
-          rect(
-            dots,
-            plaza.x + 12 + book * 8 * s,
-            tableY - plaza.h * 0.46 + shelf * plaza.h * 0.1,
-            6 * s,
-            plaza.h * 0.08,
-            NAVY,
-            1.5,
-            0.82,
-          );
-        }
-      }
-      person(dots, plaza.x + plaza.w * 0.28, tableY + plaza.h * 0.16, Math.max(1.3, s * 1.4), { reach: true });
     }
+    if (index === 4) {
+      for (let row = 0; row < 3; row += 1) {
+        rect(dots, left + roomW * 0.12, base - roomH * (0.08 + row * 0.045), roomW * 0.62, roomH * 0.03, color, 1.2, 0.7);
+      }
+    }
+    person(dots, plaza.x + plaza.w * 0.8, base + plaza.h * 0.08, Math.max(1.15, s * 1.25), {
+      seated: index > 1,
+      reach: true,
+    });
   }
   return dots;
 }
@@ -1652,208 +1654,253 @@ function phoneScan(dots: Dot[], x: number, y: number, w: number, h: number) {
 
 export function useCaseArt(width: number, height: number, kind: 'nuru' | 'chilecompra' | 'mbaza'): Dot[] {
   const dots: Dot[] = [];
-  const figure = Math.max(3.2, Math.min(width, height) / 108);
+  const figure = Math.max(3.4, Math.min(width, height) / 96);
+  const u = Math.min(width, height) / 420;
   if (kind === 'nuru') {
-    const horizon = height * 0.26;
-    line(dots, width * 0.03, horizon, width * 0.97, horizon, INK, 2, 0.42);
+    const horizon = height * 0.22;
+    line(dots, width * 0.02, horizon, width * 0.98, horizon, INK, 2, 0.4);
     fillPoly(
       dots,
       [
         { x: width * 0.02, y: horizon },
         { x: width * 0.98, y: horizon },
-        { x: width * 0.98, y: height * 0.94 },
-        { x: width * 0.02, y: height * 0.95 },
+        { x: width * 0.98, y: height * 0.96 },
+        { x: width * 0.02, y: height * 0.97 },
       ],
       SAGE,
-      7,
+      6,
       5,
-      0.08,
+      0.1,
     );
-    house(dots, width * 0.14, height * 0.28, 1.45, true);
-    house(dots, width * 0.28, height * 0.3, 1.05, false);
-    tree(dots, width * 0.42, height * 0.28, 1.05);
-    tree(dots, width * 0.9, height * 0.3, 0.92);
-    line(dots, width * 0.04, height * 0.34, width * 0.5, height * 0.33, INK, 1.6, 0.45);
+    house(dots, width * 0.12, height * 0.2, 2.3 * u, true);
+    house(dots, width * 0.28, height * 0.22, 1.7 * u, false);
+    house(dots, width * 0.42, height * 0.21, 1.35 * u, false);
+    tree(dots, width * 0.54, height * 0.22, 1.35 * u);
+    tree(dots, width * 0.66, height * 0.23, 1.1 * u);
+    for (let post = 0; post < 7; post += 1) {
+      const x = width * (0.04 + post * 0.08);
+      line(dots, x, height * 0.28, x, height * 0.34, INK, 1.6, 0.7);
+    }
+    line(dots, width * 0.04, height * 0.3, width * 0.54, height * 0.3, INK, 1.6, 0.62);
 
-    for (let row = 0; row < 6; row += 1) {
-      const t = row / 5;
-      const y = height * (0.36 + t * 0.078);
-      const left = width * (0.05 + t * 0.025);
-      const right = width * (0.68 - t * 0.03);
-      line(dots, left, y, right, y + height * 0.01, SAGE, 1.8, 0.5);
-      const plants = 5 + Math.floor(row / 2);
+    for (let row = 0; row < 4; row += 1) {
+      const t = row / 3;
+      const y = height * (0.4 + t * 0.11);
+      const left = width * (0.04 + t * 0.015);
+      const right = width * (0.68 - t * 0.015);
+      line(dots, left, y, right, y + height * 0.006, SAGE, 1.7, 0.5);
+      const plants = 5;
       for (let i = 0; i < plants; i += 1) {
         const x = left + ((i + 0.5) / plants) * (right - left);
-        plant(dots, x, y + height * 0.012, 0.62 + t * 0.28, row === 4 && i === 3);
+        plant(dots, x, y + height * 0.008, (0.62 + t * 0.16) * u, row === 2 && i === 2);
       }
     }
 
     const path = [
-      { x: width * 0.34, y: height * 0.5 },
-      { x: width * 0.46, y: height * 0.5 },
-      { x: width * 0.52, y: height * 0.92 },
-      { x: width * 0.28, y: height * 0.92 },
+      { x: width * 0.3, y: height * 0.52 },
+      { x: width * 0.42, y: height * 0.52 },
+      { x: width * 0.5, y: height * 0.94 },
+      { x: width * 0.24, y: height * 0.94 },
     ];
-    fillPoly(dots, path, INK, 3.2, 9, 0.1);
-    stroke(dots, path, INK, 1.7, 0.45);
+    fillPoly(dots, path, INK, 3, 9, 0.12);
+    stroke(dots, path, INK, 1.7, 0.5);
 
-    leaf(dots, width * 0.5, height * 0.62, 1.85, true, 0.2);
-    person(dots, width * 0.36, height * 0.86, figure * 1.22, {
+    leaf(dots, width * 0.46, height * 0.66, 2.4 * u, true, 0.15);
+    person(dots, width * 0.34, height * 0.88, figure * 1.15, {
       role: 'farmer',
       phone: true,
       lit: true,
       reach: true,
     });
-    person(dots, width * 0.58, height * 0.8, figure * 0.92, { role: 'farmer', seated: true, reach: true });
-    rect(dots, width * 0.62, height * 0.78, width * 0.08, height * 0.05, INK, 1.6, 0.86);
-    fillRect(dots, width * 0.624, height * 0.784, width * 0.072, height * 0.042, SAGE, 2.2, 4, 0.28);
-    leaf(dots, width * 0.64, height * 0.79, 0.55, true, -0.3);
-    leaf(dots, width * 0.67, height * 0.792, 0.5, false, 0.4);
+    person(dots, width * 0.58, height * 0.9, figure * 0.95, { role: 'farmer', reach: true });
+    rect(dots, width * 0.62, height * 0.84, width * 0.1, height * 0.06, INK, 1.6, 0.88);
+    fillRect(dots, width * 0.626, height * 0.846, width * 0.088, height * 0.048, SAGE, 2.2, 4, 0.3);
+    leaf(dots, width * 0.65, height * 0.85, 0.7 * u, true, -0.3);
+    leaf(dots, width * 0.69, height * 0.852, 0.62 * u, false, 0.35);
 
-    phoneScan(dots, width * 0.74, height * 0.12, width * 0.22, height * 0.52);
-    line(dots, width * 0.76, height * 0.7, width * 0.94, height * 0.7, MUTED, 1.7, 0.7);
-    ellipse(dots, width * 0.85, height * 0.76, width * 0.035, height * 0.028, MUTED, 1.6, 0.8);
-    line(dots, width * 0.82, height * 0.73, width * 0.88, height * 0.79, OXBLOOD, 1.8, 0.92);
-    line(dots, width * 0.88, height * 0.73, width * 0.82, height * 0.79, OXBLOOD, 1.8, 0.92);
+    phoneScan(dots, width * 0.74, height * 0.28, width * 0.22, height * 0.46);
+    line(dots, width * 0.76, height * 0.8, width * 0.94, height * 0.8, MUTED, 1.7, 0.7);
+    ellipse(dots, width * 0.85, height * 0.86, width * 0.032, height * 0.024, MUTED, 1.6, 0.8);
+    line(dots, width * 0.82, height * 0.83, width * 0.88, height * 0.89, OXBLOOD, 1.8, 0.92);
+    line(dots, width * 0.88, height * 0.83, width * 0.82, height * 0.89, OXBLOOD, 1.8, 0.92);
     return dots;
   }
   if (kind === 'chilecompra') {
     const room = [
-      { x: width * 0.04, y: height * 0.08 },
-      { x: width * 0.78, y: height * 0.06 },
-      { x: width * 0.96, y: height * 0.18 },
-      { x: width * 0.96, y: height * 0.92 },
-      { x: width * 0.04, y: height * 0.94 },
+      { x: width * 0.03, y: height * 0.05 },
+      { x: width * 0.97, y: height * 0.05 },
+      { x: width * 0.97, y: height * 0.95 },
+      { x: width * 0.03, y: height * 0.95 },
     ];
-    fillPoly(dots, room, INK, 7, 7, 0.05);
+    fillPoly(dots, room, INK, 6.5, 7, 0.05);
     stroke(dots, [...room, room[0]], INK, 2, 0.9);
-    const floor = [
-      { x: width * 0.04, y: height * 0.6 },
-      { x: width * 0.78, y: height * 0.56 },
-      { x: width * 0.96, y: height * 0.68 },
-      { x: width * 0.96, y: height * 0.92 },
-      { x: width * 0.04, y: height * 0.94 },
-    ];
-    fillPoly(dots, floor, INK, 6.5, 3, 0.06);
-    stroke(dots, floor, INK, 1.8, 0.55);
+    fillPoly(
+      dots,
+      [
+        { x: width * 0.03, y: height * 0.62 },
+        { x: width * 0.97, y: height * 0.62 },
+        { x: width * 0.97, y: height * 0.95 },
+        { x: width * 0.03, y: height * 0.95 },
+      ],
+      INK,
+      6,
+      3,
+      0.07,
+    );
 
-    rect(dots, width * 0.08, height * 0.12, width * 0.2, height * 0.2, INK, 1.8, 0.86);
-    line(dots, width * 0.18, height * 0.12, width * 0.18, height * 0.32, INK, 1.7, 0.7);
-    line(dots, width * 0.08, height * 0.22, width * 0.28, height * 0.22, INK, 1.7, 0.7);
-    fillRect(dots, width * 0.085, height * 0.125, width * 0.19, height * 0.19, BRASS, 4.5, 2, 0.12);
+    rect(dots, width * 0.06, height * 0.1, width * 0.18, height * 0.22, INK, 1.8, 0.88);
+    line(dots, width * 0.15, height * 0.1, width * 0.15, height * 0.32, INK, 1.7, 0.72);
+    line(dots, width * 0.06, height * 0.21, width * 0.24, height * 0.21, INK, 1.7, 0.72);
+    fillRect(dots, width * 0.066, height * 0.106, width * 0.168, height * 0.208, BRASS, 4.2, 2, 0.14);
 
-    for (let shelf = 0; shelf < 4; shelf += 1) {
-      rect(dots, width * 0.32, height * (0.12 + shelf * 0.07), width * 0.22, height * 0.055, INK, 1.55, 0.86);
-      for (let book = 0; book < 5; book += 1) {
+    for (let shelf = 0; shelf < 5; shelf += 1) {
+      rect(dots, width * 0.28, height * (0.1 + shelf * 0.09), width * 0.28, height * 0.07, INK, 1.5, 0.88);
+      for (let book = 0; book < 7; book += 1) {
         rect(
           dots,
-          width * 0.328 + book * width * 0.04,
-          height * (0.126 + shelf * 0.07),
-          width * 0.032,
-          height * 0.044,
+          width * 0.29 + book * width * 0.036,
+          height * (0.108 + shelf * 0.09),
+          width * 0.03,
+          height * 0.054,
           INK,
-          1.4,
-          0.7,
+          1.35,
+          0.74,
         );
       }
     }
 
-    block(dots, width * 0.58, height * 0.5, width * 0.14, height * 0.34, width * 0.035, height * 0.028, INK, 0.2);
-    for (let drawer = 0; drawer < 4; drawer += 1) {
-      rect(dots, width * 0.595, height * (0.2 + drawer * 0.07), width * 0.11, height * 0.055, INK, 1.5, 0.82);
-      line(dots, width * 0.63, height * (0.226 + drawer * 0.07), width * 0.67, height * (0.226 + drawer * 0.07), INK, 1.5, 0.7);
+    block(dots, width * 0.6, height * 0.52, width * 0.16, height * 0.4, width * 0.03, height * 0.024, INK, 0.2);
+    for (let drawer = 0; drawer < 5; drawer += 1) {
+      rect(dots, width * 0.615, height * (0.14 + drawer * 0.07), width * 0.13, height * 0.055, INK, 1.5, 0.84);
+      line(dots, width * 0.66, height * (0.166 + drawer * 0.07), width * 0.7, height * (0.166 + drawer * 0.07), INK, 1.5, 0.72);
     }
 
-    rect(dots, width * 0.08, height * 0.56, width * 0.36, height * 0.04, INK, 1.8, 0.92);
-    fillRect(dots, width * 0.085, height * 0.564, width * 0.35, height * 0.032, INK, 4.2, 4, 0.14);
-    line(dots, width * 0.1, height * 0.6, width * 0.1, height * 0.7, INK, 1.6, 0.78);
-    line(dots, width * 0.4, height * 0.6, width * 0.4, height * 0.7, INK, 1.6, 0.78);
-    block(dots, width * 0.3, height * 0.54, width * 0.1, height * 0.12, width * 0.025, height * 0.02, NAVY, 0.3);
-    rect(dots, width * 0.31, height * 0.4, width * 0.09, height * 0.1, NAVY, 1.6, 0.9);
-    fillRect(dots, width * 0.314, height * 0.406, width * 0.082, height * 0.088, NAVY, 2.4, 6, 0.28);
-    line(dots, width * 0.34, height * 0.5, width * 0.37, height * 0.54, NAVY, 1.6, 0.8);
-    person(dots, width * 0.2, height * 0.62, figure * 1.08, { role: 'clerk', seated: true, reach: true });
-    page(dots, width * 0.12, height * 0.5, INK, 0.9);
-    page(dots, width * 0.18, height * 0.505, INK, 0.86);
+    rect(dots, width * 0.06, height * 0.58, width * 0.42, height * 0.045, INK, 1.8, 0.94);
+    fillRect(dots, width * 0.066, height * 0.586, width * 0.408, height * 0.034, INK, 4, 4, 0.16);
+    line(dots, width * 0.09, height * 0.625, width * 0.09, height * 0.74, INK, 1.6, 0.8);
+    line(dots, width * 0.44, height * 0.625, width * 0.44, height * 0.74, INK, 1.6, 0.8);
+    rect(dots, width * 0.3, height * 0.42, width * 0.12, height * 0.14, NAVY, 1.6, 0.92);
+    fillRect(dots, width * 0.306, height * 0.428, width * 0.108, height * 0.124, NAVY, 2.3, 6, 0.3);
+    line(dots, width * 0.34, height * 0.56, width * 0.38, height * 0.58, NAVY, 1.6, 0.82);
+    person(dots, width * 0.18, height * 0.7, figure * 1.05, { role: 'clerk', seated: true, reach: true });
+    page(dots, width * 0.1, height * 0.52, INK, 1.05 * u);
+    page(dots, width * 0.18, height * 0.525, INK, 1 * u);
+    page(dots, width * 0.25, height * 0.53, INK, 0.95 * u);
 
-    for (let i = 0; i < 5; i += 1) {
-      const flagged = i === 2;
-      const y = height * (0.14 + i * 0.1);
-      rect(dots, width * 0.74, y, width * 0.18, height * 0.08, flagged ? OXBLOOD : INK, 1.7, flagged ? 0.96 : 0.7);
-      fillRect(dots, width * 0.745, y + 3, width * 0.17, height * 0.07, flagged ? OXBLOOD : INK, 4.2, i, flagged ? 0.32 : 0.1);
+    rect(dots, width * 0.52, height * 0.58, width * 0.28, height * 0.04, INK, 1.7, 0.9);
+    line(dots, width * 0.54, height * 0.62, width * 0.54, height * 0.74, INK, 1.5, 0.75);
+    line(dots, width * 0.76, height * 0.62, width * 0.76, height * 0.74, INK, 1.5, 0.75);
+    person(dots, width * 0.64, height * 0.7, figure * 0.98, { role: 'clerk', seated: true, reach: true });
+
+    for (let i = 0; i < 6; i += 1) {
+      const flagged = i === 3;
+      const y = height * (0.1 + i * 0.12);
+      rect(dots, width * 0.8, y, width * 0.14, height * 0.09, flagged ? OXBLOOD : INK, 1.6, flagged ? 0.96 : 0.72);
+      fillRect(dots, width * 0.806, y + 3, width * 0.128, height * 0.078, flagged ? OXBLOOD : INK, 4, i, flagged ? 0.34 : 0.1);
       if (flagged) {
-        line(dots, width * 0.86, y + height * 0.025, width * 0.88, y + height * 0.05, OXBLOOD, 2, 0.96);
-        line(dots, width * 0.88, y + height * 0.05, width * 0.91, y + height * 0.018, OXBLOOD, 2, 0.96);
+        line(dots, width * 0.88, y + height * 0.03, width * 0.9, y + height * 0.055, OXBLOOD, 2, 0.96);
+        line(dots, width * 0.9, y + height * 0.055, width * 0.925, y + height * 0.022, OXBLOOD, 2, 0.96);
       }
     }
-    person(dots, width * 0.7, height * 0.84, figure * 1.12, { role: 'clerk', reach: true });
-    page(dots, width * 0.76, height * 0.62, OXBLOOD, 1.45);
-    line(dots, width * 0.82, height * 0.66, width * 0.845, height * 0.69, OXBLOOD, 2, 0.96);
-    line(dots, width * 0.845, height * 0.69, width * 0.89, height * 0.64, OXBLOOD, 2, 0.96);
-    line(dots, width * 0.4, height * 0.46, width * 0.4, height * 0.12, SAGE, 1.6, 0.7);
-    line(dots, width * 0.4, height * 0.12, width * 0.52, height * 0.12, SAGE, 1.6, 0.7);
+    person(dots, width * 0.84, height * 0.9, figure * 1.08, { role: 'clerk', reach: true });
+    page(dots, width * 0.78, height * 0.7, OXBLOOD, 1.35 * u);
+    line(dots, width * 0.84, height * 0.74, width * 0.86, height * 0.77, OXBLOOD, 2, 0.96);
+    line(dots, width * 0.86, height * 0.77, width * 0.9, height * 0.72, OXBLOOD, 2, 0.96);
     return dots;
   }
 
   const clinic = [
-    { x: width * 0.04, y: height * 0.08 },
-    { x: width * 0.72, y: height * 0.06 },
-    { x: width * 0.9, y: height * 0.18 },
-    { x: width * 0.9, y: height * 0.92 },
-    { x: width * 0.04, y: height * 0.94 },
+    { x: width * 0.03, y: height * 0.05 },
+    { x: width * 0.97, y: height * 0.05 },
+    { x: width * 0.97, y: height * 0.95 },
+    { x: width * 0.03, y: height * 0.95 },
   ];
-  fillPoly(dots, clinic, INK, 7, 9, 0.05);
+  fillPoly(dots, clinic, INK, 6.5, 9, 0.05);
   stroke(dots, [...clinic, clinic[0]], INK, 2, 0.9);
-  const floor = [
-    { x: width * 0.04, y: height * 0.58 },
-    { x: width * 0.72, y: height * 0.54 },
-    { x: width * 0.9, y: height * 0.66 },
-    { x: width * 0.9, y: height * 0.92 },
-    { x: width * 0.04, y: height * 0.94 },
-  ];
-  fillPoly(dots, floor, INK, 6.5, 4, 0.06);
-  rect(dots, width * 0.08, height * 0.12, width * 0.16, height * 0.16, INK, 1.8, 0.84);
-  line(dots, width * 0.16, height * 0.12, width * 0.16, height * 0.28, INK, 1.7, 0.7);
-  line(dots, width * 0.08, height * 0.2, width * 0.24, height * 0.2, INK, 1.7, 0.7);
+  fillPoly(
+    dots,
+    [
+      { x: width * 0.03, y: height * 0.58 },
+      { x: width * 0.97, y: height * 0.58 },
+      { x: width * 0.97, y: height * 0.95 },
+      { x: width * 0.03, y: height * 0.95 },
+    ],
+    INK,
+    6,
+    4,
+    0.07,
+  );
+  rect(dots, width * 0.05, height * 0.09, width * 0.14, height * 0.18, INK, 1.8, 0.86);
+  line(dots, width * 0.12, height * 0.09, width * 0.12, height * 0.27, INK, 1.7, 0.72);
+  line(dots, width * 0.05, height * 0.18, width * 0.19, height * 0.18, INK, 1.7, 0.72);
+  fillRect(dots, width * 0.056, height * 0.096, width * 0.128, height * 0.168, BRASS, 4.2, 3, 0.12);
 
-  rect(dots, width * 0.28, height * 0.12, width * 0.18, height * 0.22, INK, 1.6, 0.84);
-  for (let shelf = 0; shelf < 3; shelf += 1) {
-    line(dots, width * 0.29, height * (0.18 + shelf * 0.05), width * 0.45, height * (0.18 + shelf * 0.05), INK, 1.5, 0.7);
-    rect(dots, width * 0.3, height * (0.145 + shelf * 0.05), width * 0.03, height * 0.03, SAGE, 1.4, 0.8);
-    rect(dots, width * 0.35, height * (0.145 + shelf * 0.05), width * 0.03, height * 0.03, INK, 1.4, 0.7);
-    rect(dots, width * 0.4, height * (0.145 + shelf * 0.05), width * 0.03, height * 0.03, OXBLOOD, 1.4, 0.75);
+  rect(dots, width * 0.22, height * 0.09, width * 0.2, height * 0.26, INK, 1.6, 0.86);
+  for (let shelf = 0; shelf < 4; shelf += 1) {
+    line(dots, width * 0.23, height * (0.145 + shelf * 0.05), width * 0.41, height * (0.145 + shelf * 0.05), INK, 1.5, 0.72);
+    rect(dots, width * 0.235, height * (0.112 + shelf * 0.05), width * 0.032, height * 0.03, SAGE, 1.3, 0.82);
+    rect(dots, width * 0.275, height * (0.112 + shelf * 0.05), width * 0.032, height * 0.03, INK, 1.3, 0.72);
+    rect(dots, width * 0.315, height * (0.112 + shelf * 0.05), width * 0.032, height * 0.03, OXBLOOD, 1.3, 0.78);
+    rect(dots, width * 0.355, height * (0.112 + shelf * 0.05), width * 0.028, height * 0.03, SAGE, 1.3, 0.7);
   }
 
-  const bed = [
-    { x: width * 0.08, y: height * 0.52 },
-    { x: width * 0.3, y: height * 0.5 },
-    { x: width * 0.32, y: height * 0.58 },
-    { x: width * 0.08, y: height * 0.6 },
-  ];
-  fillPoly(dots, bed, INK, 2.2, 11, 0.16);
-  stroke(dots, [...bed, bed[0]], INK, 1.7, 0.9);
-  rect(dots, width * 0.09, height * 0.46, width * 0.08, height * 0.06, INK, 1.5, 0.8);
-  person(dots, width * 0.2, height * 0.54, figure * 0.88, { seated: true });
+  rect(dots, width * 0.45, height * 0.09, width * 0.16, height * 0.16, INK, 1.5, 0.84);
+  line(dots, width * 0.47, height * 0.13, width * 0.59, height * 0.13, INK, 1.4, 0.7);
+  line(dots, width * 0.47, height * 0.17, width * 0.57, height * 0.17, INK, 1.4, 0.62);
+  line(dots, width * 0.47, height * 0.21, width * 0.55, height * 0.21, OXBLOOD, 1.4, 0.8);
 
-  person(dots, width * 0.42, height * 0.84, figure * 1.2, {
+  const bed = [
+    { x: width * 0.05, y: height * 0.46 },
+    { x: width * 0.32, y: height * 0.44 },
+    { x: width * 0.34, y: height * 0.56 },
+    { x: width * 0.05, y: height * 0.58 },
+  ];
+  fillPoly(dots, bed, INK, 2.1, 11, 0.18);
+  stroke(dots, [...bed, bed[0]], INK, 1.7, 0.92);
+  rect(dots, width * 0.06, height * 0.4, width * 0.08, height * 0.055, INK, 1.5, 0.82);
+  line(dots, width * 0.05, height * 0.58, width * 0.05, height * 0.66, INK, 1.5, 0.8);
+  line(dots, width * 0.32, height * 0.56, width * 0.32, height * 0.64, INK, 1.5, 0.8);
+  person(dots, width * 0.18, height * 0.5, figure * 0.82, { seated: true });
+  line(dots, width * 0.36, height * 0.34, width * 0.36, height * 0.62, INK, 1.6, 0.86);
+  line(dots, width * 0.34, height * 0.34, width * 0.4, height * 0.34, INK, 1.6, 0.86);
+  rect(dots, width * 0.375, height * 0.35, width * 0.035, height * 0.07, SAGE, 1.3, 0.8);
+  line(dots, width * 0.39, height * 0.42, width * 0.28, height * 0.5, SAGE, 1.3, 0.7);
+
+  rect(dots, width * 0.42, height * 0.5, width * 0.12, height * 0.04, INK, 1.5, 0.86);
+  rect(dots, width * 0.43, height * 0.54, width * 0.1, height * 0.08, INK, 1.4, 0.78);
+  line(dots, width * 0.44, height * 0.62, width * 0.44, height * 0.68, INK, 1.4, 0.75);
+  line(dots, width * 0.52, height * 0.62, width * 0.52, height * 0.68, INK, 1.4, 0.75);
+  rect(dots, width * 0.445, height * 0.46, width * 0.04, height * 0.035, SAGE, 1.2, 0.8);
+  rect(dots, width * 0.495, height * 0.462, width * 0.03, height * 0.032, OXBLOOD, 1.2, 0.78);
+
+  rect(dots, width * 0.05, height * 0.72, width * 0.22, height * 0.035, INK, 1.5, 0.86);
+  line(dots, width * 0.07, height * 0.755, width * 0.07, height * 0.84, INK, 1.4, 0.75);
+  line(dots, width * 0.25, height * 0.755, width * 0.25, height * 0.84, INK, 1.4, 0.75);
+  person(dots, width * 0.12, height * 0.84, figure * 0.78, { seated: true });
+  person(dots, width * 0.24, height * 0.86, figure * 0.74, { seated: true });
+
+  person(dots, width * 0.4, height * 0.9, figure * 1.22, {
     role: 'health',
     phone: true,
     lit: true,
     listen: true,
   });
-  person(dots, width * 0.58, height * 0.86, figure * 0.98, { seated: true, reach: true });
+  rect(dots, width * 0.5, height * 0.7, width * 0.14, height * 0.032, INK, 1.5, 0.86);
+  person(dots, width * 0.58, height * 0.86, figure * 0.98, { role: 'health', seated: true, reach: true });
+  page(dots, width * 0.52, height * 0.64, INK, 0.85 * u);
 
-  rect(dots, width * 0.62, height * 0.16, width * 0.24, height * 0.42, NAVY, 1.8, 0.92);
-  fillRect(dots, width * 0.628, height * 0.17, width * 0.224, height * 0.4, NAVY, 5.5, 8, 0.1);
-  ellipse(dots, width * 0.68, height * 0.24, width * 0.028, height * 0.022, NAVY, 1.6, 0.9);
-  line(dots, width * 0.72, height * 0.23, width * 0.82, height * 0.23, NAVY, 1.7, 0.75);
-  line(dots, width * 0.72, height * 0.27, width * 0.8, height * 0.27, NAVY, 1.7, 0.65);
-  ellipse(dots, width * 0.8, height * 0.36, width * 0.028, height * 0.022, OXBLOOD, 1.6, 0.9);
-  line(dots, width * 0.66, height * 0.35, width * 0.76, height * 0.35, OXBLOOD, 1.7, 0.75);
-  line(dots, width * 0.66, height * 0.39, width * 0.74, height * 0.39, OXBLOOD, 1.7, 0.65);
-  line(dots, width * 0.66, height * 0.48, width * 0.82, height * 0.48, NAVY, 1.6, 0.55);
-  mast(dots, width * 0.94, height * 0.78, height * 0.42);
-  line(dots, width * 0.94, height * 0.38, width * 0.86, height * 0.28, SAGE, 1.7, 0.8);
+  rect(dots, width * 0.66, height * 0.1, width * 0.28, height * 0.42, NAVY, 1.8, 0.94);
+  fillRect(dots, width * 0.668, height * 0.11, width * 0.264, height * 0.4, NAVY, 5, 8, 0.12);
+  ellipse(dots, width * 0.71, height * 0.18, width * 0.024, height * 0.018, NAVY, 1.6, 0.92);
+  line(dots, width * 0.75, height * 0.17, width * 0.9, height * 0.17, NAVY, 1.7, 0.78);
+  line(dots, width * 0.75, height * 0.21, width * 0.88, height * 0.21, NAVY, 1.7, 0.68);
+  ellipse(dots, width * 0.88, height * 0.3, width * 0.024, height * 0.018, OXBLOOD, 1.6, 0.92);
+  line(dots, width * 0.69, height * 0.29, width * 0.84, height * 0.29, OXBLOOD, 1.7, 0.78);
+  line(dots, width * 0.69, height * 0.33, width * 0.82, height * 0.33, OXBLOOD, 1.7, 0.68);
+  line(dots, width * 0.69, height * 0.4, width * 0.9, height * 0.4, NAVY, 1.6, 0.58);
+  line(dots, width * 0.69, height * 0.44, width * 0.86, height * 0.44, NAVY, 1.6, 0.5);
+  mast(dots, width * 0.9, height * 0.9, height * 0.26);
+  line(dots, width * 0.9, height * 0.66, width * 0.94, height * 0.6, SAGE, 1.7, 0.82);
   return dots;
 }
 
