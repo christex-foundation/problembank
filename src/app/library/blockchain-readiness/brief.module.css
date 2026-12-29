@@ -868,9 +868,7 @@
 }
 
 .investChart li > p:last-child {
-  grid-column: 1 / -1;
-  color: var(--ink-soft);
-  font-size: 0.95rem;
+  grid-column: auto;
 }
 
 .euroFigure {

@@ -106,8 +106,8 @@ export function InstitutionsChapter() {
                   return (
                     <li key={item.acronym} id={`institution-${item.acronym}`}>
                       <p className={s.instCode}>{item.acronym}</p>
-                      <h3>{item.fullName || item.acronym}</h3>
-                      <p>{firstLine(item.role)}</p>
+                      <h3>{item.fullName || firstLine(item.role)}</h3>
+                      {item.fullName && <p>{firstLine(item.role)}</p>}
                     </li>
                   );
                 })}
@@ -130,22 +130,6 @@ export function PartnersChapter() {
   return (
     <>
       <Reveal>
-        <div className={s.bubbleRow} aria-hidden="true">
-          {dollars.map((partner) => {
-            const amount = moneyAmount(partner.investment) ?? 0;
-            const size = 56 + Math.round((amount / usdMax) * 88);
-            return (
-              <div key={partner.partner} className={s.bubble} data-scope={partner.scope}>
-                <i style={{ width: size, height: size }} />
-                <strong>{partner.investment}</strong>
-                <span>{partner.partner}</span>
-              </div>
-            );
-          })}
-        </div>
-      </Reveal>
-
-      <Reveal delay={60}>
         <figure className={s.investChart}>
           <figcaption>US dollar investments, drawn to the same scale</figcaption>
           <ul>
@@ -303,7 +287,7 @@ export function ActionsChapter() {
               <h3>{phase.title}</h3>
               <ol>
                 {phase.actions.map((action) => (
-                  <li key={action.num}>
+                  <li key={action.num} id={`action-${Number(action.num)}`}>
                     <p className={s.actionNum}>{action.num}</p>
                     <h4>{action.title}</h4>
                   </li>
@@ -343,8 +327,6 @@ export function ActionsChapter() {
 }
 
 export function ArchiveChapter() {
-  const totalRefs = r.references.reduce((sum, group) => sum + group.items.length, 0);
-
   return (
     <>
       <section id="references" className={s.archiveBlock} aria-labelledby="references-title">
