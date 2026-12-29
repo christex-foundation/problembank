@@ -6,7 +6,7 @@ import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { ReportIndex, GapExplorer, PilotChecklist } from './Controls';
 import { ProgressCompare, Roadmap } from './Explorers';
-import { InstitutionsChapter, LegalChapter, PartnersChapter } from './Chapters';
+import { HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt, UseCaseArt } from './Figures';
 import { Story } from './Story';
@@ -222,15 +222,7 @@ export default function BlockchainReadinessPage() {
             title="Sierra Leone’s blockchain history"
             intro={r.blockchainHistory.intro}
           >
-            <ol className={s.timeline}>
-              {r.blockchainHistory.milestones.map((item) => (
-                <li key={`${item.date}-${item.title}`}>
-                  <span className={s.timelineDate}>{item.date}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.detail}</p>
-                </li>
-              ))}
-            </ol>
+            <HistoryChapter />
           </BriefSection>
 
           {/* ─── Section 08 · Critical Gaps Blocking Execution (PDF p. 12–13) ─── */}
