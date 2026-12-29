@@ -28,6 +28,10 @@ function moneyAmount(investment: string) {
   return match ? Number(match[1]) : null;
 }
 
+function firstLine(text: string) {
+  return text.split(/(?<=\.)\s/)[0];
+}
+
 export function LegalChapter() {
   return (
     <>
@@ -102,8 +106,8 @@ export function InstitutionsChapter() {
                   return (
                     <li key={item.acronym} id={`institution-${item.acronym}`}>
                       <p className={s.instCode}>{item.acronym}</p>
-                      <h3>{item.fullName || item.role}</h3>
-                      {item.fullName && <p>{item.role}</p>}
+                      <h3>{item.fullName || item.acronym}</h3>
+                      <p>{firstLine(item.role)}</p>
                     </li>
                   );
                 })}
@@ -112,9 +116,7 @@ export function InstitutionsChapter() {
           ))}
         </div>
       </Reveal>
-      <div className={s.noteLine}>
-        <p className="font-serif">{r.institutions.closingObservation}</p>
-      </div>
+      <p className={s.takeaway}>A clearer role map is still missing.</p>
     </>
   );
 }

@@ -202,7 +202,6 @@ export default function BlockchainReadinessPage() {
           <BriefSection
             id="institutions"
             title="Institutions and delivery"
-            intro={r.institutions.intro}
           >
             <InstitutionsChapter />
           </BriefSection>

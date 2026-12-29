@@ -1231,6 +1231,12 @@
   margin: 0;
 }
 
+.takeaway {
+  margin-top: 22px;
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+
 .fullBrief {
   margin-top: 22px;
 }
