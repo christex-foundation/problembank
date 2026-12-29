@@ -420,26 +420,33 @@
 
 .ready-cues {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 14px;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 10px;
 }
 
 .ready-cues button {
-  min-height: 28px;
+  width: 7px;
+  height: 7px;
+  min-height: 7px;
   padding: 0;
   border: 0;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
+  border-radius: 50%;
+  background: var(--line);
   cursor: pointer;
 }
 
 .ready-cues button.is-on,
 .ready-cues button:hover,
 .ready-cues button:focus-visible {
-  color: var(--accent);
+  background: var(--accent);
+}
+
+.ready-levels {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 300;
 }
 
 .ready-tabs {

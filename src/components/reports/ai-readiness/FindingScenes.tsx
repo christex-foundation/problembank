@@ -69,16 +69,16 @@ function ScrollFinding({
         {intro}
       </div>
       <div className="ready-pic">
-        <div className="ready-cues" aria-hidden="true">
+        <div className="ready-cues">
           {cues.map((cue, index) => (
             <button
               key={cue.id}
               type="button"
+              aria-label={cue.label}
+              aria-current={!reduced && index === active ? 'step' : undefined}
               className={!reduced && index === active ? 'is-on' : undefined}
               onClick={() => jumpTo(index)}
-            >
-              {cue.label}
-            </button>
+            />
           ))}
         </div>
         <div className="ready-pic-frame">
@@ -383,14 +383,14 @@ export function UseCasesFinding() {
     statement: item.summary,
     note: `Based on ${item.basedOn}. ${item.lesson}`,
     extra: (
-      <ul className="ready-figure-list" data-requirements={item.id}>
-        {(Object.keys(item.requirements) as PillarId[]).map((pillar) => (
-          <li key={pillar}>
-            <span>{aiReadinessReport.framework.pillars.find((entry) => entry.id === pillar)?.name ?? pillar}</span>
-            <strong>{item.requirements[pillar]}</strong>
-          </li>
-        ))}
-      </ul>
+      <p className="ready-levels" data-requirements={item.id}>
+        {(Object.keys(item.requirements) as PillarId[])
+          .map((pillar) => {
+            const name = aiReadinessReport.framework.pillars.find((entry) => entry.id === pillar)?.name ?? pillar;
+            return `${name} ${item.requirements[pillar]}`;
+          })
+          .join(' · ')}
+      </p>
     ),
   }));
 
@@ -428,16 +428,16 @@ export function RoadmapFinding() {
   return (
     <section className="ready-find ready-find-flip ready-scroll" id="roadmap" data-active-beat={reduced ? 'all' : String(active)} data-horizon={reduced ? 'all' : horizon.id}>
       <div className="ready-pic">
-        <div className="ready-cues" aria-hidden="true">
+        <div className="ready-cues">
           {horizons.map((item, index) => (
             <button
               key={item.id}
               type="button"
+              aria-label={item.title}
+              aria-current={!reduced && index === active ? 'step' : undefined}
               className={!reduced && index === active ? 'is-on' : undefined}
               onClick={() => jumpTo(index)}
-            >
-              {item.label}
-            </button>
+            />
           ))}
         </div>
         <RoadmapScene horizon={horizon.id} morph={!reduced} />

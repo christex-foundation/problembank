@@ -190,6 +190,32 @@ function inside(points: readonly Point[], x: number, y: number) {
   return hit;
 }
 
+function capsule(
+  dots: Dot[],
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  radius: number,
+  color: string,
+  a = 0.8,
+) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * radius;
+  const ny = (dx / len) * radius;
+  const body = [
+    { x: x1 + nx, y: y1 + ny },
+    { x: x2 + nx, y: y2 + ny },
+    { x: x2 - nx, y: y2 - ny },
+    { x: x1 - nx, y: y1 - ny },
+  ];
+  fillPoly(dots, body, color, Math.max(1.45, radius * 0.85), x1 * 3 + y2, a);
+  fillEllipse(dots, x1, y1, radius, radius, color, Math.max(1.4, radius * 0.75), x1 + y1, a);
+  fillEllipse(dots, x2, y2, radius * 0.92, radius * 0.92, color, Math.max(1.4, radius * 0.75), x2 + y2, a);
+}
+
 export function person(
   dots: Dot[],
   x: number,
@@ -200,62 +226,128 @@ export function person(
     phone?: boolean;
     lit?: boolean;
     seated?: boolean;
+    fade?: boolean;
   } = {},
 ) {
   const color = opts.color ?? INK;
-  const s = scale;
-  fillEllipse(dots, x, y - 14.2 * s, 3.8 * s, 4.2 * s, color, 1.45, x + y, 0.82);
-  ellipse(dots, x, y - 14.2 * s, 3.9 * s, 4.3 * s, color, 1.9, 0.94);
-  fillRect(dots, x - 4.2 * s, y - 9.6 * s, 8.4 * s, 11.2 * s, color, 2, x * 3 + y, 0.5);
-  line(dots, x - 4.4 * s, y - 8.6 * s, x + 4.4 * s, y - 8.6 * s, color, 1.9, 0.9);
-  line(dots, x, y - 9.2 * s, x, y + 1.6 * s, color, 1.9, 0.94);
+  const fade = opts.fade ? 0.38 : 1;
+  const s = Math.max(0.55, scale);
+  const lean = (hash(x * 0.17 + y * 0.31) - 0.5) * 1.1 * s;
+  const headY = y - (opts.seated ? 16.5 : 22.4) * s;
+  fillEllipse(dots, x + lean * 0.3, headY, 3.5 * s, 4.1 * s, color, Math.max(1.35, 1.15 * s), x + y, 0.88 * fade);
+  fillEllipse(dots, x + lean * 0.3 + 0.8 * s, headY - 0.4 * s, 2.2 * s, 2.4 * s, color, Math.max(1.3, 1.05 * s), x, 0.55 * fade);
+  ellipse(dots, x + lean * 0.3, headY, 3.6 * s, 4.2 * s, color, 1.7, 0.94 * fade);
+  capsule(dots, x, headY + 3.6 * s, x + lean * 0.2, y - (opts.seated ? 12.4 : 17.6) * s, 1.15 * s, color, 0.86 * fade);
+
+  const torso = [
+    { x: x - 5.6 * s + lean, y: y - (opts.seated ? 12.2 : 17.4) * s },
+    { x: x + 5.8 * s + lean, y: y - (opts.seated ? 12 : 17.2) * s },
+    { x: x + 4.3 * s, y: y - (opts.seated ? 4.2 : 7.2) * s },
+    { x: x - 4.1 * s, y: y - (opts.seated ? 4.4 : 7.4) * s },
+  ];
+  fillPoly(dots, torso, color, Math.max(1.5, 1.25 * s), x * 5 + y, 0.78 * fade);
+  fillPoly(
+    dots,
+    [
+      { x: x + 1.2 * s, y: y - (opts.seated ? 11.6 : 16.6) * s },
+      { x: x + 5.2 * s + lean, y: y - (opts.seated ? 11.4 : 16.4) * s },
+      { x: x + 3.8 * s, y: y - (opts.seated ? 4.6 : 7.6) * s },
+      { x: x + 1.4 * s, y: y - (opts.seated ? 4.8 : 7.8) * s },
+    ],
+    color,
+    Math.max(1.45, 1.2 * s),
+    x + 9,
+    0.42 * fade,
+  );
+  stroke(dots, [...torso, torso[0]], color, 1.7, 0.9 * fade);
+
   if (opts.seated) {
-    line(dots, x, y - 4.4 * s, x - 8 * s, y - 1.4 * s, color, 1.9, 0.9);
-    line(dots, x, y - 4.4 * s, x + 8.2 * s, y - 2.6 * s, color, 1.9, 0.9);
-    line(dots, x, y + 1.6 * s, x - 7 * s, y + 8.6 * s, color, 1.9, 0.9);
-    line(dots, x, y + 1.6 * s, x + 7.2 * s, y + 8.6 * s, color, 1.9, 0.9);
+    capsule(dots, x - 4.6 * s, y - 11.2 * s, x - 8.4 * s, y - 6.2 * s, 1.35 * s, color, 0.82 * fade);
+    capsule(dots, x + 4.8 * s, y - 11 * s, x + 8.6 * s, y - 5.4 * s, 1.35 * s, color, 0.82 * fade);
+    capsule(dots, x - 2.2 * s, y - 4.6 * s, x - 7.4 * s, y + 1.2 * s, 1.55 * s, color, 0.84 * fade);
+    capsule(dots, x + 2.4 * s, y - 4.4 * s, x + 7.6 * s, y + 1.4 * s, 1.55 * s, color, 0.84 * fade);
+    fillEllipse(dots, x - 7.6 * s, y + 2.2 * s, 2.1 * s, 1.2 * s, color, 1.4, x, 0.8 * fade);
+    fillEllipse(dots, x + 7.8 * s, y + 2.4 * s, 2.1 * s, 1.2 * s, color, 1.4, y, 0.8 * fade);
   } else {
-    line(dots, x, y - 5.8 * s, x - 7.2 * s, y + 1.8 * s, color, 1.9, 0.9);
-    line(dots, x, y - 5.8 * s, x + 7.4 * s, y + (opts.phone ? -3.2 : 1.6) * s, color, 1.9, 0.9);
-    line(dots, x, y + 1.6 * s, x - 4.6 * s, y + 13.4 * s, color, 1.9, 0.9);
-    line(dots, x, y + 1.6 * s, x + 4.8 * s, y + 13.4 * s, color, 1.9, 0.9);
+    capsule(dots, x - 4.8 * s + lean, y - 15.6 * s, x - 7.6 * s, y - 7.2 * s, 1.35 * s, color, 0.84 * fade);
+    const handX = x + (opts.phone ? 8.4 : 7.4) * s;
+    const handY = y - (opts.phone ? 16.8 : 7.4) * s;
+    capsule(dots, x + 5 * s + lean, y - 15.4 * s, handX, handY, 1.35 * s, color, 0.84 * fade);
+    capsule(dots, x - 2.3 * s, y - 7.2 * s, x - 3.6 * s, y - 0.4 * s, 1.6 * s, color, 0.86 * fade);
+    capsule(dots, x + 2.5 * s, y - 7.1 * s, x + 4.2 * s, y - 0.2 * s, 1.6 * s, color, 0.86 * fade);
+    fillEllipse(dots, x - 3.8 * s, y + 0.6 * s, 2.3 * s, 1.15 * s, color, 1.35, x, 0.84 * fade);
+    fillEllipse(dots, x + 4.4 * s, y + 0.7 * s, 2.3 * s, 1.15 * s, color, 1.35, y, 0.84 * fade);
   }
+
   if (opts.phone) {
-    const px = x + 7.6 * s;
-    const py = y - 8.4 * s;
-    rect(dots, px, py, 4.6 * s, 7.8 * s, opts.lit ? OXBLOOD : MUTED, 1.6, opts.lit ? 0.96 : 0.5);
-    fillRect(dots, px + 0.5 * s, py + 0.6 * s, 3.6 * s, 6.4 * s, opts.lit ? OXBLOOD : MUTED, 1.7 * s, px, opts.lit ? 0.62 : 0.18);
+    const px = x + 8.2 * s;
+    const py = y - 20.4 * s;
+    const phone = opts.lit ? OXBLOOD : MUTED;
+    rect(dots, px, py, 5.2 * s, 8.6 * s, phone, 1.5, opts.lit ? 0.96 : 0.55);
+    fillRect(dots, px + 0.4 * s, py + 0.5 * s, 4.4 * s, 7.2 * s, phone, Math.max(1.5, 1.3 * s), px, opts.lit ? 0.7 : 0.2);
   }
 }
 
 function house(dots: Dot[], x: number, y: number, s: number, lit: boolean) {
-  const color = lit ? BRASS : MUTED;
-  const a = lit ? 0.94 : 0.42;
-  const roof = [
-    { x: x - 11 * s, y },
-    { x, y: y - 10 * s },
-    { x: x + 11 * s, y },
+  const wall = lit ? BRASS : MUTED;
+  const a = lit ? 0.94 : 0.5;
+  const front = [
+    { x: x - 12 * s, y: y - 1 * s },
+    { x: x + 8 * s, y: y - 1 * s },
+    { x: x + 8 * s, y: y + 13 * s },
+    { x: x - 12 * s, y: y + 13 * s },
   ];
-  fillPoly(dots, roof, color, 2.4 * s, x + y, lit ? 0.34 : 0.12);
-  stroke(dots, roof, color, 1.9, a);
-  rect(dots, x - 9 * s, y, 18 * s, 12 * s, color, 1.9, a);
-  fillRect(dots, x - 8.4 * s, y + 0.4 * s, 16.8 * s, 11.2 * s, color, 2.6 * s, x + y, lit ? 0.32 : 0.1);
-  rect(dots, x - 2.4 * s, y + 4 * s, 4.8 * s, 5.2 * s, color, 1.6, lit ? 0.96 : 0.34);
-  if (lit) fillRect(dots, x - 2 * s, y + 4.4 * s, 4 * s, 4.4 * s, BRASS, 1.8 * s, x, 0.45);
+  const side = [
+    { x: x + 8 * s, y: y - 1 * s },
+    { x: x + 15 * s, y: y - 5 * s },
+    { x: x + 15 * s, y: y + 9 * s },
+    { x: x + 8 * s, y: y + 13 * s },
+  ];
+  const roof = [
+    { x: x - 14 * s, y: y - 1 * s },
+    { x: x - 2 * s, y: y - 12 * s },
+    { x: x + 10 * s, y: y - 1 * s },
+  ];
+  const roofSide = [
+    { x: x - 2 * s, y: y - 12 * s },
+    { x: x + 10 * s, y: y - 1 * s },
+    { x: x + 16 * s, y: y - 5 * s },
+    { x: x + 5 * s, y: y - 15 * s },
+  ];
+  fillPoly(dots, front, wall, Math.max(1.8, 1.7 * s), x + y, lit ? 0.34 : 0.12);
+  fillPoly(dots, side, wall, Math.max(1.8, 1.7 * s), x + 4, lit ? 0.46 : 0.18);
+  fillPoly(dots, roof, wall, Math.max(1.7, 1.6 * s), y, lit ? 0.4 : 0.14);
+  fillPoly(dots, roofSide, wall, Math.max(1.7, 1.6 * s), x, lit ? 0.5 : 0.16);
+  stroke(dots, [...front, front[0]], wall, 1.6, a);
+  stroke(dots, side, wall, 1.6, a);
+  stroke(dots, roof, wall, 1.6, a);
+  stroke(dots, roofSide, wall, 1.6, a * 0.9);
+  rect(dots, x - 4.2 * s, y + 5.2 * s, 4.6 * s, 7.4 * s, wall, 1.5, a);
+  rect(dots, x - 10 * s, y + 2.2 * s, 4.2 * s, 4.2 * s, lit ? BRASS : MUTED, 1.5, a);
+  if (lit) fillRect(dots, x - 9.6 * s, y + 2.6 * s, 3.4 * s, 3.4 * s, BRASS, Math.max(1.5, 1.3 * s), x, 0.62);
+  rect(dots, x + 1.2 * s, y + 2.4 * s, 4.4 * s, 4.2 * s, wall, 1.5, a);
 }
 
 function mast(dots: Dot[], x: number, y: number, h: number) {
-  line(dots, x, y, x, y - h, INK, 2, 0.94);
-  line(dots, x - 16, y, x + 16, y, INK, 2, 0.9);
-  for (let i = 1; i <= 5; i += 1) {
-    const yy = y - (h * i) / 6;
-    const w = 14 - i * 1.5;
-    line(dots, x - w, yy, x + w, yy, INK, 2, 0.84);
-    line(dots, x - w, yy, x, yy - h / 9, INK, 2.1, 0.72);
-    line(dots, x + w, yy, x, yy - h / 9, INK, 2.1, 0.72);
+  const base = 18;
+  fillRect(dots, x - base, y - 4, base * 2, 6, INK, 2.2, x, 0.28);
+  line(dots, x - base, y, x + base, y, INK, 1.7, 0.92);
+  line(dots, x - 7, y, x - 2.2, y - h, INK, 1.7, 0.94);
+  line(dots, x + 7, y, x + 2.2, y - h, INK, 1.7, 0.94);
+  const steps = Math.max(5, Math.round(h / 16));
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / (steps + 1);
+    const yy = y - h * t;
+    const w = 7 - t * 4.4;
+    line(dots, x - w, yy, x + w, yy, INK, 1.6, 0.88);
+    line(dots, x - w, yy, x + w, yy - h / (steps + 2), INK, 1.7, 0.7);
+    line(dots, x + w, yy, x - w, yy - h / (steps + 2), INK, 1.7, 0.7);
   }
-  line(dots, x, y - h, x - 13, y - h + 16, SAGE, 2, 0.92);
-  line(dots, x, y - h, x + 13, y - h + 16, SAGE, 2, 0.92);
+  fillEllipse(dots, x - 8, y - h + 8, 5.5, 3.2, SAGE, 1.6, x, 0.45);
+  fillEllipse(dots, x + 8, y - h + 8, 5.5, 3.2, SAGE, 1.6, y, 0.45);
+  ellipse(dots, x - 8, y - h + 8, 5.6, 3.3, SAGE, 1.6, 0.92);
+  ellipse(dots, x + 8, y - h + 8, 5.6, 3.3, SAGE, 1.6, 0.92);
+  line(dots, x, y - h, x, y - h - 10, INK, 1.6, 0.9);
 }
 
 function priceTag(dots: Dot[], x: number, y: number, s: number) {
@@ -350,25 +442,98 @@ export function peopleFieldArt(width: number, height: number, count: number): Do
   return dots;
 }
 
+function stakeholderMark(dots: Dot[], id: string, x: number, y: number, s: number) {
+  if (id === 'government') {
+    const hall = [
+      { x: x - 16 * s, y: y - 4 * s },
+      { x: x + 16 * s, y: y - 4 * s },
+      { x: x + 16 * s, y: y + 12 * s },
+      { x: x - 16 * s, y: y + 12 * s },
+    ];
+    fillPoly(dots, hall, INK, 2.1 * s, x, 0.2);
+    stroke(dots, [...hall, hall[0]], INK, 1.6, 0.92);
+    const roof = [
+      { x: x - 18 * s, y: y - 4 * s },
+      { x, y: y - 14 * s },
+      { x: x + 18 * s, y: y - 4 * s },
+    ];
+    fillPoly(dots, roof, INK, 2 * s, y, 0.28);
+    stroke(dots, roof, INK, 1.6, 0.92);
+    for (let i = 0; i < 3; i += 1) {
+      rect(dots, x - 12 * s + i * 9 * s, y, 4 * s, 8 * s, INK, 1.5, 0.86);
+    }
+    return;
+  }
+  if (id === 'telecoms') {
+    mast(dots, x, y + 14 * s, 28 * s);
+    house(dots, x + 18 * s, y + 6 * s, 0.72 * s, true);
+    return;
+  }
+  if (id === 'universities') {
+    const left = [
+      { x: x - 16 * s, y: y - 8 * s },
+      { x: x - 1 * s, y: y - 4 * s },
+      { x: x - 1 * s, y: y + 10 * s },
+      { x: x - 16 * s, y: y + 6 * s },
+    ];
+    const right = [
+      { x: x + 1 * s, y: y - 4 * s },
+      { x: x + 16 * s, y: y - 8 * s },
+      { x: x + 16 * s, y: y + 6 * s },
+      { x: x + 1 * s, y: y + 10 * s },
+    ];
+    fillPoly(dots, left, SAGE, 2 * s, x, 0.28);
+    fillPoly(dots, right, SAGE, 2 * s, y, 0.22);
+    stroke(dots, [...left, left[0]], INK, 1.6, 0.9);
+    stroke(dots, [...right, right[0]], INK, 1.6, 0.9);
+    line(dots, x, y - 4 * s, x, y + 10 * s, INK, 1.6, 0.9);
+    return;
+  }
+  if (id === 'civic') {
+    rect(dots, x - 16 * s, y - 2 * s, 32 * s, 14 * s, NAVY, 1.6, 0.9);
+    fillRect(dots, x - 15 * s, y - 1 * s, 30 * s, 12 * s, NAVY, 2.2 * s, x, 0.16);
+    const awning = [
+      { x: x - 18 * s, y: y - 2 * s },
+      { x: x + 18 * s, y: y - 2 * s },
+      { x: x + 14 * s, y: y - 10 * s },
+      { x: x - 14 * s, y: y - 10 * s },
+    ];
+    fillPoly(dots, awning, NAVY, 2 * s, y, 0.3);
+    stroke(dots, [...awning, awning[0]], NAVY, 1.6, 0.92);
+    rect(dots, x - 4 * s, y + 4 * s, 8 * s, 8 * s, NAVY, 1.5, 0.88);
+    return;
+  }
+  rect(dots, x - 14 * s, y + 2 * s, 28 * s, 8 * s, OXBLOOD, 1.6, 0.9);
+  fillRect(dots, x - 13 * s, y + 3 * s, 26 * s, 6 * s, OXBLOOD, 2.2 * s, x, 0.18);
+  page(dots, x - 8 * s, y - 10 * s, OXBLOOD, 0.7 * s);
+  page(dots, x + 1 * s, y - 11 * s, INK, 0.7 * s);
+}
+
+function gatherStakeholders(dots: Dot[], width: number, height: number, spots: ReadonlyArray<{ id: string; x: number; y: number }>) {
+  const scale = Math.max(1.15, Math.min(width, height) / 380);
+  spots.forEach((spot) => {
+    const x = spot.x * width;
+    const y = spot.y * height;
+    stakeholderMark(dots, spot.id, x, y - 16 * scale, scale);
+    person(dots, x - 16 * scale, y + 18 * scale, 1.15 * scale, { color: INK });
+    person(dots, x + 2 * scale, y + 20 * scale, 1.2 * scale, { color: INK, seated: spot.id === 'partners' });
+    person(dots, x + 18 * scale, y + 18 * scale, 1.1 * scale, { color: INK });
+  });
+}
+
 export function mapScene(width: number, height: number, count = 3400): Dot[] {
   const dots: Dot[] = [];
   const points = sampleSierraLeone(width, height, count);
   for (const [index, point] of points.entries()) {
     push(dots, point.x, point.y, INK, 0.84, 1.15 + hash(index) * 0.2);
   }
-  const groups = [
-    { x: 0.13, y: 0.26 },
-    { x: 0.87, y: 0.24 },
-    { x: 0.14, y: 0.76 },
-    { x: 0.86, y: 0.74 },
-    { x: 0.5, y: 0.9 },
-  ];
-  const scale = Math.max(0.85, Math.min(width, height) / 480);
-  groups.forEach((group) => {
-    for (let i = 0; i < 5; i += 1) {
-      person(dots, group.x * width + (i - 2) * 18 * scale, group.y * height, 1.05 * scale, { color: INK });
-    }
-  });
+  gatherStakeholders(dots, width, height, [
+    { id: 'government', x: 0.13, y: 0.2 },
+    { id: 'telecoms', x: 0.86, y: 0.18 },
+    { id: 'universities', x: 0.14, y: 0.7 },
+    { id: 'civic', x: 0.86, y: 0.68 },
+    { id: 'partners', x: 0.5, y: 0.86 },
+  ]);
   return dots;
 }
 
@@ -388,33 +553,42 @@ function crowdSlot(width: number, height: number, index: number) {
 export function usageCrowd(width: number, height: number, stage = 2): Dot[] {
   const dots: Dot[] = [];
   const s = unit(width, height);
-  mast(dots, width * 0.5, height * 0.24, height * 0.16);
+  mast(dots, width * 0.5, height * 0.22, height * 0.16);
 
   if (stage >= 0) {
     for (let ring = 1; ring <= 3; ring += 1) {
-      ellipse(dots, width * 0.5, height * 0.1, width * 0.12 * ring, height * 0.04 * ring, SAGE, 2.4, 0.34 + ring * 0.12);
+      ellipse(dots, width * 0.5, height * 0.08, width * 0.1 * ring, height * 0.035 * ring, SAGE, 2.1, 0.4 + ring * 0.12);
     }
+    line(dots, width * 0.78, height * 0.06, width * 0.9, height * 0.16, OXBLOOD, 2, 0.92);
+    line(dots, width * 0.9, height * 0.06, width * 0.78, height * 0.16, OXBLOOD, 2, 0.92);
+    ellipse(dots, width * 0.84, height * 0.11, width * 0.07, height * 0.045, OXBLOOD, 1.8, 0.35);
   }
 
-  const scale = Math.min(width, height) / 460;
+  const scale = Math.min(width / 10, height / 12) / 28;
   for (let i = 0; i < 100; i += 1) {
     const slot = crowdSlot(width, height, i);
     const covered = i < 82;
     const powered = i < 36;
     const online = i < 25;
-    if (stage >= 1) house(dots, slot.x, slot.y + slot.cellH * 0.18, scale * 0.62, powered);
-    person(dots, slot.x, slot.y, scale * 0.92, {
-      color: covered && stage >= 0 ? INK : MUTED,
+    if (stage >= 1) house(dots, slot.x + slot.cellW * 0.22, slot.y - slot.cellH * 0.08, Math.max(0.55, scale * 0.7), powered);
+    person(dots, slot.x - slot.cellW * 0.12, slot.y, Math.max(0.7, scale), {
+      color: stage >= 0 && !covered ? MUTED : INK,
       phone: stage >= 2,
       lit: stage >= 2 && online,
+      fade: stage >= 0 && !covered,
     });
-    if (stage >= 0 && covered) push(dots, slot.x, slot.y - slot.cellH * 0.42, SAGE, 0.55, 1.1);
+    if (stage >= 0 && covered) {
+      fillEllipse(dots, slot.x, slot.y - slot.cellH * 0.46, 2.4, 2.4, SAGE, 1.4, i, 0.8);
+    }
   }
 
   if (stage >= 2) {
-    priceTag(dots, width * 0.04, height * 0.9, s);
-    line(dots, width * 0.78, height * 0.08, width * 0.94, height * 0.2, OXBLOOD, 2.1, 0.9);
-    line(dots, width * 0.88, height * 0.06, width * 0.8, height * 0.22, OXBLOOD, 2.1, 0.9);
+    priceTag(dots, width * 0.03, height * 0.9, Math.max(1, s));
+    rect(dots, width * 0.16, height * 0.9, 16 * s, 26 * s, OXBLOOD, 1.6, 0.92);
+    fillRect(dots, width * 0.165, height * 0.91, 14 * s, 22 * s, OXBLOOD, 2.2, 4, 0.2);
+    house(dots, width * 0.9, height * 0.9, Math.max(0.9, s), false);
+    ellipse(dots, width * 0.9, height * 0.84, 5 * s, 6 * s, MUTED, 1.6, 0.8);
+    line(dots, width * 0.9, height * 0.9, width * 0.9, height * 0.93, MUTED, 1.6, 0.7);
   }
   return dots;
 }
@@ -443,9 +617,15 @@ function buildingShell(dots: Dot[], width: number, height: number, stage: number
     { x: (left + right) / 2, y: roof },
     { x: right + width * 0.03, y: eave },
   ];
-  fillPoly(dots, front, INK, 7.5, 11, 0.16);
-  fillPoly(dots, side, INK, 8, 19, 0.22);
-  fillPoly(dots, roofFace, INK, 6.5, 27, 0.2);
+  fillPoly(dots, front, INK, 3.4, 11, 0.2);
+  fillPoly(dots, side, INK, 3.2, 19, 0.32);
+  fillPoly(dots, roofFace, INK, 3.1, 27, 0.28);
+  for (let row = 0; row < 5; row += 1) {
+    const t = (row + 1) / 6;
+    const y = roof + (eave - roof) * t;
+    const half = ((right - left) / 2 + width * 0.03) * t;
+    line(dots, (left + right) / 2 - half, y, (left + right) / 2 + half, y, INK, 2.4, 0.45);
+  }
   stroke(dots, [...front, front[0]], INK, 2, 0.94);
   stroke(dots, side, INK, 2, 0.86);
   stroke(dots, roofFace, INK, 2, 0.94);
@@ -507,9 +687,9 @@ export function foundationPlace(width: number, height: number, stage = 0): Dot[]
   if (stage >= 3) {
     rect(dots, width * 0.24, height * 0.6, width * 0.3, 12 * s, INK, 1.9, 0.9);
     fillRect(dots, width * 0.245, height * 0.6, width * 0.29, 10 * s, INK, 5, 17, 0.16);
-    person(dots, width * 0.3, height * 0.58, 1.25 * s, { seated: true });
-    person(dots, width * 0.4, height * 0.58, 1.25 * s, { seated: true, color: OXBLOOD });
-    person(dots, width * 0.5, height * 0.58, 1.25 * s, { seated: true });
+    person(dots, width * 0.3, height * 0.6, 1.7 * s, { seated: true });
+    person(dots, width * 0.4, height * 0.6, 1.7 * s, { seated: true, color: OXBLOOD });
+    person(dots, width * 0.5, height * 0.6, 1.7 * s, { seated: true });
   }
 
   return dots;
@@ -520,7 +700,7 @@ function miniCrowd(dots: Dot[], x: number, y: number, total: number, lit: number
   for (let i = 0; i < total; i += 1) {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    person(dots, x + col * 18 * scale, y + row * 26 * scale, 0.82 * scale, {
+    person(dots, x + col * 16 * scale, y + row * 28 * scale, 1.15 * scale, {
       color: i < lit ? OXBLOOD : INK,
       phone: i < lit,
       lit: i < lit,
@@ -540,7 +720,7 @@ export function peerScene(width: number, height: number, kind: 'internet' | 'g4'
         ellipse(dots, slot * width + 36 * s, height * 0.16, 42 * s, 16 * s, SAGE, 2.1, 0.8);
         mast(dots, slot * width + 36 * s, height * 0.28, height * 0.12);
       }
-      miniCrowd(dots, slot * width, height * 0.36, 25, lit[index], Math.min(width, height) / 620);
+      miniCrowd(dots, slot * width - width * 0.015, height * 0.32, 25, lit[index], Math.min(width * 0.16, height * 0.48) / 78);
     });
     return dots;
   }
@@ -601,15 +781,18 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
       y: height * (0.8 - Math.sin(t * Math.PI) * 0.14),
     });
   }
-  stroke(dots, road, INK, 2, 0.92);
-  stroke(
-    dots,
-    road.map((point) => ({ x: point.x, y: point.y + 28 * s })),
-    INK,
-    2,
-    0.7,
-  );
-  fillRect(dots, width * 0.06, height * 0.78, width * 0.88, 22 * s, INK, 8, 6, 0.08);
+  const near = road.map((point, index) => {
+    const t = index / 64;
+    return { x: point.x, y: point.y + (18 + t * 22) * s };
+  });
+  fillPoly(dots, [...road, ...near.slice().reverse()], INK, 4.2, 6, 0.16);
+  stroke(dots, road, INK, 1.8, 0.92);
+  stroke(dots, near, INK, 1.8, 0.78);
+  for (let i = 4; i < 60; i += 6) {
+    const a = road[i];
+    const b = near[i];
+    line(dots, a.x, (a.y + b.y) / 2, a.x + 10 * s, (a.y + b.y) / 2, INK, 2, 0.45);
+  }
 
   const stations = [0.18, 0.5, 0.82];
   stations.forEach((t, label) => {
@@ -617,8 +800,8 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
     const y = height * (0.8 - Math.sin(t * Math.PI) * 0.14);
     const active = label === stage;
     if (label === 0) {
-      house(dots, x - 6, y - 52 * s, 1.7 * s, true);
-      person(dots, x + 28 * s, y - 8, 1.45 * s, { phone: true, lit: true, color: active ? OXBLOOD : INK });
+      house(dots, x - 6, y - 58 * s, 2.4 * s, true);
+      person(dots, x + 36 * s, y - 4, 2.1 * s, { phone: true, lit: true, color: active ? OXBLOOD : INK });
     } else if (label === 1) {
       const wall = [
         { x: x - 52 * s, y: y - 78 * s },
@@ -626,7 +809,7 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
         { x: x + 52 * s, y: y - 18 * s },
         { x: x - 52 * s, y: y - 18 * s },
       ];
-      fillPoly(dots, wall, active ? OXBLOOD : INK, 6, 15, 0.16);
+      fillPoly(dots, wall, active ? OXBLOOD : INK, 3.2, 15, 0.24);
       stroke(dots, [...wall, wall[0]], active ? OXBLOOD : INK, 2, 0.94);
       stroke(
         dots,
@@ -639,8 +822,8 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
         2,
         0.92,
       );
-      person(dots, x - 18 * s, y - 28 * s, 1.2 * s, { seated: true });
-      person(dots, x + 18 * s, y - 28 * s, 1.2 * s, { seated: true, color: SAGE });
+      person(dots, x - 18 * s, y - 24 * s, 1.8 * s, { seated: true });
+      person(dots, x + 18 * s, y - 24 * s, 1.8 * s, { seated: true, color: SAGE });
       page(dots, x - 12 * s, y - 70 * s, INK, s);
       page(dots, x + 8 * s, y - 68 * s, INK, s);
     } else {
@@ -650,7 +833,7 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
         { x: x + 54 * s, y: y - 28 * s },
         { x: x - 54 * s, y: y - 28 * s },
       ];
-      fillPoly(dots, hall, NAVY, 6.5, 22, 0.18);
+      fillPoly(dots, hall, NAVY, 3.3, 22, 0.26);
       stroke(dots, [...hall, hall[0]], NAVY, 2, 0.92);
       rect(dots, x - 64 * s, y - 48 * s, 18 * s, 48 * s, NAVY, 1.9, 0.92);
       rect(dots, x + 46 * s, y - 48 * s, 18 * s, 48 * s, NAVY, 1.9, 0.92);
@@ -664,7 +847,7 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
   const travelT = stations[Math.min(stage, 2)];
   const tx = width * (0.04 + travelT * 0.92);
   const ty = height * (0.8 - Math.sin(travelT * Math.PI) * 0.14);
-  person(dots, tx - 36 * s, ty + 42 * s, 1.35 * s, { color: OXBLOOD });
+  person(dots, tx - 28 * s, ty + 48 * s, 2.05 * s, { color: OXBLOOD });
   return dots;
 }
 
@@ -710,7 +893,7 @@ export function useCaseArt(width: number, height: number, kind: 'nuru' | 'chilec
       }
     }
 
-    person(dots, width * 0.5, height * 0.78, figure, { phone: true, lit: true, color: OXBLOOD });
+    person(dots, width * 0.46, height * 0.86, figure * 1.15, { phone: true, lit: true, color: OXBLOOD });
     phoneScan(dots, width * 0.7, height * 0.1, width * 0.24, height * 0.7);
 
     page(dots, width * 0.06, height * 0.8, SAGE, 1.6);
@@ -827,23 +1010,18 @@ export function closeScene(width: number, height: number): Dot[] {
   for (const [index, point] of points.entries()) {
     push(dots, point.x + ox, point.y + height * 0.02, INK, 0.84, 1.15 + hash(index) * 0.18);
   }
-  const scale = Math.min(width, height) / 480;
-  const groups = [
-    { x: 0.1, y: 0.18 },
-    { x: 0.9, y: 0.18 },
-    { x: 0.12, y: 0.52 },
-    { x: 0.88, y: 0.52 },
-    { x: 0.5, y: 0.62 },
-  ];
-  groups.forEach((group) => {
-    for (let i = 0; i < 5; i += 1) {
-      person(dots, group.x * width + (i - 2) * 16 * scale, group.y * height, 0.95 * scale, { color: INK });
-    }
-  });
+  gatherStakeholders(dots, width, height, [
+    { id: 'government', x: 0.12, y: 0.14 },
+    { id: 'telecoms', x: 0.88, y: 0.14 },
+    { id: 'universities', x: 0.12, y: 0.46 },
+    { id: 'civic', x: 0.88, y: 0.46 },
+    { id: 'partners', x: 0.5, y: 0.64 },
+  ]);
+  const crowdScale = Math.max(0.62, Math.min(width, height) / 620);
   for (let i = 0; i < 100; i += 1) {
     const col = i % 20;
     const row = Math.floor(i / 20);
-    person(dots, width * 0.06 + col * width * 0.046, height * 0.74 + row * 22 * scale, 0.72 * scale, {
+    person(dots, width * 0.05 + col * width * 0.047, height * 0.78 + row * 26 * crowdScale, crowdScale, {
       color: i < 25 ? OXBLOOD : INK,
       phone: i < 25,
       lit: i < 25,

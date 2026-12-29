@@ -145,11 +145,11 @@ export function peopleField(width: number, height: number, count: number): Dot[]
 }
 
 const STAKEHOLDER_MARKS = [
-  { id: 'government', label: 'MoCTI and government', short: 'MoCTI', color: OXBLOOD, x: 0.12, y: 0.16 },
-  { id: 'telecoms', label: 'Telecoms, connectivity and energy', short: 'Telecoms and energy', color: BRASS, x: 0.86, y: 0.14 },
+  { id: 'government', label: 'MoCTI and government', short: 'MoCTI', color: OXBLOOD, x: 0.13, y: 0.34 },
+  { id: 'telecoms', label: 'Telecoms, connectivity and energy', short: 'Telecoms and energy', color: BRASS, x: 0.8, y: 0.33 },
   { id: 'universities', label: 'Universities and research', short: 'Universities', color: SAGE, x: 0.14, y: 0.84 },
-  { id: 'civic', label: 'Private sector and civil society', short: 'Private sector', color: NAVY, x: 0.86, y: 0.82 },
-  { id: 'partners', label: 'Development partners', short: 'Partners', color: OXBLOOD, x: 0.5, y: 0.94 },
+  { id: 'civic', label: 'Private sector and civil society', short: 'Private sector', color: NAVY, x: 0.8, y: 0.82 },
+  { id: 'partners', label: 'Development partners', short: 'Partners', color: OXBLOOD, x: 0.68, y: 0.9 },
 ] as const;
 
 export function stakeholderLabels(width: number, height: number): MapLabel[] {
