@@ -9,4 +9,23 @@ interface UpcomingReport {
   source: string;
 }
 
-export const UPCOMING_REPORTS: UpcomingReport[] = [];
+export const UPCOMING_REPORTS: UpcomingReport[] = [
+  {
+    id: 'blockchain-readiness-policy-gap',
+    title: 'Sierra Leone Blockchain Readiness and Policy Gap Assessment',
+    summary:
+      'Where Sierra Leone stands on blockchain adoption, the legal and regulatory gaps holding it back, and what policy reforms are needed.',
+    sector: 'Infrastructure',
+    urgency: 'high',
+    source: 'Christex research',
+  },
+  {
+    id: 'sierra-leone-fintech-ecosystem',
+    title: 'State of the Sierra Leone Fintech Ecosystem Report',
+    summary:
+      'A snapshot of Sierra Leone’s fintech sector — the products, payment rails, and barriers shaping digital financial services.',
+    sector: 'Finance',
+    urgency: 'high',
+    source: 'Christex research',
+  },
+];

@@ -216,8 +216,30 @@ try {
   }
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
   assert.ok(await page.locator('a[href="/library/ai-readiness-diagnostic"]').count(), 'Published AI Readiness card is linked');
-  assert.equal(await page.locator('ul[aria-label="Upcoming reports"]').count(), 0, 'No upcoming reports remain after AI Readiness publication');
   assert.equal(await page.getByRole('heading', { name: 'AI Readiness Diagnostic' }).evaluate((el) => Boolean(el.closest('a'))), true, 'Published AI Readiness title is a link');
+  const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });
+  const upcomingList = page.locator('ul[aria-label="Upcoming reports"]');
+  assert.ok(await upcomingList.evaluate((upcoming, published) =>
+    Boolean(published.compareDocumentPosition(upcoming) & Node.DOCUMENT_POSITION_FOLLOWING),
+    await shelf.elementHandle()), 'Upcoming reports follow published reports');
+  const upcomingTitles = [
+    'Sierra Leone Blockchain Readiness and Policy Gap Assessment',
+    'State of the Sierra Leone Fintech Ecosystem Report',
+  ];
+  for (const title of upcomingTitles) {
+    const heading = upcomingList.getByRole('heading', { name: title });
+    assert.ok(await heading.isVisible(), `Upcoming report visible: ${title}`);
+    assert.equal(await heading.evaluate((el) => Boolean(el.closest('a'))), false, `Upcoming title is not a link: ${title}`);
+  }
+  assert.equal(await upcomingList.getByRole('heading', { name: 'AI Readiness Diagnostic' }).count(), 0, 'Published AI Readiness is not listed as upcoming');
+  const notifyButtons = upcomingList.getByRole('button', { name: 'Notify me when published' });
+  assert.equal(await notifyButtons.count(), upcomingTitles.length, 'Upcoming notification buttons match upcoming reports');
+  for (const [index, title] of upcomingTitles.entries()) {
+    await notifyButtons.nth(index).click();
+    const dialog = page.getByRole('dialog');
+    assert.ok((await dialog.innerText()).includes(title), `Signup modal targets ${title}`);
+    await dialog.getByRole('button', { name: 'Close notification signup' }).click();
+  }
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Library fits ${width}px`);
