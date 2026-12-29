@@ -500,7 +500,7 @@ export function composeClose(opening: PreparedScene, usage: PreparedScene): Prep
 }
 
 export function sceneLabel(id: string, step: number) {
-  if (id === '01-opening-stakeholders') return 'Sierra Leone, with five stakeholder groups around the country.';
+  if (id === '01-opening-stakeholders') return 'The finding belongs to the whole country, across government, telecoms and energy, universities, the private sector and civil society, and development partners.';
   if (id === '02-usage-gap') {
     return ['Coverage, electricity, and internet use are three different national figures.', 'About 82 percent of the population has at least 4G coverage.', 'About 36 percent of the population has electricity.', 'About 25 percent of the population uses the internet.'][step] ?? 'Usage gap.';
   }

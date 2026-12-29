@@ -38,7 +38,7 @@ const BEATS: Beat[] = [
     step: 1,
     kicker: 'The country',
     title: 'The finding belongs to the whole country.',
-    body: 'Government, telecoms and energy, universities, the private sector and civil society, and development partners all sit around this gap.',
+    body: 'Government, telecoms and energy, universities, the private sector and civil society, and development partners all have a stake in this gap.',
   },
   {
     id: 'crowd',
@@ -56,7 +56,7 @@ const BEATS: Beat[] = [
     step: 1,
     kicker: 'Coverage',
     title: '4G covers about 82 percent of the population.',
-    body: 'At least 4G covers about 82 percent of the population. Eighteen remain outside that coverage.',
+    body: 'At least 4G covers about 82 percent of the population. About 18 percent of the population remains outside 4G coverage.',
     note: 'World Bank, 2026.',
   },
   {
