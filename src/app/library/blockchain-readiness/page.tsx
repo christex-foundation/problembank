@@ -4,9 +4,9 @@ import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
-import { ReportIndex, GapExplorer, PilotChecklist } from './Controls';
+import { ReportIndex, PilotChecklist } from './Controls';
 import { ProgressCompare, Roadmap } from './Explorers';
-import { HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter } from './Chapters';
+import { GapsChapter, HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt, UseCaseArt } from './Figures';
 import { Story } from './Story';
@@ -231,12 +231,7 @@ export default function BlockchainReadinessPage() {
             title="Critical gaps blocking execution"
             intro={r.criticalGaps.intro}
           >
-            <GapExplorer />
-
-            <div className={s.callout}>
-              <span className={s.calloutLabel}>Critical legal prerequisite</span>
-              <p>{r.criticalGaps.criticalDependency}</p>
-            </div>
+            <GapsChapter />
           </BriefSection>
 
           {/* ─── Section 09 · Priority Use Cases for Near-Term Focus (PDF p. 14) ─── */}
