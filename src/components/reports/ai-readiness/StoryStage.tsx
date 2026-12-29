@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import script from '@/data/reports/ai-readiness-script.json';
 import { DotField, StaticScene, type SceneLabel } from './DotField';
 import { loadScene, sceneLabel, SCENE_IDS, type PreparedScene } from './sceneKit';
@@ -15,6 +15,12 @@ type ScriptLabel = {
 };
 
 type Beat = (typeof script.beats)[number];
+
+type LabelLayout = {
+  overlay: SceneLabel[];
+  above: string[];
+  below: string[];
+};
 
 const BEATS = script.beats;
 
@@ -36,13 +42,6 @@ const PEER_GROUPS: Record<string, string[]> = {
   afwc: ['afwc_online', 'afwc_offline', 'afwc_servers', 'afwc_papers'],
   hic: ['hic_online', 'hic_offline', 'hic_servers', 'hic_papers'],
 };
-
-function spellLabel(text: string) {
-  return text
-    .replace(/\bAFWC\b/g, 'Africa West and Central')
-    .replace(/\bHIC\b/g, 'high-income countries')
-    .replace(/\bHigh-income\b/g, 'high-income countries');
-}
 
 function toneOf(color: string): SceneLabel['tone'] {
   if (color === 'oxblood' || color === 'brass' || color === 'sage') return color;
@@ -67,56 +66,186 @@ function groupBounds(scene: PreparedScene, names: string[]) {
   return found ? { minX, minY, maxX, maxY } : null;
 }
 
-function labelsFor(beat: Beat, scene: PreparedScene | null): SceneLabel[] {
-  if (!scene) return [];
-  const labels = ('labels' in beat ? beat.labels : []) as ScriptLabel[];
-  if (beat.id === '01-opening-map') {
-    return labels.map((label) => {
-      const bounds = groupBounds(scene, [label.id]);
-      const x = bounds ? (bounds.minX + bounds.maxX) / 2 : label.x;
-      const below = bounds ? bounds.maxY + 0.028 : label.y;
-      const y = below < 0.99 ? below : bounds ? bounds.maxY + 0.01 : label.y;
-      return { text: spellLabel(label.text), x, y, tone: toneOf(label.color), align: 'center' as const };
-    });
+function scriptLabels(beat: Beat): ScriptLabel[] {
+  return ('labels' in beat ? beat.labels : []) as ScriptLabel[];
+}
+
+function outsideDrawing(label: ScriptLabel) {
+  return label.id === 'unit_key' || label.id === 'key' || label.text.includes('too many to show');
+}
+
+function layoutLabels(beat: Beat, scene: PreparedScene | null): LabelLayout {
+  const empty = { overlay: [], above: [], below: [] };
+  if (!scene) return empty;
+  const labels = scriptLabels(beat);
+  if (!labels.length) return empty;
+
+  if (beat.id === '06-foundation-data') {
+    return {
+      overlay: [],
+      above: labels.filter((label) => label.y < 0.5).map((label) => label.text),
+      below: labels.filter((label) => label.y >= 0.5).map((label) => label.text),
+    };
   }
-  if (beat.id.startsWith('02-') || beat.id.startsWith('03-') || beat.id.startsWith('04-')) {
-    const mast = groupBounds(scene, ['mast']);
-    const inactive = groupBounds(scene, ['inactive_people']);
-    return labels.map((label, index) => {
-      if (index === 0) {
+
+  const above = labels.filter((label) => outsideDrawing(label) && label.y < 0.5).map((label) => label.text);
+  const below = labels.filter((label) => outsideDrawing(label) && label.y >= 0.5).map((label) => label.text);
+  const drawn = labels.filter((label) => !outsideDrawing(label));
+
+  if (beat.id === '01-opening-map') {
+    return {
+      above,
+      below,
+      overlay: drawn.map((label) => {
+        const bounds = groupBounds(scene, [label.id]);
+        const center = bounds ? (bounds.minX + bounds.maxX) / 2 : label.x;
+        const outward = label.id === 'mocti_gov' || label.id === 'universities_research' ? -0.045 : label.id === 'telecoms_energy' || label.id === 'private_civil_society' ? 0.045 : 0;
         return {
-          text: spellLabel(label.text),
-          x: 0.16,
-          y: 0.11,
+          text: label.text,
+          x: Math.min(0.92, Math.max(0.08, center + outward)),
+          y: bounds ? bounds.maxY + 0.03 : label.y,
           tone: toneOf(label.color),
           align: 'center' as const,
         };
-      }
-      return {
-        text: spellLabel(label.text),
-        x: 0.5,
-        y: Math.min(0.985, (inactive?.maxY ?? 0.94) + 0.028),
+      }),
+    };
+  }
+
+  if (beat.id.startsWith('02-') || beat.id.startsWith('03-') || beat.id.startsWith('04-')) {
+    const inactive = groupBounds(scene, ['inactive_people']);
+    return {
+      above,
+      below,
+      overlay: drawn.map((label, index) => ({
+        text: label.text,
+        x: index === 0 ? 0.18 : 0.5,
+        y: index === 0 ? 0.04 : Math.min(1.02, (inactive?.maxY ?? 0.94) + 0.03),
         tone: toneOf(label.color),
         align: 'center' as const,
-      };
-    });
+      })),
+    };
   }
-  if (beat.id.startsWith('09-') || beat.id.startsWith('10-') || beat.id.startsWith('11-')) {
-    return labels.map((label) => {
-      if (label.id === 'unit_key') {
-        return { text: spellLabel(label.text), x: 0.5, y: 0.035, tone: toneOf(label.color), align: 'center' as const };
-      }
+
+  if (beat.id.startsWith('09-')) {
+    const placed = drawn.map((label) => {
       const bounds = groupBounds(scene, PEER_GROUPS[label.id] ?? []);
       return {
-        text: spellLabel(label.text),
+        text: label.text,
         x: bounds ? (bounds.minX + bounds.maxX) / 2 : label.x,
-        y: bounds ? Math.min(0.975, bounds.maxY + 0.055) : label.y,
+        y: bounds ? bounds.maxY + 0.035 : label.y,
+        tone: toneOf(label.color),
+        align: 'center' as const,
+        row: label.y < 0.7 ? 'top' : 'bottom',
+      };
+    });
+    const topY = Math.max(...placed.filter((label) => label.row === 'top').map((label) => label.y), 0);
+    const bottomY = Math.max(...placed.filter((label) => label.row === 'bottom').map((label) => label.y), 0);
+    return {
+      above,
+      below,
+      overlay: placed.map(({ row, ...label }) => ({ ...label, y: row === 'top' ? topY : bottomY })),
+    };
+  }
+
+  if (beat.id.startsWith('10-')) {
+    const rows = drawn.filter((label) => label.id !== 'afwc');
+    const labelX = 0.64;
+    const overlay: SceneLabel[] = rows.map((label) => {
+      const bounds = groupBounds(scene, PEER_GROUPS[label.id] ?? []);
+      return {
+        text: label.text,
+        x: labelX,
+        y: bounds ? (bounds.minY + bounds.maxY) / 2 : label.y,
+        tone: toneOf(label.color),
+        align: 'start' as const,
+      };
+    });
+    const afwc = drawn.find((label) => label.id === 'afwc');
+    if (afwc) {
+      const bounds = groupBounds(scene, PEER_GROUPS.afwc);
+      overlay.push({
+        text: afwc.text,
+        x: bounds ? (bounds.minX + bounds.maxX) / 2 : afwc.x,
+        y: bounds ? bounds.maxY + 0.05 : afwc.y,
+        tone: toneOf(afwc.color),
+        align: 'center',
+      });
+    }
+    return { above, below, overlay };
+  }
+
+  if (beat.id.startsWith('11-')) {
+    const top = drawn.filter((label) => label.id === 'sl' || label.id === 'benin');
+    const topY = Math.max(
+      ...top.map((label) => groupBounds(scene, PEER_GROUPS[label.id] ?? [])?.maxY ?? label.y),
+      0,
+    ) + 0.035;
+    const overlay: SceneLabel[] = top.map((label) => {
+      const bounds = groupBounds(scene, PEER_GROUPS[label.id] ?? []);
+      return {
+        text: label.text,
+        x: bounds ? (bounds.minX + bounds.maxX) / 2 : label.x,
+        y: topY,
         tone: toneOf(label.color),
         align: 'center' as const,
       };
     });
+    const ghana = drawn.find((label) => label.id === 'ghana');
+    if (ghana) {
+      const bounds = groupBounds(scene, PEER_GROUPS.ghana);
+      overlay.push({
+        text: ghana.text,
+        x: bounds ? (bounds.minX + bounds.maxX) / 2 : ghana.x,
+        y: bounds ? bounds.maxY + 0.03 : ghana.y,
+        tone: toneOf(ghana.color),
+        align: 'center',
+      });
+    }
+    return { above, below, overlay };
   }
-  return [];
+
+  return {
+    above,
+    below,
+    overlay: drawn.map((label) => ({
+      text: label.text,
+      x: label.x,
+      y: label.y,
+      tone: toneOf(label.color),
+      align: 'center' as const,
+    })),
+  };
+}
+
+function SceneFrame({
+  beat,
+  scene,
+  children,
+}: {
+  beat: Beat;
+  scene: PreparedScene | null;
+  children: (labels: SceneLabel[]) => ReactNode;
+}) {
+  const layout = layoutLabels(beat, scene);
+  return (
+    <div className="ready-scene-frame" data-scene={beat.id}>
+      {layout.above.length ? (
+        <div className="ready-scene-key">
+          {layout.above.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+      ) : null}
+      {children(layout.overlay)}
+      {layout.below.length ? (
+        <div className="ready-scene-key">
+          {layout.below.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function useScenes(ids: string[]) {
@@ -202,16 +331,16 @@ export function StoryStage() {
     return (
       <div className="ready-story ready-story-static">
         {BEATS.map((item, index) => {
-          const scene = scenes[item.id];
+          const scene = scenes[item.id] ?? null;
           return (
             <section key={item.id} id={sectionId(item, index)} className="ready-story-static-beat">
               <p className="ready-kicker-line">{item.kicker}</p>
               {index === 0 ? <h1 className="ready-lead">{item.title}</h1> : <h2>{item.title}</h2>}
               <p>{item.body}</p>
-              {item.note ? <p className="ready-caption">{item.note}</p> : null}
-              <div className="ready-scene-frame">
-                {scene ? <StaticScene scene={scene} label={sceneLabel(item.id)} labels={labelsFor(item, scene)} /> : null}
-              </div>
+              {item.note ? <p className="ready-source-note">{item.note}</p> : null}
+              <SceneFrame beat={item} scene={scene}>
+                {(labels) => (scene ? <StaticScene scene={scene} label={sceneLabel(item.id)} labels={labels} /> : null)}
+              </SceneFrame>
             </section>
           );
         })}
@@ -222,17 +351,11 @@ export function StoryStage() {
   return (
     <div className="ready-story">
       <div className="ready-story-pin">
-        <div className="ready-scene-frame" data-scene={beat.id}>
-          <DotField from={from} to={mix > 0 ? to : from} mix={mix} label={sceneLabel(beat.id)} labels={labelsFor(beat, from)} />
-        </div>
-        {beat.id === '01-opening-map' ? (
-          <ul className="ready-opening-legend">
-            {labelsFor(beat, from).map((label) => (
-              <li key={label.text}>{label.text}</li>
-            ))}
-          </ul>
-        ) : null}
-        {beat.note ? <p className="ready-scene-note">{beat.note}</p> : null}
+        <SceneFrame beat={beat} scene={from}>
+          {(labels) => (
+            <DotField from={from} to={mix > 0 ? to : from} mix={mix} label={sceneLabel(beat.id)} labels={labels} />
+          )}
+        </SceneFrame>
       </div>
       <div className="ready-story-track">
         {BEATS.map((item, index) => (
@@ -248,6 +371,7 @@ export function StoryStage() {
             <p className="ready-kicker-line">{item.kicker}</p>
             {index === 0 ? <h1 className="ready-lead">{item.title}</h1> : <h2>{item.title}</h2>}
             <p>{item.body}</p>
+            {item.note ? <p className="ready-source-note">{item.note}</p> : null}
           </article>
         ))}
       </div>

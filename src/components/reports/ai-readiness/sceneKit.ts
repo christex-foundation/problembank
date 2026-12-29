@@ -1,13 +1,6 @@
 import { sampleSierraLeoneOutline } from './stipple';
 import script from '@/data/reports/ai-readiness-script.json';
 
-export const PAPER = '#F4EDE0';
-export const INK = '#16130E';
-export const OXBLOOD = '#8E2F22';
-export const BRASS = '#8C6223';
-export const SAGE = '#4E5E44';
-export const CHALK = '#CFC3B0';
-
 export const SCENE_IDS = script.beats.map((beat) => beat.id);
 
 export type SceneId = (typeof SCENE_IDS)[number];
@@ -225,14 +218,26 @@ export function loadScene(id: string) {
   return pending;
 }
 
+const LABEL_PAD: Record<string, { top?: number; bottom?: number }> = {
+  '01-opening-map': { bottom: 26 },
+  '02-gap-coverage': { top: 20, bottom: 22 },
+  '03-gap-power': { top: 20, bottom: 22 },
+  '04-gap-use': { top: 20 },
+  '09-peers-internet': { bottom: 36 },
+  '10-peers-servers': { bottom: 24 },
+  '11-peers-papers': { bottom: 26 },
+};
+
 export function fitScene(scene: PreparedScene, width: number, height: number) {
   const pad = Math.max(10, Math.round(Math.min(width, height) * 0.045));
-  const bottom = scene.id === '01-opening-map' ? pad + 16 : pad;
-  const scale = Math.min((width - pad * 2) / scene.w, (height - pad - bottom) / scene.h);
+  const extra = LABEL_PAD[scene.id] ?? {};
+  const top = pad + (extra.top ?? 0);
+  const bottom = pad + (extra.bottom ?? 0);
+  const scale = Math.min((width - pad * 2) / scene.w, (height - top - bottom) / scene.h);
   return {
     scale,
     ox: (width - scene.w * scale) / 2,
-    oy: pad + (height - pad - bottom - scene.h * scale) / 2,
+    oy: top + (height - top - bottom - scene.h * scale) / 2,
   };
 }
 

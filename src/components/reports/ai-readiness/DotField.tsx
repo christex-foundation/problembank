@@ -8,7 +8,7 @@ export type SceneLabel = {
   x: number;
   y: number;
   tone?: 'ink' | 'oxblood' | 'brass' | 'sage';
-  align?: 'center';
+  align?: 'center' | 'start';
 };
 
 const POOL = 20000;
@@ -278,7 +278,7 @@ export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
         ? labels.map((item) => (
             <span
               key={item.text}
-              className={`ready-scene-label is-${item.tone ?? 'ink'}${item.align === 'center' ? ' is-center' : ''}`}
+              className={`ready-scene-label is-${item.tone ?? 'ink'}${item.align === 'center' ? ' is-center' : ''}${item.align === 'start' ? ' is-start' : ''}`}
               style={{
                 left: fit.ox + item.x * from.w * fit.scale,
                 top: fit.oy + item.y * from.h * fit.scale,
@@ -349,7 +349,7 @@ export function StaticScene({
         ? labels.map((item) => (
             <span
               key={item.text}
-              className={`ready-scene-label is-${item.tone ?? 'ink'}${item.align === 'center' ? ' is-center' : ''}`}
+              className={`ready-scene-label is-${item.tone ?? 'ink'}${item.align === 'center' ? ' is-center' : ''}${item.align === 'start' ? ' is-start' : ''}`}
               style={{
                 left: fit.ox + item.x * scene.w * fit.scale,
                 top: fit.oy + item.y * scene.h * fit.scale,

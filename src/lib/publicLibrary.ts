@@ -692,7 +692,7 @@ function buildAiReadinessStructured(): StructuredReportRecord {
 
   return {
     slug: aiReadinessReport.slug,
-    organization: 'World Bank, with the Ministry of Communications, Technology and Innovation',
+    organization: 'World Bank, with the Ministry of Communication, Technology and Innovation',
     date: aiReadinessReport.date,
     status: aiReadinessReport.status,
     headline,

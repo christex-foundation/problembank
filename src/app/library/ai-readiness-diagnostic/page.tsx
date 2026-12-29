@@ -48,7 +48,7 @@ export default function AiReadinessReportPage() {
               <h2>How this summary was made</h2>
               <p>{report.method.evidence}</p>
               <p>
-                Validated with the Ministry of Communications, Technology and Innovation on {report.method.moctiValidation}. {report.method.validationReach}
+                Validated with the Ministry of Communication, Technology and Innovation on {report.method.moctiValidation}. {report.method.validationReach}
               </p>
               <p>
                 {report.colophon.authors} prepared this diagnostic with {report.colophon.partner}.

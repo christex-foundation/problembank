@@ -652,7 +652,7 @@ function renderAiReadinessCard() {
       <div>
         <p style="margin:0 0 16px;color:#6E6A62;font-size:18px;">Extended executive summary</p>
         <h1 style="margin:0;font-size:52px;font-weight:300;letter-spacing:-0.03em;line-height:1.12;max-width:980px;font-family:Georgia,serif;">
-          4G coverage reaches approximately 82 percent of Sierra Leone’s population. Only 25 percent use the internet.
+          AI adoption is limited in Sierra Leone, but interest is growing.
         </h1>
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">

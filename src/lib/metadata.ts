@@ -63,7 +63,7 @@ export const REPORT_OG_IMAGES = {
     url: '/og/ai-readiness-diagnostic.png',
     width: 1200,
     height: 630,
-    alt: 'AI Readiness Diagnostic — World Bank assessment of Sierra Leone’s AI foundations on Problem Bank',
+    alt: 'AI Readiness Diagnostic — AI adoption is limited in Sierra Leone, but interest is growing',
     type: 'image/png',
   },
 } as const satisfies Record<string, SocialImage>;

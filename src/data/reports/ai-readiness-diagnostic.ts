@@ -86,14 +86,14 @@ export const COUNTRIES: ReadonlyArray<{ key: CountryKey; label: string; short: s
 
 export const aiReadinessReport = {
   slug: 'ai-readiness-diagnostic',
-  eyebrow: 'World Bank · Ministry of Communications, Technology and Innovation',
+  eyebrow: 'World Bank · Ministry of Communication, Technology and Innovation',
   title: 'AI Readiness Diagnostic',
   shortTitle: 'Sierra Leone AI Readiness Diagnostic',
   date: '2026',
   status: 'National diagnostic',
   pages: 117,
   lede:
-    'AI adoption in Sierra Leone is still limited, but interest in specific use cases is growing across government, academia, and the private sector. This World Bank diagnostic, prepared with MoCTI, assesses the foundations the country needs to adopt, adapt, and sustain AI.',
+    'AI adoption is limited in Sierra Leone, but interest is growing. This World Bank diagnostic, prepared with the Ministry of Communication, Technology and Innovation, assesses the foundations the country needs to adopt, adapt, and sustain AI.',
   citation: 'World Bank. 2026. Sierra Leone AI Readiness Diagnostic. © World Bank.',
   headline: [
     {
@@ -118,7 +118,7 @@ export const aiReadinessReport = {
     },
   ] as const satisfies readonly HeadlineStat[],
   method: {
-    partners: 'World Bank Group and Sierra Leone’s Ministry of Communications, Technology and Innovation',
+    partners: 'World Bank Group and Sierra Leone’s Ministry of Communication, Technology and Innovation',
     evidence:
       'Desk research on publicly available data and bills provided by MoCTI, plus structured consultations. No new quantitative data gathering was undertaken for this Report.',
     workshop: 'A one-week in-person workshop in Freetown brought together stakeholders from 40 institutions.',
@@ -515,7 +515,7 @@ export const aiReadinessReport = {
     {
       id: 'government',
       label: 'MoCTI and government',
-      named: 'Ministry of Communications, Technology and Innovation; ministries, departments, and agencies',
+      named: 'Ministry of Communication, Technology and Innovation; ministries, departments, and agencies',
       cut: 'The Report was prepared with MoCTI. Government consultations covered integrity, service delivery, and local-language access. Draft data-governance, data-protection, and digital-governance instruments are not yet enacted.',
     },
     {
@@ -545,7 +545,7 @@ export const aiReadinessReport = {
   ] as const,
   colophon: {
     authors: 'A World Bank Group team led by Hyea Won Lee and co-led by Sophia Schneidewind',
-    partner: 'Ministry of Communications, Technology and Innovation, Government of Sierra Leone',
+    partner: 'Ministry of Communication, Technology and Innovation, Government of Sierra Leone',
     disclaimer:
       'This Report was prepared to support the government of Sierra Leone as it develops a national AI strategy. It is for information only, has no binding force, and is not legal advice. Findings do not necessarily reflect the views of the World Bank’s Executive Directors or the governments they represent.',
     attribution: 'World Bank. 2026. Sierra Leone AI Readiness Diagnostic. © World Bank.',

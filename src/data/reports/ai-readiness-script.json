@@ -1,7 +1,7 @@
 {
   "version": 2,
   "report": "Sierra Leone AI Readiness Diagnostic",
-  "citation": "World Bank. 2026. Sierra Leone AI Readiness Diagnostic. Prepared with the Ministry of Communications, Technology and Innovation (MoCTI), Government of Sierra Leone. © World Bank.",
+  "citation": "World Bank. 2026. Sierra Leone AI Readiness Diagnostic. Prepared with the Ministry of Communication, Technology and Innovation (MoCTI), Government of Sierra Leone. © World Bank.",
   "palette": {
     "paper": "#F4EDE0",
     "ink": "#16130E",
@@ -15,10 +15,10 @@
     {
       "id": "01-opening-map",
       "section": "Opening",
-      "kicker": "World Bank · MoCTI · 2026",
-      "title": "4G reaches most of Sierra Leone, yet three-quarters of the country is still offline.",
-      "body": "Prepared by the World Bank with the Ministry of Communications, Technology and Innovation, this diagnostic assesses the foundations Sierra Leone needs before AI can be adopted safely at scale — and the five actor groups that share the work.",
-      "note": "Source: World Bank (2026), Sierra Leone AI Readiness Diagnostic, Executive Summary & Table 1.1.",
+      "kicker": "World Bank · 2026",
+      "title": "AI adoption is limited in Sierra Leone, but interest is growing.",
+      "body": "This diagnostic was prepared by the World Bank with the Ministry of Communication, Technology and Innovation. It assesses the foundations Sierra Leone needs to adopt, adapt, and sustain AI responsibly, and sets out short-, medium-, and long-term recommendations for the national AI strategy.",
+      "note": "Source: World Bank (2026), Executive Summary, pp. ix-x.",
       "alt": "Five Sierra Leone stakeholder groups arranged around the national map outline.",
       "scene": "data/01-opening-map.json",
       "state": "default",
@@ -31,7 +31,7 @@
       "labels": [
         {
           "id": "mocti_gov",
-          "text": "MoCTI & government",
+          "text": "Government ministries",
           "x": 0.16,
           "y": 0.365,
           "color": "ink"
@@ -70,9 +70,9 @@
       "id": "02-gap-coverage",
       "section": "The Usage Gap",
       "kicker": "Connectivity · Coverage",
-      "title": "Four in five Sierra Leoneans already live under a 4G signal.",
-      "body": "Fibre backbone links now reach about 90 percent of districts, and 1 GB of mobile data averages $0.94 — roughly a quarter of the Sub-Saharan average ($3.72). Physical network reach is no longer the main bottleneck.",
-      "note": "Source: World Bank (2026), Table 1.1 & Chapter 5 (Connectivity).",
+      "title": "About 82 percent of Sierra Leoneans already live within 4G coverage.",
+      "body": "The national fibre backbone covers about 90 percent of districts, and 1 GB of mobile data costs $0.94, roughly a quarter of the Sub-Saharan Africa average of $3.72. Network reach is not the main barrier. The bigger challenge is turning available coverage into meaningful use.",
+      "note": "Source: World Bank (2026), Executive Summary, p. xi; Chapter 5, pp. 40-42.",
       "alt": "One hundred dotted people under a telecom mast, with 82 highlighted inside the 4G coverage arc and 18 outside.",
       "scene": "data/02-gap-coverage.json",
       "state": "coverage",
@@ -97,9 +97,9 @@
       "id": "03-gap-power",
       "section": "The Usage Gap",
       "kicker": "Connectivity · Energy",
-      "title": "Without reliable power, signal cannot turn into daily use.",
-      "body": "Only 36 percent of the population has access to electricity. Mobile towers, handsets, clinics, and offices either run on costly backup generation or go dark.",
-      "note": "Source: World Bank (2026), Table 1.1 & Chapter 5 (Connectivity).",
+      "title": "Only 36 percent of people have electricity.",
+      "body": "Electricity is a basic precondition for connectivity. It powers the devices people use to access AI, the mobile towers and internet exchange points that carry AI services, and the data centres that host them.",
+      "note": "Source: World Bank (2026), Executive Summary, pp. xi, xv; Chapter 5, Box 5.1.",
       "alt": "The same one hundred people, with 36 highlighted in brass for electricity access and 64 faded.",
       "scene": "data/03-gap-power.json",
       "state": "power",
@@ -124,9 +124,9 @@
       "id": "04-gap-use",
       "section": "The Usage Gap",
       "kicker": "Connectivity · Adoption",
-      "title": "3.29 million covered adults still do not use the internet.",
-      "body": "Even the cheapest 4G handset costs SLE 300 ($14) — 66 percent of monthly income for the poorest tenth. Smartphone ownership sits at 28.5 percent, leaving three in four people offline despite nearby coverage.",
-      "note": "Source: World Bank (2026), Table 1.1 (25%), Figure 5.1 (25.1%), & Chapter 5.",
+      "title": "3.29 million adults in covered areas do not use the internet.",
+      "body": "Only 25 percent of people use the internet. The cheapest 4G phone costs SLE 300 ($14), or 66 percent of monthly income for the poorest 10 percent. Adult smartphone ownership is 28.5 percent. Key barriers are affordability, digital skills, and relevant services.",
+      "note": "Source: World Bank (2026), Executive Summary, p. xi; Chapter 5, pp. 40-41.",
       "alt": "The same one hundred people, with 25 highlighted in oxblood holding lit phones and 75 faded.",
       "scene": "data/04-gap-use.json",
       "state": "use",
@@ -137,13 +137,6 @@
           "x": 0.5,
           "y": 0.33,
           "color": "oxblood"
-        },
-        {
-          "id": "offline",
-          "text": "3.29M covered adults offline",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "ink"
         }
       ]
     },
@@ -151,44 +144,36 @@
       "id": "05-foundation-governance",
       "section": "Foundations (4Cs + R)",
       "kicker": "Responsible AI",
-      "title": "Governance laws are drafted, but none are yet in force.",
-      "body": "A Data Governance Strategy, a Data Protection Bill, and digital governance legislation are on paper, yet Sierra Leone still lacks an enacted law, a Data Protection Authority, a data classification policy, and AI procurement guardrails.",
-      "note": "Source: World Bank (2026), Chapter 3 (Responsible AI). No Table 1.1 indicators were available for this pillar.",
+      "title": "Key laws for governing AI are drafted but not yet enacted.",
+      "body": "A Data Governance Strategy, a Data Protection and Rights to Access Information Bill, and digital governance legislation are drafted but not enacted. The Data Protection Authority does not yet exist, and no policy framework governs public procurement of AI.",
+      "note": "Source: World Bank (2026), Executive Summary, p. x; Chapter 3.",
       "alt": "Scales of justice beside a bound charter book and an unsealed official stamp.",
       "scene": "data/05-foundation-governance.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "drafted",
-          "text": "Data Protection Bill: drafted, not enacted",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "oxblood"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "06-foundation-data",
       "section": "Foundations (4Cs + R)",
       "kicker": "Context · Local Data",
-      "title": "National statistics are improving, yet local-language data remains scarce.",
-      "body": "Statistical performance climbed from 46 in 2016 to 60 in 2024, while open-data openness sits at 43 against a regional average of 56. No consolidated digital library exists for Krio, Mende, or Temne — most material is scattered audio.",
-      "note": "Source: World Bank (2026), Table 1.1 & Chapter 4 (Context; ID ownership 43% in Table 1.1 / 42.6% ID4D).",
-      "alt": "Open statistical ledger books beside an audio tape reel.",
+      "title": "Locally relevant data is scarce, including AI-ready data in local languages.",
+      "body": "Sierra Leone's score on the World Bank Statistical Performance Indicators rose from 46 in 2016 to 60 in 2024, but it lags the regional average on data openness. No consolidated digital library of local-language data exists, and most local-language content is audio.",
+      "note": "Source: World Bank (2026), Executive Summary, p. xi; Chapter 1, Table 1.1; Chapter 4.",
+      "alt": "A radio presenter wearing headphones speaks into a studio microphone beside a reel-to-reel tape recorder, representing local-language audio records.",
       "scene": "data/06-foundation-data.json",
       "state": "default",
       "labels": [
         {
-          "id": "spi",
-          "text": "SPI 46 -> 60 · ODIN 43",
-          "x": 0.34,
-          "y": 0.1,
+          "id": "stats",
+          "text": "Statistical performance: 46 (2016) to 60 (2024)",
+          "x": 0.5,
+          "y": 0.045,
           "color": "sage"
         },
         {
-          "id": "audio",
-          "text": "Local languages mostly audio",
-          "x": 0.66,
+          "id": "open",
+          "text": "Open data score: 43, regional average 56",
+          "x": 0.5,
           "y": 0.96,
           "color": "brass"
         }
@@ -198,50 +183,34 @@
       "id": "07-foundation-compute",
       "section": "Foundations (4Cs + R)",
       "kicker": "Compute",
-      "title": "Domestic compute is nearly absent — eleven secure servers per million people.",
-      "body": "Sierra Leone has no domestic hyperscale cloud or high-performance computing capacity and relies on foreign hosting. Orange Sierra Leone's Bo data center, established in 2025, offers an early local foothold.",
-      "note": "Source: World Bank (2026), Table 1.1 & Chapter 6 (Compute).",
+      "title": "Sierra Leone has just 11 secure internet servers per million people.",
+      "body": "Local cloud and data centre infrastructure is limited, with no domestic hyperscale cloud and no known high-performance computing facilities. Developers mostly use foreign cloud providers. The Orange Sierra Leone Data Center in Bo, established in 2025, is designed to host government and enterprise data locally.",
+      "note": "Source: World Bank (2026), Chapter 1, Table 1.1; Chapter 6.",
       "alt": "A tall mostly empty server cabinet holding one small illuminated server unit at the bottom.",
       "scene": "data/07-foundation-compute.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "servers",
-          "text": "11 secure servers / million",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "oxblood"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "08-foundation-talent",
       "section": "Foundations (4Cs + R)",
       "kicker": "Competency",
-      "title": "Three-quarters of Sierra Leoneans are under 35, yet the AI talent pipeline is thin.",
-      "body": "Small pockets of data science and local EdTech and language start-ups are emerging, but most users cannot customize or evaluate models, and advanced AI engineering is largely absent from the domestic labour market.",
-      "note": "Source: World Bank (2026), Chapter 7 (Competency).",
+      "title": "Three-quarters of Sierra Leoneans are under 35, but AI skills are limited.",
+      "body": "The AI talent pipeline is limited and fragmented. Most AI users can interact with tools but cannot embed, customize, or evaluate them, and advanced AI engineering is largely absent from the local labour market. The young population offers a large base for building skills.",
+      "note": "Source: World Bank (2026), Executive Summary, p. xi; Chapter 7.",
       "alt": "Young Sierra Leonean learners and developers collaborating around a worktable with a laptop and notebooks.",
       "scene": "data/08-foundation-talent.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "youth",
-          "text": "~75% of population under 35",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "ink"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "09-peers-internet",
       "section": "Regional Peers",
       "kicker": "Benchmarks · Internet Use",
-      "title": "Sierra Leone trails Benin, Ghana, and its regional average in internet use.",
-      "body": "While 4G coverage is already close to neighbours, daily adoption lags Ghana nearly three-to-one and sits sixteen points behind Africa West and Central — and ChatGPT usage is just 0.001 per internet user.",
-      "note": "Source: World Bank (2026), Table 1.1. Unit key: 1 figure = 5% of population (20 per place).",
-      "alt": "Five clusters of twenty dotted people comparing internet use across Sierra Leone, Benin, Ghana, AFWC, and high-income countries.",
+      "title": "Sierra Leone trails Benin, Ghana, and the regional average in internet use.",
+      "body": "The gap extends to AI tools. Sierra Leone has just 0.001 ChatGPT users per internet user, far below Benin (0.015) and Ghana (0.019).",
+      "note": "Source: World Bank (2026), Chapter 1, Table 1.1.",
+      "alt": "Five clusters of twenty dotted people comparing internet use across Sierra Leone, Benin, Ghana, Africa West and Central, and high-income countries.",
       "scene": "data/09-peers-internet.json",
       "state": "default",
       "labels": [
@@ -268,16 +237,23 @@
         },
         {
           "id": "afwc",
-          "text": "AFWC 41%",
+          "text": "Africa West and Central 41%",
           "x": 0.34,
           "y": 0.89,
           "color": "ink"
         },
         {
           "id": "hic",
-          "text": "High-income 92%",
+          "text": "High-income countries 92%",
           "x": 0.67,
           "y": 0.89,
+          "color": "ink"
+        },
+        {
+          "id": "key",
+          "text": "Each figure = 5% of the population",
+          "x": 0.5,
+          "y": 0.04,
           "color": "ink"
         }
       ]
@@ -286,53 +262,53 @@
       "id": "10-peers-servers",
       "section": "Regional Peers",
       "kicker": "Benchmarks · Compute",
-      "title": "Local hosting sits orders of magnitude behind high-income economies.",
-      "body": "High-income countries hold 77 percent of global colocation capacity and 97 percent of top-500 supercomputing; low-income countries hold less than 0.1 percent.",
-      "note": "Source: World Bank (2026), Table 1.1 & Chapter 6. Unit key: 1 cabinet ≈ 10 secure servers per million.",
-      "alt": "Countable dotted server cabinets comparing Sierra Leone (11), Benin (20), Ghana (49), AFWC (64), and off-scale high-income countries (87,824).",
+      "title": "Sierra Leone has far fewer secure servers than its peers.",
+      "body": "The comparison counts secure internet servers per million people. Worldwide, high-income countries hold 77 percent of global colocation data centre capacity.",
+      "note": "Source: World Bank (2026), Chapter 1, Table 1.1; Chapter 6.",
+      "alt": "Rows of front-facing server cabinets: Sierra Leone 1, Benin 2, Ghana 5, Africa West and Central 6. High-income countries are shown as text only because the number is too large to draw.",
       "scene": "data/10-peers-servers.json",
       "state": "default",
       "labels": [
         {
           "id": "unit_key",
-          "text": "1 cabinet ≈ 10 secure servers / million",
+          "text": "1 cabinet = about 10 secure servers per million people",
           "x": 0.5,
-          "y": 0.06,
+          "y": 0.037,
+          "color": "ink"
+        },
+        {
+          "id": "hic",
+          "text": "High-income countries: 87,824, too many to show",
+          "x": 0.5,
+          "y": 0.105,
           "color": "ink"
         },
         {
           "id": "sl",
           "text": "Sierra Leone: 11",
-          "x": 0.17,
-          "y": 0.48,
+          "x": 0.79,
+          "y": 0.229,
           "color": "oxblood"
         },
         {
           "id": "benin",
           "text": "Benin: 20",
-          "x": 0.46,
-          "y": 0.48,
+          "x": 0.79,
+          "y": 0.403,
           "color": "ink"
         },
         {
           "id": "ghana",
           "text": "Ghana: 49",
           "x": 0.79,
-          "y": 0.48,
+          "y": 0.596,
           "color": "ink"
         },
         {
           "id": "afwc",
-          "text": "AFWC: 64",
+          "text": "Africa West and Central: 64",
           "x": 0.31,
-          "y": 0.89,
-          "color": "ink"
-        },
-        {
-          "id": "hic",
-          "text": "HIC: 87,824 (off scale)",
-          "x": 0.72,
-          "y": 0.89,
+          "y": 0.955,
           "color": "ink"
         }
       ]
@@ -341,53 +317,53 @@
       "id": "11-peers-papers",
       "section": "Regional Peers",
       "kicker": "Benchmarks · Research",
-      "title": "Published AI research is sparse: 22 papers in twenty-five years.",
-      "body": "Over the same 2000–2024 span, Benin produced nearly six times as many AI publications and Ghana more than forty times as many, reflecting how small Sierra Leone's research ecosystem remains.",
-      "note": "Source: World Bank (2026), Table 1.1 (2000–2024). Unit key: 1 volume ≈ 50 publications.",
-      "alt": "Countable dotted bound journal volumes comparing Sierra Leone (22), Benin (128), Ghana (973), and off-scale AFWC and high-income totals.",
+      "title": "Sierra Leone produced 22 AI research publications from 2000 to 2024.",
+      "body": "The report reads Sierra Leone's low output, far behind Benin and Ghana, as a sign of a limited AI skills base.",
+      "note": "Source: World Bank (2026), Chapter 1, Table 1.1.",
+      "alt": "Front-facing books: Sierra Leone 1, Benin 3, Ghana 19. Africa West and Central and high-income countries are shown as text only because the numbers are too large to draw.",
       "scene": "data/11-peers-papers.json",
       "state": "default",
       "labels": [
         {
-          "id": "unit_key",
-          "text": "1 volume ≈ 50 AI publications (2000–2024)",
-          "x": 0.5,
-          "y": 0.06,
-          "color": "ink"
-        },
-        {
           "id": "sl",
           "text": "Sierra Leone: 22",
-          "x": 0.15,
-          "y": 0.5,
+          "x": 0.137,
+          "y": 0.205,
           "color": "oxblood"
         },
         {
           "id": "benin",
           "text": "Benin: 128",
-          "x": 0.4,
-          "y": 0.5,
+          "x": 0.665,
+          "y": 0.205,
+          "color": "ink"
+        },
+        {
+          "id": "unit_key",
+          "text": "1 book = about 50 AI publications, 2000-2024",
+          "x": 0.5,
+          "y": 0.29,
           "color": "ink"
         },
         {
           "id": "ghana",
           "text": "Ghana: 973",
-          "x": 0.75,
-          "y": 0.5,
+          "x": 0.5,
+          "y": 0.525,
           "color": "ink"
         },
         {
           "id": "afwc",
-          "text": "AFWC: 7,171 (off scale)",
-          "x": 0.3,
-          "y": 0.92,
+          "text": "Africa West and Central: 7,171, too many to show",
+          "x": 0.5,
+          "y": 0.885,
           "color": "ink"
         },
         {
           "id": "hic",
-          "text": "HIC: 1.25M (off scale)",
-          "x": 0.7,
-          "y": 0.92,
+          "text": "High-income countries: 1.25 million, too many to show",
+          "x": 0.5,
+          "y": 0.95,
           "color": "ink"
         }
       ]
@@ -396,181 +372,109 @@
       "id": "12-pathway-adopt",
       "section": "Pathways (3A)",
       "kicker": "Pathway 01 · Adopt",
-      "title": "Start with Adopt: deploy proven tools that run on today's phones.",
-      "body": "Off-the-shelf AI delivers the fastest return at the lowest cost, needing only basic connectivity, affordable devices, and digital skills — like the WhatsApp chatbot already aiding Sierra Leone's overstretched primary teachers (42 students per teacher).",
-      "note": "Source: World Bank (2026), 3A Framework & Local Demand section.",
+      "title": "Adopt: start with off-the-shelf AI tools.",
+      "body": "The report recommends focusing on adoption, which offers quick wins. Existing AI tools need only basic connectivity and basic skills. In a 2025 study, teachers in Sierra Leone used an AI chatbot on WhatsApp and rated its answers as more relevant, helpful, and correct than web-search results.",
+      "note": "Source: World Bank (2026), Executive Summary, p. ix; Chapter 1, p. 3; Chapter 2.",
       "alt": "A Sierra Leonean teacher at a desk using a ready smartphone and laptop under a solar lamp.",
       "scene": "data/12-pathway-adopt.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "adopt",
-          "text": "Adopt: off-the-shelf tools",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "oxblood"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "13-pathway-adapt",
       "section": "Pathways (3A)",
       "kicker": "Pathway 02 · Adapt",
-      "title": "Grow into Adapt: tailor existing models to Krio, local data, and public services.",
-      "body": "As power, data sharing, and applied skills mature, local teams can fine-tune models for Sierra Leonean languages and ministry workflows — where the highest development value sits.",
-      "note": "Source: World Bank (2026), 3A Framework.",
+      "title": "Adapt: tailor existing AI models to local needs.",
+      "body": "As digital foundations strengthen, the report recommends customizing existing models for local contexts, languages, or use cases. This offers high development value and needs an intermediate level of skills and infrastructure.",
+      "note": "Source: World Bank (2026), Executive Summary, p. ix; Chapter 2, Figure on the 3A framework.",
       "alt": "Two Sierra Leonean developers adapting a speech model at a studio whiteboard and laptop.",
       "scene": "data/13-pathway-adapt.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "adapt",
-          "text": "Adapt: local languages & data",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "sage"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "14-pathway-advance",
       "section": "Pathways (3A)",
       "kicker": "Pathway 03 · Advance",
-      "title": "Leave Advance aside for now: frontier model pretraining is out of reach.",
-      "body": "Building new foundation models demands frontier compute and deep R&D capacity feasible in only a small number of countries; pursuing it today would divert scarce resources from basic readiness.",
-      "note": "Source: World Bank (2026), 3A Framework.",
-      "alt": "A padlocked iron barrier gate standing before a distant windowless frontier compute hall.",
+      "title": "Advance: building large AI models from scratch is out of reach.",
+      "body": "The advancement pathway means pretraining large, advanced models from scratch, building proprietary AI architectures, and conducting frontier AI research. It relies on frontier-scale compute and advanced research capabilities, and is currently feasible in only a small number of countries.",
+      "note": "Source: World Bank (2026), Executive Summary, p. ix; Chapter 2.",
+      "alt": "A closed iron gate with a large padlock at its centre.",
       "scene": "data/14-pathway-advance.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "advance",
-          "text": "Advance: out of reach for now",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "ink"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "15-usecase-agriculture",
       "section": "Worked Examples",
       "kicker": "Evaluation Example · Agriculture",
-      "title": "Offline leaf diagnosis works without a data plan — if crop data is strong.",
-      "body": "These three cases are evaluation examples, not recommended priorities. PlantVillage Nuru diagnoses cassava disease on-device offline, showing that useful rural AI depends more on representative crop data than high-speed broadband.",
-      "note": "Source: World Bank (2026), Illustrative Use Cases (PlantVillage Nuru).",
+      "title": "Offline crop disease diagnosis works without internet at the point of use.",
+      "body": "The report uses three illustrative use cases to show how readiness can be evaluated. PlantVillage Nuru identifies crop disease from leaf photos on a smartphone and works offline. A key requirement is collecting and labelling locally representative crop images.",
+      "note": "Source: World Bank (2026), Chapter 2, Illustrative Use Case 1.",
       "alt": "A West African farmer in a cassava field holding up a phone to scan a diseased leaf.",
       "scene": "data/15-usecase-agriculture.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "disease",
-          "text": "Offline cassava disease scan",
-          "x": 0.34,
-          "y": 0.12,
-          "color": "oxblood"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "16-usecase-procurement",
       "section": "Worked Examples",
       "kicker": "Evaluation Example · Procurement",
-      "title": "Automated procurement monitoring flags anomalies once public data is structured.",
-      "body": "Chile's Public Contracting Observatory screens 100 percent of published tenders — demonstrating what integrity tools require: machine-readable records, interoperability, and clear governance rules.",
-      "note": "Source: World Bank (2026), Illustrative Use Cases (ChileCompra).",
+      "title": "AI monitoring of procurement builds on years of digital records.",
+      "body": "In October 2025, Chile's Public Contracting Observatory extended automated monitoring to 100 percent of procurement processes published on Mercado Publico. Chile built its e-procurement system more than two decades earlier. The lesson is sequencing: digital foundations come before the AI layer.",
+      "note": "Source: World Bank (2026), Chapter 2, Illustrative Use Case 2.",
       "alt": "A West African procurement officer at an office desk with an archive shelf and one flagged contract.",
       "scene": "data/16-usecase-procurement.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "flagged",
-          "text": "Flagged tender anomaly",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "oxblood"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "17-usecase-health",
       "section": "Worked Examples",
       "kicker": "Evaluation Example · Health",
-      "title": "Local-language health chatbots work in voice, but clinical guardrails are essential.",
-      "body": "Rwanda's Mbaza evaluation found 97.5 percent voice satisfaction and a 2.47 percent error rate, mostly from speech-to-text — proving voice widens access even while evidence for clinical decision support remains mixed.",
-      "note": "Source: World Bank (2026), Illustrative Use Cases (Mbaza).",
+      "title": "Rwanda's health chatbot shows the promise and limits of voice.",
+      "body": "RBC-Mbaza lets community health workers ask clinical questions by text or voice. In one evaluation, voice queries showed 97.5 percent user satisfaction and a 2.47 percent error rate, mostly from speech-to-text. Evidence that such tools improve frontline care or patient outcomes remains limited and mixed.",
+      "note": "Source: World Bank (2026), Chapter 2, Illustrative Use Case 3.",
       "alt": "A Sierra Leonean community health worker speaking with a mother and child while consulting a triage phone.",
       "scene": "data/17-usecase-health.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "triage",
-          "text": "Local-language voice & text triage",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "oxblood"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "18-roadmap-near",
       "section": "Sequenced Roadmap",
       "kicker": "Short & Medium Term",
-      "title": "Enact data laws and run small ministry pilots before scaling infrastructure.",
-      "body": "Table A sequences quick wins first: operationalize the Data Governance Strategy, consult on data classification, and pilot machine-to-machine MDA data exchange — then enact the Data Protection Bill, set up the Authority, and expand power and broadband.",
-      "note": "Source: World Bank (2026), Table A Recommendations (Short & Medium Term).",
-      "alt": "A solar power pole and battery cabinet wired to a civic data-exchange terminal.",
+      "title": "Short term: set up data governance and pilot data exchange between ministries.",
+      "body": "Short-term steps include an institutional framework for the Data Governance Strategy, consultations on data classification, and a small pilot of machine-to-machine data exchange between ministries. Passing the Data Protection Bill and setting up the Data Protection Authority come in the medium term.",
+      "note": "Source: World Bank (2026), Executive Summary, roadmap table, pp. xiii-xiv.",
+      "alt": "Two ministry buildings facing each other, joined by a double-headed arrow carrying a document, showing data exchanged between them.",
       "scene": "data/18-roadmap-near.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "near",
-          "text": "Governance, power & pilot data exchange",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "oxblood"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "19-roadmap-long",
       "section": "Sequenced Roadmap",
       "kicker": "Long Term",
-      "title": "Turn early pilots into durable national data exchange and local research capacity.",
-      "body": "Over the longer horizon, build a federated national data exchange across ministries, train AI instructors across universities and TVET centres, and coordinate applied research through institutions including DSTI.",
-      "note": "Source: World Bank (2026), Table A Recommendations (Long Term, Objectives 2 & 4).",
-      "alt": "Two Sierra Leonean university instructors beside a green research board under a solar lamp.",
+      "title": "Long term: a national data exchange, AI instructors, and applied research.",
+      "body": "Long-term steps include a federated national data exchange for secure access across ministries, and a certified cohort of AI instructors drawn from universities, technical and vocational training centres, and innovation hubs. The roadmap also calls for nationally coordinated applied AI research capacity.",
+      "note": "Source: World Bank (2026), Executive Summary, roadmap table, pp. xiv, xvi.",
+      "alt": "Two instructors beside a whiteboard on an easel showing a rising line chart.",
       "scene": "data/19-roadmap-long.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "long",
-          "text": "University & TVET AI instructors",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "sage"
-        }
-      ]
+      "labels": []
     },
     {
       "id": "20-close",
       "section": "Close",
       "kicker": "The Takeaway",
-      "title": "AI readiness in Sierra Leone starts with closing the basics — power, affordability, data, and trust.",
-      "body": "Coverage is already here and local demand is real. Sequencing foundational reforms — electricity, affordable devices, enacted data governance, and practical adoption — is what turns 4G reach into safe, broad-based AI use.",
-      "note": "World Bank. 2026. Sierra Leone AI Readiness Diagnostic. Prepared with MoCTI, Government of Sierra Leone. For information only; no legal effect.",
-      "alt": "A calm Sierra Leonean hillside scene linking a telecom mast with signal arcs, a lit home, and a resident holding a lit smartphone.",
+      "title": "AI readiness rests on stronger foundations, starting with adoption.",
+      "body": "Consultations showed that demand for AI is concrete rather than speculative. Countries need not wait for every foundation to be in place: affordable, task-specific \"Small AI\" offers a near-term path, while stronger connectivity, electricity, compute, data, skills, and governance expand what becomes possible.",
+      "note": "World Bank. 2026. Sierra Leone AI Readiness Diagnostic. Prepared with the Ministry of Communication, Technology and Innovation, Government of Sierra Leone. For information only; no legal effect.",
+      "alt": "A mobile phone tower with signal arcs beside a small house with a lit window, and a person standing in front holding a smartphone.",
       "scene": "data/20-close.json",
       "state": "default",
-      "labels": [
-        {
-          "id": "close",
-          "text": "Coverage, power, and daily use connected",
-          "x": 0.5,
-          "y": 0.96,
-          "color": "ink"
-        }
-      ]
+      "labels": []
     }
   ]
 }
