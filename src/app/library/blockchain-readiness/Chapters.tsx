@@ -1,19 +1,25 @@
-import {
-  LuBuilding2, LuFingerprint, LuGlobe, LuLandmark, LuNetwork,
-  LuRadioTower, LuScale, LuShieldCheck, LuUsers,
-} from 'react-icons/lu';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { HistoryArt, UseCaseArt } from './Figures';
+import { Count, Reveal } from './Motion';
 import s from './brief.module.css';
 
 const laws = [...r.legalRegulatory.enactedLegislation].sort((a, b) => a.year.localeCompare(b.year));
-const years = [...new Set(laws.flatMap((law) => law.year.split('/')))].sort();
-const matches = (year: string) => laws.filter((law) => law.year.split('/').includes(year));
+const chartYears = ['2012', '2013', '2016', '2019', '2020', '2021', '2022'] as const;
 
-const institutionMarks = [
-  LuGlobe, LuRadioTower, LuLandmark, LuNetwork, LuFingerprint,
-  LuUsers, LuBuilding2, LuScale, LuShieldCheck,
-];
+function lawsForChartYear(year: string) {
+  return laws.filter((law) => {
+    if (law.year.includes('/')) return law.year.split('/')[0] === year;
+    return law.year === year;
+  });
+}
+
+const roleGroups = [
+  { job: 'Policy', acronyms: ['DSTI', 'MoCTI'] },
+  { job: 'Infrastructure', acronyms: ['NCRA', 'NatCA'] },
+  { job: 'Supervision', acronyms: ['BSL'] },
+  { job: 'Enforcement', acronyms: ['FIU', 'CIRT-SL'] },
+  { job: 'Pilot ownership', acronyms: ['NDDC', 'NDDA'] },
+] as const;
 
 const historyScenes = ['hackathons', 'priority', 'competition', 'sez', 'mou'] as const;
 
@@ -25,47 +31,46 @@ function moneyAmount(investment: string) {
 export function LegalChapter() {
   return (
     <>
-      <figure className={s.yearChart}>
-        <figcaption>Enacted or amended statutes by year</figcaption>
-        <ol>
-          {years.map((year) => {
-            const count = matches(year).length;
-            return (
-              <li key={year}>
-                <span className={s.yearStack} aria-hidden="true">
-                  {Array.from({ length: count }, (_, i) => <i key={i} />)}
-                </span>
-                <strong>{year}</strong>
-                <span className={s.yearCount}>{count} {count === 1 ? 'law' : 'laws'}</span>
+      <Reveal>
+        <figure className={s.lawSpine}>
+          <figcaption>Enacted or amended statutes by year</figcaption>
+          <ol className={s.yearChart} aria-hidden="true">
+            {chartYears.map((year) => {
+              const stack = lawsForChartYear(year);
+              return (
+                <li key={year}>
+                  <span className={s.yearStack}>
+                    {stack.map((law) => <i key={law.legislation} />)}
+                  </span>
+                  <strong>{year}</strong>
+                </li>
+              );
+            })}
+          </ol>
+          <ol className={s.lawCards}>
+            {laws.map((law, index) => (
+              <li key={law.legislation} style={{ ['--stagger' as string]: `${index * 40}ms` }}>
+                <span className={s.lawYear}>{law.year}</span>
+                <h3>{law.legislation}</h3>
+                <p>{law.keyProvisions}</p>
+                <p className={s.lawBody}>Implementing body: {law.implementingBody}</p>
               </li>
-            );
-          })}
-        </ol>
-      </figure>
+            ))}
+          </ol>
+        </figure>
+      </Reveal>
 
-      <ol className={s.lawList}>
-        {laws.map((law) => (
-          <li key={law.legislation}>
-            <span className={s.lawYear}>{law.year}</span>
-            <div>
-              <h3>{law.legislation}</h3>
-              <p>{law.keyProvisions}</p>
-              <p className={s.lawBody}>Implementing body: {law.implementingBody}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <h3 className={s.subhead}>Regional and continental obligations</h3>
-      <ol className={s.regionFlow}>
-        {r.legalRegulatory.regionalObligations.map((item, index) => (
-          <li key={item.name}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <h3>{item.name}</h3>
-            <p>{item.detail}</p>
-          </li>
-        ))}
-      </ol>
+      <Reveal delay={80}>
+        <h3 className={s.subhead}>Regional and continental obligations</h3>
+        <ul className={s.regionCards}>
+          {r.legalRegulatory.regionalObligations.map((item) => (
+            <li key={item.name}>
+              <h3>{item.name}</h3>
+              <p>{item.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
 
       <div className={s.callout}>
         <span className={s.calloutLabel}>Where the law remains unclear</span>
@@ -76,21 +81,31 @@ export function LegalChapter() {
 }
 
 export function InstitutionsChapter() {
+  const byAcronym = Object.fromEntries(r.institutions.list.map((item) => [item.acronym, item]));
+
   return (
     <>
-      <ul className={s.instGrid}>
-        {r.institutions.list.map((item, index) => {
-          const Mark = institutionMarks[index];
-          return (
-            <li key={item.acronym} id={`institution-${item.acronym}`}>
-              <Mark aria-hidden="true" />
-              <p className={s.instCode}>{item.acronym}</p>
-              <h3>{item.fullName || item.role}</h3>
-              {item.fullName && <p>{item.role}</p>}
-            </li>
-          );
-        })}
-      </ul>
+      <Reveal>
+        <div className={s.roleMap}>
+          {roleGroups.map((group) => (
+            <section key={group.job} className={s.roleGroup} aria-label={group.job}>
+              <p>{group.job}</p>
+              <ul>
+                {group.acronyms.map((acronym) => {
+                  const item = byAcronym[acronym];
+                  return (
+                    <li key={item.acronym} id={`institution-${item.acronym}`}>
+                      <p className={s.instCode}>{item.acronym}</p>
+                      <h3>{item.fullName || item.role}</h3>
+                      {item.fullName && <p>{item.role}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Reveal>
       <div className={s.noteLine}>
         <p className="font-serif">{r.institutions.closingObservation}</p>
       </div>
@@ -106,28 +121,46 @@ export function PartnersChapter() {
 
   return (
     <>
-      <figure className={s.investChart}>
-        <figcaption>US dollar investments, drawn to the same scale</figcaption>
-        <ul>
+      <Reveal>
+        <div className={s.bubbleRow} aria-hidden="true">
           {dollars.map((partner) => {
             const amount = moneyAmount(partner.investment) ?? 0;
-            const width = Math.round((amount / usdMax) * 100);
+            const size = 56 + Math.round((amount / usdMax) * 88);
             return (
-              <li key={partner.partner} data-scope={partner.scope}>
-                <div className={s.investMeta}>
-                  <strong>{partner.partner}</strong>
-                  <span>{partner.period}</span>
-                </div>
-                <div className={s.investTrack} aria-hidden="true">
-                  <span style={{ width: `${width}%` }} />
-                </div>
-                <p className={s.investValue}>{partner.investment}</p>
-                <p>{partner.focusArea}</p>
-              </li>
+              <div key={partner.partner} className={s.bubble} data-scope={partner.scope}>
+                <i style={{ width: size, height: size }} />
+                <strong>{partner.investment}</strong>
+                <span>{partner.partner}</span>
+              </div>
             );
           })}
-        </ul>
-      </figure>
+        </div>
+      </Reveal>
+
+      <Reveal delay={60}>
+        <figure className={s.investChart}>
+          <figcaption>US dollar investments, drawn to the same scale</figcaption>
+          <ul>
+            {dollars.map((partner) => {
+              const amount = moneyAmount(partner.investment) ?? 0;
+              const width = Math.round((amount / usdMax) * 100);
+              return (
+                <li key={partner.partner} data-scope={partner.scope}>
+                  <div className={s.investMeta}>
+                    <strong>{partner.partner}</strong>
+                    <span>{partner.period}</span>
+                  </div>
+                  <div className={s.investTrack} aria-hidden="true">
+                    <span style={{ width: `${width}%` }} />
+                  </div>
+                  <p className={s.investValue}>{partner.investment}</p>
+                  <p>{partner.focusArea}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </figure>
+      </Reveal>
 
       {euros.map((partner) => (
         <figure key={partner.partner} className={s.euroFigure}>
@@ -160,20 +193,10 @@ export function PartnersChapter() {
 
 export function HistoryChapter() {
   return (
-    <>
-      <ol className={s.historyFlow} aria-label="From local capacity to a national commitment">
+    <Reveal>
+      <ol className={s.historyTrack}>
         {r.blockchainHistory.milestones.map((item, index) => (
-          <li key={`${item.date}-${item.title}`}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <strong>{item.date}</strong>
-            <p>{item.title}</p>
-          </li>
-        ))}
-      </ol>
-
-      <ol className={s.historyStory}>
-        {r.blockchainHistory.milestones.map((item, index) => (
-          <li key={item.title}>
+          <li key={item.title} style={{ ['--stagger' as string]: `${index * 50}ms` }}>
             <HistoryArt scene={historyScenes[index]} />
             <div>
               <span className={s.timelineDate}>{item.date}</span>
@@ -183,7 +206,7 @@ export function HistoryChapter() {
           </li>
         ))}
       </ol>
-    </>
+    </Reveal>
   );
 }
 
@@ -196,36 +219,33 @@ export function GapsChapter() {
     <>
       <div className={s.gapTally}>
         <figure>
-          <strong>{missingCount}</strong>
+          <strong><Count value={missingCount} /></strong>
           <figcaption>Missing</figcaption>
         </figure>
         <figure>
-          <strong>{partialCount}</strong>
+          <strong><Count value={partialCount} /></strong>
           <figcaption>Partial</figcaption>
         </figure>
       </div>
 
-      <ol id="chapter-8" className={s.gapMap} aria-label="Twelve policy gaps by status">
-        {gaps.map((gap) => (
-          <li key={gap.num} data-status={gap.status}>
-            <span>{gap.num}</span>
-            <em>{gap.status === 'PARTIAL' ? 'Partial' : 'Missing'}</em>
-          </li>
-        ))}
-      </ol>
-
-      <div className={s.gapGrid}>
-        {gaps.map((gap) => (
-          <article key={gap.num} data-status={gap.status}>
-            <p className={s.gapKicker}>
-              Gap {gap.num} · {gap.status === 'PARTIAL' ? 'Partial' : 'Missing'}
-              {gap.group ? ` · ${gap.group}` : ''}
-            </p>
-            <h3>{gap.title}</h3>
-            <p>{gap.consequence}</p>
-          </article>
-        ))}
-      </div>
+      <Reveal>
+        <ol id="chapter-8" className={s.gapMatrix} aria-label="Twelve policy gaps by status">
+          {gaps.map((gap, index) => (
+            <li
+              key={gap.num}
+              data-status={gap.status}
+              data-prereq={gap.num === '06' || gap.num === '07' ? 'true' : undefined}
+              style={{ ['--stagger' as string]: `${index * 35}ms` }}
+            >
+              <span>{gap.num} · {gap.status === 'PARTIAL' ? 'Partial' : 'Missing'}</span>
+              {gap.group && <em>{gap.group}</em>}
+              {(gap.num === '06' || gap.num === '07') && <em>Critical legal prerequisite</em>}
+              <h3>{gap.title}</h3>
+              <p>{gap.consequence}</p>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
 
       <div className={s.callout}>
         <span className={s.calloutLabel}>Critical legal prerequisite</span>
@@ -238,23 +258,37 @@ export function GapsChapter() {
 export function UseCasesChapter() {
   return (
     <>
-      <div className={s.useStories}>
-        {r.priorityUseCases.cases.map((useCase) => (
-          <article key={useCase.id}>
-            <UseCaseArt id={useCase.id} />
-            <div>
+      <Reveal>
+        <div className={s.useBoard} aria-label="Main blockers across the four use cases">
+          {r.priorityUseCases.cases.map((useCase) => (
+            <article key={useCase.id}>
               <h3>{useCase.area}</h3>
-              <p className={s.useCaseSub}>{useCase.subtitle}</p>
-              <div className={s.useCaseBlock}>
-                <span>Why blockchain might help</span>
-                <p>{useCase.whyBlockchainMightHelp}</p>
+              <span>Main blockers</span>
+              <p>{useCase.mainBlockers}</p>
+            </article>
+          ))}
+        </div>
+      </Reveal>
+
+      <div className={s.useCards}>
+        {r.priorityUseCases.cases.map((useCase, index) => (
+          <Reveal key={useCase.id} delay={index * 40}>
+            <article>
+              <UseCaseArt id={useCase.id} />
+              <div>
+                <h3>{useCase.area}</h3>
+                <p className={s.useCaseSub}>{useCase.subtitle}</p>
+                <div className={s.useCaseBlock}>
+                  <span>Why blockchain might help</span>
+                  <p>{useCase.whyBlockchainMightHelp}</p>
+                </div>
+                <div className={s.useCaseBlock}>
+                  <span>Main blockers</span>
+                  <p>{useCase.mainBlockers}</p>
+                </div>
               </div>
-              <div className={s.useCaseBlock}>
-                <span>Main blockers</span>
-                <p>{useCase.mainBlockers}</p>
-              </div>
-            </div>
-          </article>
+            </article>
+          </Reveal>
         ))}
       </div>
 
@@ -269,15 +303,24 @@ export function UseCasesChapter() {
 export function ActionsChapter() {
   return (
     <>
-      <ol className={s.phaseOverview} aria-label="Three phases of immediate government action">
-        {r.immediateActions.phases.map((phase) => (
-          <li key={phase.numeral}>
-            <span>Phase {phase.numeral}</span>
-            <strong>{phase.title}</strong>
-            <p>{phase.actions.map((action) => action.num).join(' · ')}</p>
-          </li>
-        ))}
-      </ol>
+      <Reveal>
+        <ol className={s.roadmapBoard} aria-label="Three phases of immediate government action">
+          {r.immediateActions.phases.map((phase) => (
+            <li key={phase.numeral}>
+              <span className={s.actionNum}>Phase {phase.numeral}</span>
+              <h3>{phase.title}</h3>
+              <ol>
+                {phase.actions.map((action) => (
+                  <li key={action.num}>
+                    <p className={s.actionNum}>{action.num}</p>
+                    <h4>{action.title}</h4>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
 
       <ol className={s.phaseFlow}>
         {r.immediateActions.phases.map((phase) => (
@@ -286,27 +329,28 @@ export function ActionsChapter() {
             <h3>{phase.title}</h3>
             <ol>
               {phase.actions.map((action) => (
-                <li key={action.num} id={`action-${Number(action.num)}`}>
-                  <p className={s.actionNum}>{action.num}</p>
-                  <h4>{action.title}</h4>
-                  <p>{action.detail}</p>
+                <li key={action.num} id={`action-${Number(action.num)}`} className={action.num === '04' ? s.actionWithChain : undefined}>
+                  <div>
+                    <p className={s.actionNum}>{action.num}</p>
+                    <p>{action.detail}</p>
+                  </div>
+                  {action.num === '04' && (
+                    <div>
+                      <h3 className={s.subhead}>Proposed reporting structure</h3>
+                      <ol className={s.chain}>
+                        {r.immediateActions.governanceLayers.map((layer) => (
+                          <li key={layer.name}>
+                            <h4>{layer.name}</h4>
+                            <p className={s.useCaseSub}>{layer.subtitle}</p>
+                            <p>{layer.role}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>
-          </li>
-        ))}
-      </ol>
-
-      <h3 className={s.subhead}>Proposed reporting structure</h3>
-      <ol className={s.govStack}>
-        {r.immediateActions.governanceLayers.map((layer, index) => (
-          <li key={layer.name}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <h4>{layer.name}</h4>
-              <p className={s.useCaseSub}>{layer.subtitle}</p>
-              <p>{layer.role}</p>
-            </div>
           </li>
         ))}
       </ol>
@@ -315,7 +359,7 @@ export function ActionsChapter() {
       <p className={s.prose}>
         Action 08 asks each pilot to define six conditions in writing before work begins.
       </p>
-      <ol className={s.pilotGridStatic}>
+      <ol className={s.pilotMarks}>
         {r.immediateActions.prePilotCriteria.map((label, index) => (
           <li key={label}>
             <span>{String(index + 1).padStart(2, '0')}</span>
@@ -342,7 +386,7 @@ export function ArchiveChapter() {
       <section id="references" className={s.archiveBlock} aria-labelledby="references-title">
         <h2 id="references-title">Key documents and references</h2>
         <p className={s.sectionIntro}>{totalRefs} sources named in the brief.</p>
-        <div className={s.refGroups}>
+        <div className={`${s.refGroups} ${s.refCompact}`}>
           {r.references.map((group) => (
             <div key={group.heading} className={s.refGroup}>
               <h3>{group.heading}</h3>
