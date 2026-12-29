@@ -86,7 +86,7 @@
   flex: 0 0 auto;
   padding: 2px 8px 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   text-align: center;
 }
@@ -99,7 +99,7 @@
   position: absolute;
   transform: translate(-8%, -10%);
   color: var(--foreground);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.2;
   white-space: nowrap;
   pointer-events: none;
@@ -128,6 +128,12 @@
   max-width: 6.4rem;
 }
 
+.ready-scene-frame[data-scene='10-peers-servers'] .ready-scene-label.is-center {
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  max-width: none;
+}
+
 .ready-story-track {
   margin-top: calc(-1 * (100svh - 108px));
 }
@@ -138,8 +144,18 @@
   justify-content: flex-start;
   min-height: 112svh;
   max-width: 25.5rem;
-  padding: 156px 0 48px;
+  padding: 0 0 48px;
   scroll-margin-top: 128px;
+}
+
+.ready-story-copy {
+  position: sticky;
+  top: calc(108px + (100svh - 108px) / 2);
+  transform: translateY(-50%);
+}
+
+.ready-story-beat:not(.is-active) .ready-story-copy {
+  visibility: hidden;
 }
 
 .ready-story-beat h1,
@@ -218,12 +234,12 @@
   }
 
   .ready-scene-key {
-    font-size: 10px;
+    font-size: 12px;
     padding: 1px 4px 2px;
   }
 
   .ready-scene-label {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .ready-scene-label.is-center {
@@ -243,8 +259,9 @@
     white-space: normal;
   }
 
-  .ready-scene-frame[data-scene='10-peers-servers'] .ready-scene-label.is-start {
-    max-width: 7.2rem;
+  .ready-scene-frame[data-scene='10-peers-servers'] .ready-scene-label.is-center {
+    max-width: none;
+    white-space: nowrap;
   }
 
   .ready-story-track {
@@ -255,8 +272,19 @@
     min-height: 78svh;
     max-width: none;
     justify-content: flex-start;
-    padding-top: calc(86px + 46svh + 8px);
+    padding-top: 138px;
     padding-bottom: 16px;
+  }
+
+  .ready-story-beat:first-child {
+    padding-top: calc(86px + 46svh - 76px);
+  }
+
+  .ready-story-copy {
+    position: static;
+    top: auto;
+    transform: none;
+    padding-top: 0;
   }
 
   .ready-story-beat .ready-lead {

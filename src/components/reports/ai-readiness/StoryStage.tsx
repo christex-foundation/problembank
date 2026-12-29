@@ -48,6 +48,36 @@ function toneOf(color: string): SceneLabel['tone'] {
   return 'ink';
 }
 
+function serverRowBounds(scene: PreparedScene, id: string) {
+  const names = PEER_GROUPS[id] ?? [];
+  const bounds = groupBounds(scene, names);
+  if (!bounds) return null;
+  const lattice = scene.groups.indexOf('bg_lattice');
+  if (lattice < 0) return bounds;
+  const order = ['sl', 'benin', 'ghana', 'afwc'];
+  const row = order.indexOf(id);
+  const spans = order.map((key) => groupBounds(scene, PEER_GROUPS[key] ?? []));
+  let minY = bounds.minY;
+  let maxY = bounds.maxY;
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.group[i] !== lattice || scene.alpha[i] <= 0.02) continue;
+    let band = 0;
+    let best = Infinity;
+    spans.forEach((span, index) => {
+      if (!span) return;
+      const dist = scene.y[i] < span.minY ? span.minY - scene.y[i] : scene.y[i] > span.maxY ? scene.y[i] - span.maxY : 0;
+      if (dist < best) {
+        best = dist;
+        band = index;
+      }
+    });
+    if (band !== row) continue;
+    minY = Math.min(minY, scene.y[i]);
+    maxY = Math.max(maxY, scene.y[i]);
+  }
+  return { ...bounds, minY, maxY };
+}
+
 function groupBounds(scene: PreparedScene, names: string[]) {
   const ids = new Set(names.map((name) => scene.groups.indexOf(name)).filter((id) => id >= 0));
   let minX = 1;
@@ -148,18 +178,17 @@ function layoutLabels(beat: Beat, scene: PreparedScene | null): LabelLayout {
   }
 
   if (beat.id.startsWith('10-')) {
-    const labelX = 0.64;
     return {
       above,
       below,
       overlay: drawn.map((label) => {
-        const bounds = groupBounds(scene, PEER_GROUPS[label.id] ?? []);
+        const bounds = serverRowBounds(scene, label.id);
         return {
           text: label.text,
-          x: labelX,
-          y: bounds ? (bounds.minY + bounds.maxY) / 2 : label.y,
+          x: bounds ? (bounds.minX + bounds.maxX) / 2 : label.x,
+          y: bounds ? Math.max(0.02, bounds.minY - 0.018) : label.y,
           tone: toneOf(label.color),
-          align: 'start' as const,
+          align: 'center' as const,
         };
       }),
     };
@@ -356,16 +385,18 @@ export function StoryStage() {
           <article
             key={item.id}
             id={sectionId(item, index)}
-            className="ready-story-beat"
+            className={`ready-story-beat${index === active ? ' is-active' : ''}`}
             data-scroll-beat={index}
             ref={(node) => {
               beatRefs.current[index] = node;
             }}
           >
-            <p className="ready-kicker-line">{item.kicker}</p>
-            {index === 0 ? <h1 className="ready-lead">{item.title}</h1> : <h2>{item.title}</h2>}
-            <p>{item.body}</p>
-            {item.note ? <p className="ready-source-note">{item.note}</p> : null}
+            <div className="ready-story-copy">
+              <p className="ready-kicker-line">{item.kicker}</p>
+              {index === 0 ? <h1 className="ready-lead">{item.title}</h1> : <h2>{item.title}</h2>}
+              <p>{item.body}</p>
+              {item.note ? <p className="ready-source-note">{item.note}</p> : null}
+            </div>
           </article>
         ))}
       </div>

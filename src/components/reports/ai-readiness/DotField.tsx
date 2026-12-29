@@ -162,7 +162,7 @@ export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: false });
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
     const fallback = gl ? null : canvas.getContext('2d');
     let frame = 0;
     let running = true;
@@ -199,8 +199,9 @@ export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
           vec2 p = gl_PointCoord * 2.0 - 1.0;
           float d = dot(p, p);
           if (d > 1.0) discard;
-          float edge = smoothstep(1.0, 0.62, d);
-          outColor = vec4(vColor.rgb, vColor.a * edge);
+          float edge = smoothstep(1.0, 0.84, d);
+          float alpha = vColor.a * edge;
+          outColor = vec4(vColor.rgb * alpha, alpha);
         }`;
       const compile = (type: number, source: string) => {
         const shader = gl.createShader(type);
@@ -219,7 +220,7 @@ export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
       }
       buffer = gl.createBuffer();
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
 
     const paint = () => {

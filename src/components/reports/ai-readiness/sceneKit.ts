@@ -202,7 +202,99 @@ function prepare(raw: RawScene): PreparedScene {
     const slot = (beat && 'mapSlot' in beat ? beat.mapSlot : [0.3, 0.17, 0.7, 0.7]) as [number, number, number, number];
     scene = injectMap(scene, slot);
   }
+  if (scene.id === '10-peers-servers') scene = spreadServerRows(scene);
+  if (scene.id === '11-peers-papers') scene = liftGhanaPapers(scene);
+  if (scene.id === '18-roadmap-near' || scene.id === '19-roadmap-long') scene = raiseInk(scene);
   return scene;
+}
+
+function groupSpan(scene: PreparedScene, id: number) {
+  let minY = 1;
+  let maxY = 0;
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.group[i] !== id || scene.alpha[i] <= 0.02) continue;
+    minY = Math.min(minY, scene.y[i]);
+    maxY = Math.max(maxY, scene.y[i]);
+  }
+  return { minY, maxY };
+}
+
+function closeBeninCap(scene: PreparedScene) {
+  const benin = scene.groups.indexOf('benin_servers');
+  if (benin < 0) return scene;
+  let railMax = 0;
+  let bodyMin = 1;
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.group[i] !== benin || scene.alpha[i] <= 0.02) continue;
+    if (scene.y[i] < 0.34) railMax = Math.max(railMax, scene.y[i]);
+    else bodyMin = Math.min(bodyMin, scene.y[i]);
+  }
+  const dy = bodyMin - railMax;
+  if (!(dy > 0.01)) return scene;
+  const y = new Float32Array(scene.y);
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.group[i] === benin && scene.y[i] < 0.34) y[i] = scene.y[i] + dy;
+  }
+  return { ...scene, y };
+}
+
+function spreadServerRows(scene: PreparedScene) {
+  scene = closeBeninCap(scene);
+  const names = ['sl_servers', 'benin_servers', 'ghana_servers', 'afwc_servers'];
+  const ids = names.map((name) => scene.groups.indexOf(name));
+  const lattice = scene.groups.indexOf('bg_lattice');
+  const serverSpans = ids.map((id) => groupSpan(scene, id));
+  // Cabinet edges sit in bg_lattice just outside the server spans, so the cuts
+  // fall in the open gap beyond those edges rather than through them.
+  const cuts = [0.3005, 0.536, 0.745];
+  const spans = serverSpans.map((span) => ({ ...span }));
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.group[i] !== lattice || scene.alpha[i] <= 0.02) continue;
+    const row = scene.y[i] < cuts[0] ? 0 : scene.y[i] < cuts[1] ? 1 : scene.y[i] < cuts[2] ? 2 : 3;
+    spans[row].minY = Math.min(spans[row].minY, scene.y[i]);
+    spans[row].maxY = Math.max(spans[row].maxY, scene.y[i]);
+  }
+  const shift = spans.map(() => 0);
+  let cursor = 0.1;
+  for (let row = 0; row < spans.length; row += 1) {
+    shift[row] = cursor - spans[row].minY;
+    cursor += spans[row].maxY - spans[row].minY + 0.08;
+  }
+  const y = new Float32Array(scene.y);
+  for (let i = 0; i < scene.count; i += 1) {
+    const group = scene.group[i];
+    let row = ids.indexOf(group);
+    if (row < 0 && group === lattice) {
+      row = scene.y[i] < cuts[0] ? 0 : scene.y[i] < cuts[1] ? 1 : scene.y[i] < cuts[2] ? 2 : 3;
+    }
+    if (row < 0) continue;
+    y[i] = scene.y[i] + shift[row];
+  }
+  return { ...scene, y };
+}
+
+function liftGhanaPapers(scene: PreparedScene) {
+  const ghana = scene.groups.indexOf('ghana_papers');
+  const lattice = scene.groups.indexOf('bg_lattice');
+  if (ghana < 0) return scene;
+  const span = groupSpan(scene, ghana);
+  const dy = 0.36 - span.minY;
+  const y = new Float32Array(scene.y);
+  for (let i = 0; i < scene.count; i += 1) {
+    const group = scene.group[i];
+    if (group !== ghana && !(group === lattice && scene.y[i] > 0.37)) continue;
+    y[i] = Math.min(1, Math.max(0, scene.y[i] + dy));
+  }
+  return { ...scene, y };
+}
+
+function raiseInk(scene: PreparedScene) {
+  const alpha = new Float32Array(scene.alpha);
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.tone[i] === 2) continue;
+    alpha[i] = Math.min(1, Math.max(alpha[i], alpha[i] * 0.35 + 0.68));
+  }
+  return { ...scene, alpha };
 }
 
 let openingReady: PreparedScene | null = null;
@@ -236,7 +328,7 @@ const LABEL_PAD: Record<string, { top?: number; bottom?: number; right?: number 
   '03-gap-power': { top: 20, bottom: 22 },
   '04-gap-use': { top: 20 },
   '09-peers-internet': { bottom: 36 },
-  '10-peers-servers': { bottom: 8, right: 1 },
+  '10-peers-servers': { top: 22, bottom: 8 },
   '11-peers-papers': { bottom: 26 },
 };
 
@@ -245,23 +337,45 @@ export function fitScene(scene: PreparedScene, width: number, height: number) {
   const extra = LABEL_PAD[scene.id] ?? {};
   const top = pad + (extra.top ?? 0);
   const bottom = pad + (extra.bottom ?? 0);
-  const right = extra.right && width <= 480 ? 128 : 0;
-  const scale = Math.min((width - pad * 2 - right) / scene.w, (height - top - bottom) / scene.h);
+  let minX = 0;
+  let minY = 0;
+  let maxX = 1;
+  let maxY = 1;
+  if (scene.id === '10-peers-servers') {
+    minX = 1;
+    minY = 1;
+    maxX = 0;
+    maxY = 0;
+    for (let i = 0; i < scene.count; i += 1) {
+      if (scene.alpha[i] <= 0.02) continue;
+      minX = Math.min(minX, scene.x[i]);
+      minY = Math.min(minY, scene.y[i]);
+      maxX = Math.max(maxX, scene.x[i]);
+      maxY = Math.max(maxY, scene.y[i]);
+    }
+    minY = Math.max(0, minY - 0.07);
+    maxX = Math.min(1, maxX + 0.02);
+  }
+  const contentW = Math.max(0.01, (maxX - minX) * scene.w);
+  const contentH = Math.max(0.01, (maxY - minY) * scene.h);
+  const scale = Math.min((width - pad * 2) / contentW, (height - top - bottom) / contentH);
   return {
     scale,
-    ox: right > 0 ? pad : (width - scene.w * scale) / 2,
-    oy: top + (height - top - bottom - scene.h * scale) / 2,
+    ox: (width - contentW * scale) / 2 - minX * scene.w * scale,
+    oy: top + (height - top - bottom - contentH * scale) / 2 - minY * scene.h * scale,
   };
 }
 
 export function paintScene(scene: PreparedScene, width: number, height: number): PaintDot[] {
   const { scale, ox, oy } = fitScene(scene, width, height);
-  const base = Math.max(1.05, Math.min(width, height) * (width <= 420 ? 0.0024 : 0.00215));
+  const base = width <= 480
+    ? Math.max(1.08, Math.min(width, height) * 0.00255)
+    : Math.max(1.5, scale * 2.85);
   const dots: PaintDot[] = [];
   for (let i = 0; i < scene.count; i += 1) {
     const name = scene.groups[scene.group[i]] ?? '';
     const tone = scene.tone[i];
-    const radius = base * (tone === 2 ? 0.68 : tone === 0 ? 1.1 : 0.94);
+    const radius = base * (tone === 2 ? 0.62 : tone === 0 ? 1.08 : 0.96);
     dots.push({
       x: ox + scene.x[i] * scene.w * scale,
       y: oy + scene.y[i] * scene.h * scale,
