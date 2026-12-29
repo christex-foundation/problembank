@@ -6,9 +6,9 @@ import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { ReportIndex, PilotChecklist } from './Controls';
 import { ProgressCompare, Roadmap } from './Explorers';
-import { GapsChapter, HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter } from './Chapters';
+import { GapsChapter, HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter, UseCasesChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
-import { CoverArt, UseCaseArt } from './Figures';
+import { CoverArt } from './Figures';
 import { Story } from './Story';
 import { StoryArt } from './StoryArt';
 import s from './brief.module.css';
@@ -240,30 +240,7 @@ export default function BlockchainReadinessPage() {
             title="Four priority use cases"
             intro={r.priorityUseCases.intro}
           >
-            <div className={s.useCaseGrid}>
-              {r.priorityUseCases.cases.map((useCase) => (
-                <div key={useCase.id} className={s.useCaseCard}>
-                  <UseCaseArt id={useCase.id} />
-                  <div>
-                    <h3>{useCase.area}</h3>
-                    <p className={s.useCaseSub}>{useCase.subtitle}</p>
-                  </div>
-                  <div className={s.useCaseBlock}>
-                    <span>Why blockchain might help</span>
-                    <p>{useCase.whyBlockchainMightHelp}</p>
-                  </div>
-                  <div className={`${s.useCaseBlock} ${s.useCaseBlockers}`}>
-                    <span>Main blockers</span>
-                    <p>{useCase.mainBlockers}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className={s.callout}>
-              <span className={s.calloutLabel}>What this report deliberately leaves out</span>
-              <p>{r.priorityUseCases.deliberatelyLeftOut}</p>
-            </div>
+            <UseCasesChapter />
           </BriefSection>
 
           {/* ─── Section 10 · Immediate Government Actions (PDF p. 15) ─── */}
