@@ -441,7 +441,7 @@ export const aiReadinessReport = {
     },
   ] as const satisfies readonly UseCase[],
   useCaseNote:
-    'These three cases were selected because they are documented in public sources and make different demands on the 4Cs+R pillars. They do not constitute recommended priorities for Sierra Leone.',
+    'These three cases are documented examples from public sources. Each makes a different demand on the 4Cs+R pillars.',
   localDemand: {
     private:
       'Private-sector actors are already applying AI to network management, cybersecurity, fraud detection, and customer-facing automation. Language AI and EdTech start-ups are developing locally relevant solutions.',

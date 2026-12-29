@@ -190,6 +190,57 @@ function inside(points: readonly Point[], x: number, y: number) {
   return hit;
 }
 
+function fillBody(
+  dots: Dot[],
+  points: readonly Point[],
+  color: string,
+  seed: number,
+  a: number,
+  step = 1.12,
+  radius = 0.54,
+) {
+  if (points.length < 3) return;
+  let minX = points[0].x;
+  let maxX = points[0].x;
+  let minY = points[0].y;
+  let maxY = points[0].y;
+  for (const point of points) {
+    minX = Math.min(minX, point.x);
+    maxX = Math.max(maxX, point.x);
+    minY = Math.min(minY, point.y);
+    maxY = Math.max(maxY, point.y);
+  }
+  let n = 0;
+  for (let y = minY; y <= maxY; y += step) {
+    for (let x = minX; x <= maxX; x += step) {
+      if (!inside(points, x, y)) continue;
+      push(dots, x + (hash(seed + n) - 0.5) * 0.42, y + (hash(seed + n + 3) - 0.5) * 0.42, color, a, radius);
+      n += 1;
+    }
+  }
+}
+
+function fillHead(
+  dots: Dot[],
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  color: string,
+  seed: number,
+  a: number,
+  step = 1.08,
+  radius = 0.52,
+) {
+  for (let y = -ry; y <= ry; y += step) {
+    for (let x = -rx; x <= rx; x += step) {
+      if ((x * x) / (rx * rx) + (y * y) / (ry * ry) > 1) continue;
+      const n = seed + x * 0.17 + y * 0.31;
+      push(dots, cx + x + (hash(n) - 0.5) * 0.38, cy + y + (hash(n + 2) - 0.5) * 0.38, color, a, radius);
+    }
+  }
+}
+
 function limb(
   dots: Dot[],
   x1: number,
@@ -199,6 +250,8 @@ function limb(
   radius: number,
   color: string,
   a: number,
+  step = 1.12,
+  grain = 0.54,
 ) {
   const dx = x2 - x1;
   const dy = y2 - y1;
@@ -207,12 +260,67 @@ function limb(
   const ny = (dx / len) * radius;
   const body = [
     { x: x1 + nx, y: y1 + ny },
-    { x: x2 + nx * 0.82, y: y2 + ny * 0.82 },
-    { x: x2 - nx * 0.82, y: y2 - ny * 0.82 },
+    { x: x2 + nx * 0.78, y: y2 + ny * 0.78 },
+    { x: x2 - nx * 0.78, y: y2 - ny * 0.78 },
     { x: x1 - nx, y: y1 - ny },
   ];
-  fillPoly(dots, body, color, Math.max(1.65, radius * 1.15), x1 * 3 + y2, 0.36 * a);
-  stroke(dots, [body[0], body[1], body[2], body[3], body[0]], color, 1.3, 0.9 * a, 0.7);
+  fillBody(dots, body, color, x1 * 3 + y2, a, step, grain);
+}
+
+function trouser(
+  dots: Dot[],
+  hipX: number,
+  hipY: number,
+  ankleX: number,
+  ankleY: number,
+  thigh: number,
+  cuff: number,
+  color: string,
+  a: number,
+  step: number,
+  grain: number,
+) {
+  const dx = ankleX - hipX;
+  const dy = ankleY - hipY;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  fillBody(
+    dots,
+    [
+      { x: hipX + nx * thigh, y: hipY + ny * thigh },
+      { x: ankleX + nx * cuff, y: ankleY + ny * cuff },
+      { x: ankleX - nx * cuff, y: ankleY - ny * cuff },
+      { x: hipX - nx * thigh, y: hipY - ny * thigh },
+    ],
+    color,
+    hipX * 5 + ankleY,
+    a,
+    step,
+    grain,
+  );
+}
+
+function shoe(
+  dots: Dot[],
+  ankleX: number,
+  ankleY: number,
+  facing: number,
+  s: number,
+  color: string,
+  a: number,
+  step: number,
+  grain: number,
+) {
+  const toeX = ankleX + facing * 2.15 * s;
+  const sole = [
+    { x: ankleX - facing * 0.95 * s, y: ankleY - 2.15 * s },
+    { x: ankleX + facing * 0.85 * s, y: ankleY - 1.95 * s },
+    { x: toeX + facing * 1.35 * s, y: ankleY - 0.15 * s },
+    { x: toeX + facing * 0.95 * s, y: ankleY + 0.85 * s },
+    { x: ankleX - facing * 1.25 * s, y: ankleY + 0.72 * s },
+  ];
+  fillBody(dots, sole, color, ankleX + ankleY, a, step, grain);
 }
 
 export function person(
@@ -231,88 +339,193 @@ export function person(
   } = {},
 ) {
   const color = opts.color === MUTED ? MUTED : INK;
-  const fade = opts.fade ? 0.34 : 1;
+  const fade = opts.fade ? 0.7 : 1;
   const s = Math.max(0.55, scale);
-  const lean = (hash(x * 0.17 + y * 0.31) - 0.5) * 1.5 * s;
-  const stride = (hash(x * 0.41 + y * 0.13) - 0.5) * 1.8 * s;
-  const coat = hash(x * 0.23 + y * 0.19) > 0.48;
-  const headX = x + lean * 0.28;
+  const lean = (hash(x * 0.17 + y * 0.31) - 0.5) * 1.55 * s;
+  const stride = (hash(x * 0.41 + y * 0.13) - 0.5) * 1.7 * s;
+  const turn = hash(x * 0.29 + y * 0.11) > 0.5 ? 1 : -1;
+  const coat = hash(x * 0.23 + y * 0.19) > 0.46;
+  const wrap = hash(x * 0.37 + y * 0.29) > 0.64;
+  const step = s < 1.05 ? 1.2 : s < 1.7 ? 1.1 : 1.02;
+  const grain = s < 1.05 ? 0.62 : s < 1.7 ? 0.54 : 0.48;
+  const headX = x + lean * 0.22 + turn * 0.35 * s;
   const headY = y - (opts.seated ? 17.4 : 23.4) * s;
-  const headRx = 3.5 * s;
-  const headRy = 4.15 * s;
+  const headRx = 2.15 * s;
+  const headRy = 2.72 * s;
+  const cloth = (s < 1.05 ? 0.9 : 0.84) * fade;
+  const hair = Math.min(0.94, cloth + 0.08);
+  const face = cloth * 0.78;
+  const shoulder = y - (opts.seated ? 13.5 : 18.15) * s;
+  const waist = y - (opts.seated ? 7.6 : 11.55) * s;
+  const hem = coat ? y - (opts.seated ? 4.8 : 8.55) * s : y - (opts.seated ? 5.7 : 9.85) * s;
+  const hip = y - (opts.seated ? 5.15 : 10.55) * s;
 
-  ellipse(dots, headX, headY, headRx, headRy, color, 1.3, 0.92 * fade);
-  fillEllipse(dots, headX, headY + 0.4 * s, headRx * 0.78, headRy * 0.72, color, Math.max(1.7, 1.45 * s), x, 0.22 * fade);
-  fillEllipse(dots, headX - 0.15 * s, headY - 1.7 * s, headRx * 0.98, headRy * 0.62, color, Math.max(1.45, 1.25 * s), x + y, 0.58 * fade);
-  if (s >= 1.05) {
-    push(dots, headX - 1.15 * s, headY + 0.2 * s, color, 0.8 * fade, 0.62);
-    push(dots, headX + 1.2 * s, headY + 0.25 * s, color, 0.8 * fade, 0.62);
-    line(dots, headX - 0.7 * s, headY + 1.75 * s, headX + 0.8 * s, headY + 1.8 * s, color, 1.4, 0.55 * fade);
+  if (opts.seated) {
+    const leftKneeX = x - 4.55 * s;
+    const leftKneeY = y - 1.35 * s;
+    const rightKneeX = x + 4.7 * s;
+    const rightKneeY = y - 1.15 * s;
+    const leftAnkleX = x - 4.05 * s;
+    const leftAnkleY = y + 1.35 * s;
+    const rightAnkleX = x + 4.25 * s;
+    const rightAnkleY = y + 1.45 * s;
+    fillBody(
+      dots,
+      [
+        { x: x - 4.7 * s, y: hip },
+        { x: x + 4.85 * s, y: hip + 0.1 * s },
+        { x: x + 5.1 * s, y: hem + 1.4 * s },
+        { x: x - 4.95 * s, y: hem + 1.5 * s },
+      ],
+      color,
+      x + 11,
+      cloth,
+      step,
+      grain,
+    );
+    trouser(dots, x - 2.35 * s, hem + 0.2 * s, leftKneeX, leftKneeY, 1.85 * s, 1.55 * s, color, cloth, step, grain);
+    trouser(dots, leftKneeX, leftKneeY, leftAnkleX, leftAnkleY, 1.5 * s, 1.22 * s, color, cloth, step, grain);
+    trouser(dots, x + 2.45 * s, hem + 0.15 * s, rightKneeX, rightKneeY, 1.85 * s, 1.55 * s, color, cloth, step, grain);
+    trouser(dots, rightKneeX, rightKneeY, rightAnkleX, rightAnkleY, 1.5 * s, 1.22 * s, color, cloth, step, grain);
+    shoe(dots, leftAnkleX, leftAnkleY, -1, s, color, cloth, step, grain);
+    shoe(dots, rightAnkleX, rightAnkleY, 1, s, color, cloth, step, grain);
+  } else {
+    const leftAnkleX = x - 2.85 * s + stride;
+    const leftAnkleY = y + 0.08 * s;
+    const rightAnkleX = x + 3.15 * s - stride;
+    const rightAnkleY = y + 0.16 * s;
+    fillBody(
+      dots,
+      [
+        { x: x - 4.55 * s, y: hip },
+        { x: x + 4.7 * s, y: hip + 0.08 * s },
+        { x: x + 4.35 * s, y: hem + 1.55 * s },
+        { x: x - 4.4 * s, y: hem + 1.65 * s },
+      ],
+      color,
+      x + 11,
+      cloth,
+      step,
+      grain,
+    );
+    trouser(dots, x - 2.05 * s, hip + 0.35 * s, leftAnkleX, leftAnkleY, 1.95 * s, 1.28 * s, color, cloth, step, grain);
+    trouser(dots, x + 2.2 * s, hip + 0.28 * s, rightAnkleX, rightAnkleY, 1.95 * s, 1.28 * s, color, cloth, step, grain);
+    shoe(dots, leftAnkleX, leftAnkleY, -1, s, color, cloth, step, grain);
+    shoe(dots, rightAnkleX, rightAnkleY, 1, s, color, cloth, step, grain);
   }
 
-  const neckTop = headY + headRy * 0.78;
-  const shoulder = y - (opts.seated ? 13.5 : 18.5) * s;
-  line(dots, headX - 0.7 * s, neckTop, x - 0.8 * s + lean * 0.2, shoulder, color, 1.35, 0.82 * fade);
-  line(dots, headX + 0.7 * s, neckTop, x + 0.8 * s + lean * 0.2, shoulder, color, 1.35, 0.82 * fade);
-
-  const hip = y - (opts.seated ? 5.4 : 8.6) * s;
-  const hem = coat ? hip + 1.4 * s : hip;
   const torso = [
-    { x: x - 6.1 * s + lean, y: shoulder },
-    { x: x + 5.9 * s + lean, y: shoulder + 0.25 * s },
-    { x: x + 4.5 * s, y: hem },
-    { x: x - 4.3 * s, y: hem + 0.15 * s },
+    { x: x - 6.55 * s + lean, y: shoulder + 0.55 * s },
+    { x: x - 2.15 * s + lean, y: shoulder - 0.85 * s },
+    { x: x + 2.2 * s + lean, y: shoulder - 0.7 * s },
+    { x: x + 6.45 * s + lean, y: shoulder + 0.7 * s },
+    { x: x + 5.15 * s, y: shoulder + 3.4 * s },
+    { x: x + 4.15 * s, y: waist },
+    { x: x + (coat ? 5.15 : 4.35) * s, y: hem },
+    { x: x - (coat ? 5.05 : 4.25) * s, y: hem + 0.12 * s },
+    { x: x - 4.05 * s, y: waist + 0.08 * s },
+    { x: x - 5.05 * s, y: shoulder + 3.25 * s },
   ];
-  fillPoly(dots, torso, color, Math.max(1.55, 1.45 * s), x * 5 + y, 0.4 * fade);
-  fillPoly(
+  fillBody(dots, torso, color, x * 5 + y, cloth, step, grain);
+  fillBody(
     dots,
     [
-      { x: x + 1.3 * s, y: shoulder + 0.5 * s },
-      { x: x + 5.4 * s + lean, y: shoulder + 0.7 * s },
-      { x: x + 4.1 * s, y: hem - 0.2 * s },
-      { x: x + 1.1 * s, y: hem },
+      { x: x + 0.85 * s, y: shoulder + 0.7 * s },
+      { x: x + 5.85 * s + lean, y: shoulder + 1.05 * s },
+      { x: x + 4.05 * s, y: hem - 0.15 * s },
+      { x: x + 0.7 * s, y: hem },
     ],
     color,
-    Math.max(1.45, 1.35 * s),
     x + 9,
-    0.58 * fade,
+    Math.min(0.92, cloth + 0.07),
+    step,
+    grain,
   );
-  stroke(dots, [...torso, torso[0]], color, 1.3, 0.92 * fade, 0.74);
-  line(dots, x - 1.6 * s + lean, shoulder + 0.2 * s, x + lean * 0.2, shoulder + 2.4 * s, color, 1.35, 0.78 * fade);
-  line(dots, x + 1.7 * s + lean, shoulder + 0.25 * s, x + lean * 0.2, shoulder + 2.4 * s, color, 1.35, 0.78 * fade);
-  line(dots, x - 4.6 * s, hem - 0.2 * s, x + 4.5 * s, hem, color, 1.35, 0.7 * fade);
+  if (s >= 1.15) {
+    line(dots, x - 1.35 * s + lean, shoulder - 0.15 * s, x + lean * 0.12, shoulder + 1.85 * s, color, 1.35, 0.5 * fade);
+    line(dots, x + 1.45 * s + lean, shoulder - 0.05 * s, x + lean * 0.12, shoulder + 1.85 * s, color, 1.35, 0.5 * fade);
+  }
   if (coat) {
-    line(dots, x + lean * 0.1, shoulder + 2.6 * s, x + 0.2 * s, hem - 0.3 * s, color, 1.4, 0.62 * fade);
+    line(dots, x + lean * 0.08, shoulder + 2.35 * s, x + 0.1 * s, hem - 0.25 * s, color, 1.4, 0.42 * fade);
   }
 
   if (opts.seated) {
-    limb(dots, x - 5.1 * s, shoulder + 1.3 * s, x - 8.8 * s, y - 6.2 * s, 1.45 * s, color, fade);
-    const handX = x + (opts.reach || opts.phone ? 8.4 : 9.1) * s;
-    const handY = y - (opts.phone ? 12.6 : opts.reach ? 10.4 : 5.8) * s;
-    limb(dots, x + 5.2 * s, shoulder + 1.15 * s, handX, handY, 1.45 * s, color, fade);
-    limb(dots, x - 2.3 * s, hip, x - 8 * s, y + 1.4 * s, 1.7 * s, color, fade);
-    limb(dots, x + 2.5 * s, hip, x + 8.1 * s, y + 1.6 * s, 1.7 * s, color, fade);
-    fillEllipse(dots, x - 8.3 * s, y + 2.5 * s, 2.3 * s, 1.15 * s, color, 1.45, x, 0.55 * fade);
-    fillEllipse(dots, x + 8.4 * s, y + 2.7 * s, 2.3 * s, 1.15 * s, color, 1.45, y, 0.55 * fade);
-    ellipse(dots, x - 8.3 * s, y + 2.5 * s, 2.3 * s, 1.15 * s, color, 1.35, 0.86 * fade);
-    ellipse(dots, x + 8.4 * s, y + 2.7 * s, 2.3 * s, 1.15 * s, color, 1.35, 0.86 * fade);
-    fillEllipse(dots, handX, handY, 1.2 * s, 1.2 * s, color, 1.4, x, 0.5 * fade);
+    const leftElbowX = x - 5.15 * s;
+    const leftElbowY = y - 8.55 * s;
+    const leftHandX = x - 4.35 * s;
+    const leftHandY = y - 5.35 * s;
+    limb(dots, x - 5.15 * s, shoulder + 1.35 * s, leftElbowX, leftElbowY, 1.42 * s, color, cloth, step, grain);
+    limb(dots, leftElbowX, leftElbowY, leftHandX, leftHandY, 1.18 * s, color, cloth, step, grain);
+    const handX = x + (opts.reach || opts.phone ? 6.9 : 4.55) * s;
+    const handY = y - (opts.phone ? 12.2 : opts.reach ? 10.1 : 5.15) * s;
+    const rightElbowX = x + (opts.reach || opts.phone ? 6.35 : 5.25) * s;
+    const rightElbowY = y - (opts.phone || opts.reach ? 10.5 : 8.35) * s;
+    limb(dots, x + 5.15 * s, shoulder + 1.25 * s, rightElbowX, rightElbowY, 1.42 * s, color, cloth, step, grain);
+    limb(dots, rightElbowX, rightElbowY, handX, handY, 1.18 * s, color, cloth, step, grain);
+    fillHead(dots, leftHandX, leftHandY, 0.78 * s, 0.98 * s, color, x, cloth, step, grain);
+    fillHead(dots, handX, handY, 0.78 * s, 0.98 * s, color, x, cloth, step, grain);
   } else {
-    limb(dots, x - 5.2 * s + lean, shoulder + 1.15 * s, x - 8 * s, y - 8.2 * s, 1.4 * s, color, fade);
-    const handX = x + (opts.phone || opts.reach ? 7.5 : 8) * s;
-    const handY = y - (opts.phone ? 18.8 : opts.reach ? 14.4 : 8.1) * s;
-    limb(dots, x + 5.2 * s + lean, shoulder + 1.05 * s, handX, handY, 1.4 * s, color, fade);
-    limb(dots, x - 2.4 * s, hip, x - 3.7 * s + stride, y - 0.15 * s, 1.75 * s, color, fade);
-    limb(dots, x + 2.5 * s, hip, x + 4.3 * s - stride, y - 0.05 * s, 1.75 * s, color, fade);
-    fillEllipse(dots, x - 4 * s + stride, y + 0.75 * s, 2.35 * s, 1.1 * s, color, 1.45, x, 0.55 * fade);
-    fillEllipse(dots, x + 4.5 * s - stride, y + 0.85 * s, 2.35 * s, 1.1 * s, color, 1.45, y, 0.55 * fade);
-    ellipse(dots, x - 4 * s + stride, y + 0.75 * s, 2.35 * s, 1.1 * s, color, 1.35, 0.86 * fade);
-    ellipse(dots, x + 4.5 * s - stride, y + 0.85 * s, 2.35 * s, 1.1 * s, color, 1.35, 0.86 * fade);
-    fillEllipse(dots, handX, handY, 1.2 * s, 1.2 * s, color, 1.4, x, 0.5 * fade);
+    const leftElbowX = x - 5.05 * s + lean;
+    const leftElbowY = y - 13.35 * s;
+    const leftHandX = x - 4.35 * s;
+    const leftHandY = y - 9.05 * s;
+    limb(dots, x - 5.25 * s + lean, shoulder + 1.25 * s, leftElbowX, leftElbowY, 1.4 * s, color, cloth, step, grain);
+    limb(dots, leftElbowX, leftElbowY, leftHandX, leftHandY, 1.14 * s, color, cloth, step, grain);
+    const acting = Boolean(opts.phone || opts.reach);
+    const handX = x + (acting ? 6.55 : 4.45) * s;
+    const handY = y - (opts.phone ? 17.9 : opts.reach ? 14.1 : 8.95) * s;
+    const rightElbowX = x + (acting ? 6.35 : 5.15) * s + lean;
+    const rightElbowY = y - (opts.phone ? 15.8 : opts.reach ? 14.5 : 13.15) * s;
+    limb(dots, x + 5.25 * s + lean, shoulder + 1.15 * s, rightElbowX, rightElbowY, 1.4 * s, color, cloth, step, grain);
+    limb(dots, rightElbowX, rightElbowY, handX, handY, 1.14 * s, color, cloth, step, grain);
+    fillHead(dots, leftHandX, leftHandY, 0.78 * s, 0.98 * s, color, x, cloth, step, grain);
+    fillHead(dots, handX, handY, 0.78 * s, 0.98 * s, color, x, cloth, step, grain);
+  }
+
+  const neckTop = headY + headRy * 0.62;
+  fillBody(
+    dots,
+    [
+      { x: headX - 0.95 * s, y: neckTop },
+      { x: headX + 1.0 * s, y: neckTop },
+      { x: x + 1.7 * s + lean * 0.15, y: shoulder + 0.15 * s },
+      { x: x - 1.65 * s + lean * 0.15, y: shoulder + 0.15 * s },
+    ],
+    color,
+    x + 3,
+    cloth,
+    step,
+    grain,
+  );
+
+  fillHead(dots, headX + turn * 0.28 * s, headY + 0.32 * s, headRx * 0.86, headRy * 0.92, color, x, face, step, grain);
+  fillHead(dots, headX - turn * 0.18 * s, headY - 1.22 * s, headRx * 1.22, headRy * 0.74, color, x + y, hair, step, grain);
+  fillHead(dots, headX - turn * 1.55 * s, headY + 0.08 * s, headRx * 0.7, headRy * 0.82, color, y, hair * 0.9, step, grain);
+  fillHead(dots, headX + turn * 1.22 * s, headY - 0.05 * s, headRx * 0.42, headRy * 0.58, color, y + 2, hair * 0.82, step, grain);
+  if (wrap) {
+    fillHead(dots, headX + 0.1 * s, headY - 1.55 * s, headRx * 1.28, headRy * 0.58, color, y + 4, hair, step, grain);
+    fillBody(
+      dots,
+      [
+        { x: headX - 2.45 * s, y: headY - 0.25 * s },
+        { x: headX + 2.5 * s, y: headY - 0.4 * s },
+        { x: headX + 2.05 * s, y: headY + 2.15 * s },
+        { x: headX - 2.15 * s, y: headY + 2.05 * s },
+      ],
+      color,
+      x + 2,
+      cloth,
+      step,
+      grain,
+    );
+  }
+  if (s >= 1.2) {
+    push(dots, headX - 0.7 * s, headY + 0.28 * s, color, 0.62 * fade, 0.4);
+    push(dots, headX + 0.82 * s, headY + 0.32 * s, color, 0.62 * fade, 0.4);
   }
 
   if (opts.cover) {
-    ellipse(dots, x, y - (opts.seated ? 20.6 : 26.8) * s, 5.4 * s, 2.1 * s, SAGE, 1.4, 0.88 * fade);
+    ellipse(dots, x, y - (opts.seated ? 20.8 : 27.1) * s, 5.4 * s, 2.1 * s, SAGE, 1.4, 0.88 * fade);
   }
 
   if (opts.phone) {
@@ -322,6 +535,41 @@ export function person(
     rect(dots, px, py, 6.2 * s, 10.2 * s, phone, 1.35, opts.lit ? 0.98 : 0.42);
     fillRect(dots, px + 0.45 * s, py + 0.5 * s, 5.3 * s, 8.6 * s, phone, Math.max(1.45, 1.25 * s), px, opts.lit ? 0.72 : 0.1);
     line(dots, px + 1.4 * s, py + 8.6 * s, px + 4.8 * s, py + 8.6 * s, phone, 1.4, opts.lit ? 0.8 : 0.3);
+  }
+}
+
+const DIGIT: Record<string, readonly string[]> = {
+  '0': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+  '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  '6': ['01110', '10000', '10000', '11110', '10001', '10001', '01110'],
+  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  '9': ['01110', '10001', '10001', '01111', '00001', '00001', '01110'],
+};
+
+function quietCount(dots: Dot[], text: string, x: number, y: number, cell: number, color: string) {
+  let cursor = x;
+  for (const ch of text) {
+    const rows = DIGIT[ch];
+    if (!rows) {
+      cursor += cell * 3.2;
+      continue;
+    }
+    rows.forEach((row, ry) => {
+      [...row].forEach((bit, rx) => {
+        if (bit !== '1') return;
+        const px = cursor + rx * cell;
+        const py = y + ry * cell;
+        push(dots, px, py, color, 0.96, Math.max(1.15, cell * 0.5));
+        push(dots, px + cell * 0.34, py + cell * 0.16, color, 0.88, Math.max(1.0, cell * 0.4));
+        push(dots, px + cell * 0.12, py + cell * 0.34, color, 0.82, Math.max(0.92, cell * 0.34));
+      });
+    });
+    cursor += cell * 6.1;
   }
 }
 
@@ -795,14 +1043,14 @@ export function usageCrowd(width: number, height: number, stage = 2): Dot[] {
   const outside = scatter(18, width * 0.82, width * 0.97, height * 0.4, height * 0.88, 29, 24);
   behind.forEach((point, index) => {
     const depth = (point.y - height * 0.66) / (height * 0.16);
-    person(dots, point.x, point.y, 0.92 + depth * 0.16, {
+    person(dots, point.x, point.y, 1.02 + depth * 0.16, {
       seated: hash(index + 2) > 0.76,
       reach: hash(index + 4) > 0.82,
     });
   });
   front.forEach((point, index) => {
     const depth = (point.y - height * 0.8) / (height * 0.13);
-    person(dots, point.x, point.y, 1.16 + depth * 0.12, {
+    person(dots, point.x, point.y, 1.28 + depth * 0.14, {
       phone: stage >= 2,
       lit: stage >= 2,
       seated: hash(index + 7) > 0.82,
@@ -828,6 +1076,11 @@ export function usageCrowd(width: number, height: number, stage = 2): Dot[] {
     ellipse(dots, width * 0.9, height * 0.8, 7 * s, 8 * s, MUTED, 1.5, 0.86);
     line(dots, width * 0.86, height * 0.76, width * 0.94, height * 0.84, OXBLOOD, 1.8, 0.92);
   }
+
+  const mark = Math.max(3.4, Math.min(width, height) / 108);
+  quietCount(dots, '82', width * 0.6, height * 0.13, mark, SAGE);
+  quietCount(dots, '36', width * 0.78, height * 0.34, mark, BRASS);
+  quietCount(dots, '25', width * 0.68, height * 0.7, mark, OXBLOOD);
   return dots;
 }
 
@@ -944,7 +1197,7 @@ function buildingShell(dots: Dot[], width: number, height: number, stage: number
 
 export function foundationPlace(width: number, height: number, stage = 0): Dot[] {
   const dots: Dot[] = [];
-  const figure = Math.max(2.35, Math.min(width, height) / 148);
+  const figure = Math.max(2.85, Math.min(width, height) / 118);
   fillPoly(
     dots,
     [
@@ -961,29 +1214,57 @@ export function foundationPlace(width: number, height: number, stage = 0): Dot[]
   tree(dots, width * 0.92, height * 0.52, Math.max(0.85, figure * 0.32));
   buildingShell(dots, width, height, stage);
 
-  const shelfX = width * 0.11;
-  const shelfY = height * 0.34;
-  for (let i = 0; i < 4; i += 1) {
-    rect(dots, shelfX, shelfY + i * height * 0.042, width * 0.16, height * 0.034, INK, 1.6, 0.9);
-    for (let book = 0; book < 4; book += 1) {
-      const missing = i === 1 && book === 2;
+  const shelfX = width * 0.1;
+  const shelfY = height * 0.3;
+  for (let i = 0; i < 5; i += 1) {
+    rect(dots, shelfX, shelfY + i * height * 0.046, width * 0.22, height * 0.038, INK, 1.55, 0.92);
+    for (let book = 0; book < 6; book += 1) {
+      const missing = (i === 1 && book === 3) || (i === 3 && book === 1);
       rect(
         dots,
-        shelfX + width * 0.012 + book * width * 0.034,
-        shelfY + i * height * 0.042 + 2,
-        width * 0.026,
-        height * 0.026,
+        shelfX + width * 0.01 + book * width * 0.034,
+        shelfY + i * height * 0.046 + 2,
+        width * 0.028,
+        height * 0.03,
         missing ? OXBLOOD : INK,
-        1.45,
-        missing ? 0.9 : 0.7,
+        1.4,
+        missing ? 0.92 : 0.74,
       );
     }
   }
-  rect(dots, width * 0.11, height * 0.54, width * 0.16, height * 0.055, BRASS, 1.7, 0.92);
-  fillRect(dots, width * 0.114, height * 0.544, width * 0.152, height * 0.046, BRASS, 2.1, 21, 0.28);
-  page(dots, width * 0.14, height * 0.51, OXBLOOD, 0.95);
-  person(dots, width * 0.22, height * 0.62, figure * 0.92, { reach: true });
-  person(dots, width * 0.3, height * 0.66, figure * 0.78, { seated: true });
+  for (let i = 0; i < 3; i += 1) {
+    rect(dots, width * 0.36, height * 0.33 + i * height * 0.042, width * 0.16, height * 0.034, INK, 1.55, 0.82);
+    for (let book = 0; book < 4; book += 1) {
+      rect(
+        dots,
+        width * 0.368 + book * width * 0.036,
+        height * 0.336 + i * height * 0.042,
+        width * 0.028,
+        height * 0.026,
+        INK,
+        1.4,
+        0.68,
+      );
+    }
+  }
+  const desk = [
+    { x: width * 0.28, y: height * 0.58 },
+    { x: width * 0.54, y: height * 0.565 },
+    { x: width * 0.56, y: height * 0.62 },
+    { x: width * 0.29, y: height * 0.635 },
+  ];
+  fillPoly(dots, desk, BRASS, 2.1, 21, 0.26);
+  stroke(dots, [...desk, desk[0]], BRASS, 1.65, 0.92);
+  line(dots, width * 0.31, height * 0.63, width * 0.3, height * 0.7, INK, 1.55, 0.78);
+  line(dots, width * 0.53, height * 0.615, width * 0.545, height * 0.69, INK, 1.55, 0.78);
+  page(dots, width * 0.31, height * 0.545, INK, 0.92);
+  page(dots, width * 0.38, height * 0.54, OXBLOOD, 0.88);
+  page(dots, width * 0.45, height * 0.548, INK, 0.84);
+  page(dots, width * 0.12, height * 0.7, INK, 0.78);
+  page(dots, width * 0.16, height * 0.715, INK, 0.72);
+  person(dots, width * 0.2, height * 0.64, figure * 0.96, { reach: true });
+  person(dots, width * 0.36, height * 0.74, figure * 0.88, { seated: true, reach: true });
+  person(dots, width * 0.5, height * 0.66, figure * 0.9, { reach: true });
 
   if (stage >= 1) {
     mast(dots, width * 0.78, height * 0.4, height * 0.22);
@@ -1211,7 +1492,7 @@ export function peerScene(width: number, height: number, kind: 'internet' | 'g4'
 
 export function pathwayRoad(width: number, height: number, stage: number): Dot[] {
   const dots: Dot[] = [];
-  const figure = Math.max(2.55, Math.min(width, height) / 142);
+  const figure = Math.max(2.85, Math.min(width, height) / 128);
   fillPoly(
     dots,
     [
@@ -1353,19 +1634,22 @@ export function useCaseArt(width: number, height: number, kind: 'nuru' | 'chilec
     });
     const hatS = figure * 1.28;
     const hatY = height * 0.9 - 29.4 * hatS;
-    line(dots, width * 0.28 - 5.6 * hatS, hatY, width * 0.28 + 5.6 * hatS, hatY, INK, 1.35, 0.92);
-    stroke(
-      dots,
-      [
-        { x: width * 0.28 - 3.1 * hatS, y: hatY },
-        { x: width * 0.28 - 2.4 * hatS, y: hatY - 3.1 * hatS },
-        { x: width * 0.28 + 2.4 * hatS, y: hatY - 3.1 * hatS },
-        { x: width * 0.28 + 3.1 * hatS, y: hatY },
-      ],
-      INK,
-      1.35,
-      0.9,
-    );
+    const brim = [
+      { x: width * 0.28 - 6.4 * hatS, y: hatY + 0.35 * hatS },
+      { x: width * 0.28 + 6.4 * hatS, y: hatY + 0.2 * hatS },
+      { x: width * 0.28 + 5.6 * hatS, y: hatY + 1.15 * hatS },
+      { x: width * 0.28 - 5.8 * hatS, y: hatY + 1.25 * hatS },
+    ];
+    const crown = [
+      { x: width * 0.28 - 3.2 * hatS, y: hatY },
+      { x: width * 0.28 - 2.5 * hatS, y: hatY - 3.3 * hatS },
+      { x: width * 0.28 + 2.5 * hatS, y: hatY - 3.3 * hatS },
+      { x: width * 0.28 + 3.2 * hatS, y: hatY },
+    ];
+    fillPoly(dots, brim, INK, 1.55, 11, 0.42);
+    fillPoly(dots, crown, INK, 1.5, 13, 0.5);
+    stroke(dots, [...brim, brim[0]], INK, 1.35, 0.92);
+    stroke(dots, crown, INK, 1.35, 0.9);
     leaf(dots, width * 0.4, height * 0.68, 2.05, true, 0.15);
     phoneScan(dots, width * 0.72, height * 0.16, width * 0.22, height * 0.58);
     return dots;
