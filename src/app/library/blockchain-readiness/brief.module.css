@@ -1258,6 +1258,30 @@
   font-size: 0.95rem;
 }
 
+.euroFigure {
+  margin: 8px 0 36px;
+}
+
+.euroFigure strong {
+  display: block;
+  font-size: clamp(3.2rem, 6.5vw, 5.2rem);
+  font-weight: 450;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.euroFigure figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.euroFigure figcaption span {
+  display: block;
+  margin-top: 6px;
+  max-width: 46ch;
+  color: var(--ink-soft);
+}
+
 .techPartners {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

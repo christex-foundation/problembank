@@ -99,21 +99,19 @@ export function InstitutionsChapter() {
 }
 
 export function PartnersChapter() {
-  const funded = r.deliveryEnablers.partners.filter((partner) => moneyAmount(partner.investment) !== null);
+  const dollars = r.deliveryEnablers.partners.filter((partner) => partner.investment.includes('$'));
+  const euros = r.deliveryEnablers.partners.filter((partner) => partner.investment.includes('€'));
   const technical = r.deliveryEnablers.partners.filter((partner) => moneyAmount(partner.investment) === null);
-  const usdMax = Math.max(
-    ...funded.filter((partner) => partner.investment.includes('$')).map((partner) => moneyAmount(partner.investment) ?? 0),
-  );
+  const usdMax = Math.max(...dollars.map((partner) => moneyAmount(partner.investment) ?? 0));
 
   return (
     <>
       <figure className={s.investChart}>
-        <figcaption>Named investments, shown in the currency of the source</figcaption>
+        <figcaption>US dollar investments, drawn to the same scale</figcaption>
         <ul>
-          {funded.map((partner) => {
+          {dollars.map((partner) => {
             const amount = moneyAmount(partner.investment) ?? 0;
-            const euro = partner.investment.includes('€');
-            const width = euro ? 100 : Math.round((amount / usdMax) * 100);
+            const width = Math.round((amount / usdMax) * 100);
             return (
               <li key={partner.partner} data-scope={partner.scope}>
                 <div className={s.investMeta}>
@@ -130,6 +128,16 @@ export function PartnersChapter() {
           })}
         </ul>
       </figure>
+
+      {euros.map((partner) => (
+        <figure key={partner.partner} className={s.euroFigure}>
+          <strong>{partner.investment}</strong>
+          <figcaption>
+            {partner.partner} · {partner.period}
+            <span>{partner.focusArea}</span>
+          </figcaption>
+        </figure>
+      ))}
 
       <h3 className={s.subhead}>Technical partnerships</h3>
       <ul className={s.techPartners}>

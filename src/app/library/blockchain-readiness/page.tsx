@@ -6,7 +6,7 @@ import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { ReportIndex, GapExplorer, PilotChecklist } from './Controls';
 import { ProgressCompare, Roadmap } from './Explorers';
-import { InstitutionsChapter, LegalChapter } from './Chapters';
+import { InstitutionsChapter, LegalChapter, PartnersChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt, UseCaseArt } from './Figures';
 import { Story } from './Story';
@@ -213,36 +213,7 @@ export default function BlockchainReadinessPage() {
             title="Delivery enablers and execution constraints"
             intro={r.deliveryEnablers.intro}
           >
-            <table className={s.table} style={{ marginTop: 0 }}>
-              <thead>
-                <tr>
-                  <th>Partner</th>
-                  <th>Investment</th>
-                  <th>Focus area</th>
-                  <th>Period</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.deliveryEnablers.partners.map((partner) => (
-                  <tr key={partner.partner}>
-                    <th scope="row">{partner.partner}</th>
-                    <td data-label="Investment">
-                      <span className={s.investBadge} data-scope={partner.scope}>
-                        {partner.investment}
-                      </span>
-                    </td>
-                    <td data-label="Focus area">{partner.focusArea}</td>
-                    <td data-label="Period" className={s.yearCol}>
-                      {partner.period}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className={s.callout}>
-              <p>{r.deliveryEnablers.keyObservation}</p>
-            </div>
+            <PartnersChapter />
           </BriefSection>
 
           {/* ─── Section 07 · Sierra Leone's Blockchain History (PDF p. 11) ─── */}
