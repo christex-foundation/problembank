@@ -1443,12 +1443,22 @@
 }
 
 .gapMatrix li {
-  min-height: 168px;
+  min-height: 132px;
   padding: 16px;
   background: var(--sand);
   display: grid;
   align-content: start;
   gap: 6px;
+}
+
+.gapMark {
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--red-ink);
+}
+
+.gapMatrix li[data-status='PARTIAL'] .gapMark {
+  color: #6b490c;
 }
 
 .gapMatrix li[data-status='MISSING'] { background: #f3d2cc; }

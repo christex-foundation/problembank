@@ -237,20 +237,16 @@ export function GapsChapter() {
               data-prereq={gap.num === '06' || gap.num === '07' ? 'true' : undefined}
               style={{ ['--stagger' as string]: `${index * 35}ms` }}
             >
+              <span className={s.gapMark} aria-hidden="true">{gap.status === 'PARTIAL' ? '◐' : '○'}</span>
               <span>{gap.num} · {gap.status === 'PARTIAL' ? 'Partial' : 'Missing'}</span>
-              {gap.group && <em>{gap.group}</em>}
-              {(gap.num === '06' || gap.num === '07') && <em>Critical legal prerequisite</em>}
+              {(gap.num === '06' || gap.num === '07') && <em>Prerequisite</em>}
               <h3>{gap.title}</h3>
-              <p>{gap.consequence}</p>
             </li>
           ))}
         </ol>
       </Reveal>
 
-      <div className={s.callout}>
-        <span className={s.calloutLabel}>Critical legal prerequisite</span>
-        <p>{r.criticalGaps.criticalDependency}</p>
-      </div>
+      <p className={s.takeaway}>Data Protection and Electronic Transactions are the prerequisites.</p>
     </>
   );
 }

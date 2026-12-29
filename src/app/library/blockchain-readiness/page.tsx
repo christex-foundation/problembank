@@ -226,7 +226,6 @@ export default function BlockchainReadinessPage() {
           <BriefSection
             id="critical-gaps"
             title="Critical gaps blocking execution"
-            intro={r.criticalGaps.intro}
           >
             <GapsChapter />
           </BriefSection>
