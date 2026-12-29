@@ -214,7 +214,7 @@ export function HeroMorph() {
           <StaticMapLabels />
         </div>
         <p className="ready-map-caption">
-          Groups gather around the country. They are not placed in districts. The coverage and use gap is national.
+          4G coverage reaches approximately 82 percent of Sierra Leone’s population. Only 25 percent use the internet.
         </p>
         <div className="ready-hero-static-map ready-hero-static-chart" data-hero-state="chart">
           <StippleCanvas
@@ -242,7 +242,7 @@ export function HeroMorph() {
         <div className={`ready-hero-mapnote ${phase === 'map' ? 'is-on' : ''}`} style={{ opacity: mapOpacity }}>
           <MapLabels width={size.width} height={size.height} />
           <p className="ready-map-caption">
-            Groups gather around the country. They are not placed in districts. The coverage and use gap is national.
+            4G coverage reaches approximately 82 percent of Sierra Leone’s population. Only 25 percent use the internet.
           </p>
         </div>
       </div>

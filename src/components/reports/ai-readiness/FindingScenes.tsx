@@ -206,7 +206,7 @@ export function FoundationsFinding() {
         : pillar.id === 'connectivity'
           ? 'World Bank, 2026. Coverage, use, and electricity were set out in the opening scene.'
           : pillar.id === 'competency'
-            ? 'Research totals are drawn in the peer scene. World Bank, 2026.'
+            ? '22 AI research publications, 2000–2024. World Bank, 2026.'
             : pillar.headlineNote,
     extra:
       pillar.id === 'context' ? (

@@ -329,13 +329,15 @@
 
 .ready-pic {
   position: sticky;
-  top: 124px;
+  top: 118px;
   display: flex;
   flex-direction: column;
-  width: min(100%, 78vh, 640px);
-  height: min(78vh, 680px);
+  width: min(100%, calc(100svh - 148px), 640px);
+  height: calc(100svh - 136px);
+  max-height: calc(100svh - 136px);
   justify-self: end;
   background: var(--background);
+  overflow: hidden;
 }
 
 .ready-pic .ready-tabs {
@@ -346,6 +348,7 @@
 .ready-pic canvas {
   flex: 1 1 auto;
   min-height: 0;
+  width: 100%;
   height: auto;
 }
 
@@ -387,7 +390,8 @@
 }
 
 .ready-pic-label {
-  margin-top: 10px;
+  flex: 0 0 auto;
+  margin-top: 8px;
 }
 
 .ready-onpic {
@@ -806,15 +810,15 @@
   .ready-scroll .ready-pic canvas,
   .ready-find-flip.ready-scroll .ready-pic canvas {
     flex: 0 0 auto;
-    width: min(100%, 42vh, 340px);
-    height: min(42vh, 340px);
+    width: min(100%, 36vh, 300px);
+    height: min(36vh, 300px);
     margin-inline: auto;
   }
 
   .ready-scroll .ready-pic-frame,
   .ready-find-flip.ready-scroll .ready-pic-frame {
     flex: 0 0 auto;
-    width: min(100%, 42vh, 340px);
+    width: min(100%, 36vh, 300px);
     margin-inline: auto;
   }
 
@@ -875,13 +879,13 @@
 
   .ready-scroll .ready-pic canvas,
   .ready-find-flip.ready-scroll .ready-pic canvas {
-    width: min(100%, 38vh, 300px);
-    height: min(38vh, 300px);
+    width: min(100%, 32vh, 260px);
+    height: min(32vh, 260px);
   }
 
   .ready-scroll .ready-pic-frame,
   .ready-find-flip.ready-scroll .ready-pic-frame {
-    width: min(100%, 38vh, 300px);
+    width: min(100%, 32vh, 260px);
   }
 
   .ready-pic-chart .ready-pic-frame,
