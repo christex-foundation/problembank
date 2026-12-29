@@ -259,8 +259,11 @@ export function UseCasesChapter() {
           {r.priorityUseCases.cases.map((useCase) => (
             <article key={useCase.id}>
               <h3>{useCase.area}</h3>
-              <span>Main blockers</span>
-              <p>{useCase.mainBlockers}</p>
+              <ul>
+                {useCase.mainBlockers.split(',').map((blocker) => (
+                  <li key={blocker.trim()}>{blocker.trim().replace(/\.$/, '')}</li>
+                ))}
+              </ul>
             </article>
           ))}
         </div>
@@ -274,24 +277,17 @@ export function UseCasesChapter() {
               <div>
                 <h3>{useCase.area}</h3>
                 <p className={s.useCaseSub}>{useCase.subtitle}</p>
-                <div className={s.useCaseBlock}>
-                  <span>Why blockchain might help</span>
-                  <p>{useCase.whyBlockchainMightHelp}</p>
-                </div>
-                <div className={s.useCaseBlock}>
-                  <span>Main blockers</span>
-                  <p>{useCase.mainBlockers}</p>
-                </div>
               </div>
             </article>
           </Reveal>
         ))}
       </div>
 
-      <div className={s.callout}>
-        <span className={s.calloutLabel}>What this report deliberately leaves out</span>
-        <p>{r.priorityUseCases.deliberatelyLeftOut}</p>
-      </div>
+      <ul className={s.leftOut} aria-label="What this report deliberately leaves out">
+        <li>CBDCs</li>
+        <li>DeFi</li>
+        <li>DAOs</li>
+      </ul>
     </>
   );
 }

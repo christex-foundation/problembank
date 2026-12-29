@@ -234,7 +234,6 @@ export default function BlockchainReadinessPage() {
           <BriefSection
             id="priority-use-cases"
             title="Four priority use cases"
-            intro={r.priorityUseCases.intro}
           >
             <UseCasesChapter />
           </BriefSection>
