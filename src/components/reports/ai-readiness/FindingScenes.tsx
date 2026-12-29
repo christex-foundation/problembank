@@ -270,16 +270,6 @@ export function PeersFinding() {
             ? 'Local secure servers are scarce. High-income countries sit on a different scale.'
             : 'Published AI research is thin beside Benin, Ghana, and the wider totals.',
     note: 'Table 1.1. World Bank, 2026.',
-    extra: (
-      <ul className="ready-figure-list">
-        {COUNTRIES.map((country) => (
-          <li key={country.key}>
-            <span>{country.label}</span>
-            <strong>{row.values[country.key]}</strong>
-          </li>
-        ))}
-      </ul>
-    ),
   }));
 
   return (
@@ -290,7 +280,7 @@ export function PeersFinding() {
       intro={
         <p>
           Internet use, coverage, local servers, and published research put Sierra Leone beside Benin,
-          Ghana, the region, and high-income countries. The drawings keep the source numbers readable.
+          Ghana, the region, and high-income countries.
         </p>
       }
       beats={beats}
@@ -318,13 +308,6 @@ export function PeersFinding() {
               </li>
             ))}
           </ul>
-          {rows[stage]?.id === 'internet' || rows[stage]?.id === 'g4' ? (
-            <p className="ready-caption">Each crowd is 25 people. Lit figures follow the published share, rounded to the nearest person.</p>
-          ) : rows[stage]?.id === 'servers' ? (
-            <p className="ready-caption">Each rack unit is one secure server per million people. The high-income figure is labelled, not drawn to that scale.</p>
-          ) : (
-            <p className="ready-caption">Sierra Leone and Benin are drawn as individual papers. Larger totals stay in the figures beside the stacks.</p>
-          )}
         </>
       )}
     />
@@ -491,7 +474,7 @@ export function CloseCrowd() {
   const dots = useMemo(() => (width: number, height: number) => closeScene(width, height), []);
   return (
     <div className="ready-crowd">
-      <StippleCanvas dots={dots} label="The Sierra Leone map and a hundred-person crowd, with 25 holding a lit phone." />
+      <StippleCanvas dots={dots} label="The opening crowd returns above the Sierra Leone map, with stakeholder groups gathered around the country." />
     </div>
   );
 }
