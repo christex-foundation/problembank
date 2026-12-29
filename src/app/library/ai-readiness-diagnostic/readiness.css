@@ -360,26 +360,82 @@
 }
 
 .ready-close {
-  padding: 72px 0 96px;
+  padding: 56px 0 72px;
 }
 
-.ready-close h2 {
-  margin: 8px 0 20px;
-  font-size: clamp(28px, 3.2vw, 48px);
-  font-weight: 300;
-  letter-spacing: -0.018em;
-  line-height: 1.05;
+.ready-credits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
 }
 
-.ready-close p {
-  margin: 0 0 16px;
-  font-size: clamp(18px, 1.3vw, 20px);
+.ready-credits h3,
+.ready-credits span,
+.ready-credits a {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
 }
 
-.ready-close a {
+.ready-credits h3 {
+  margin: 0;
+  color: var(--foreground);
+}
+
+.ready-credits p {
+  margin: 12px 0 0;
+  font-family: var(--serif);
+  font-size: 1.18rem;
+  line-height: 1.5;
+}
+
+.ready-credits-note {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.ready-credits > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  text-align: right;
+}
+
+.ready-credits > div:last-child span {
+  color: var(--muted);
+}
+
+.ready-credits > div:last-child p {
+  font-style: italic;
+}
+
+.ready-credits a {
   display: inline-flex;
   align-items: center;
+  margin-top: auto;
+  padding-top: 28px;
+  color: var(--foreground);
   text-decoration: none;
+}
+
+.ready-credits > div:last-child a + a {
+  margin-top: 0;
+  padding-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .ready-credits {
+    grid-template-columns: 1fr;
+  }
+
+  .ready-credits > div:last-child {
+    align-items: start;
+    text-align: left;
+  }
 }
 
 .ready-num {

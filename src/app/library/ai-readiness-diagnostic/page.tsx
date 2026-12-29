@@ -44,23 +44,28 @@ export default function AiReadinessReportPage() {
             <StoryStage />
 
             <section className="ready-close" id="sources">
-              <p className="ready-num">Sources</p>
-              <h2>How this summary was made</h2>
-              <p>{report.method.evidence}</p>
-              <p>
-                Validated with the Ministry of Communication, Technology and Innovation on {report.method.moctiValidation}. {report.method.validationReach}
-              </p>
-              <p>
-                {report.colophon.authors} prepared this diagnostic with {report.colophon.partner}.
-                Please cite: {report.colophon.attribution}
-              </p>
-              <p>
-                <a href="https://www.worldbank.org/en/country/sierraleone/publication/sierra-leone-ai-readiness-diagnostic">
-                  Read the full diagnostic
-                </a>
-                {' · '}
-                <Link href="/library">Back to the Library</Link>
-              </p>
+              <div className="ready-credits">
+                <div>
+                  <h3>Source &amp; attribution</h3>
+                  <p>{report.method.evidence}</p>
+                  <p>
+                    Validated with the Ministry of Communication, Technology and Innovation on {report.method.moctiValidation}. {report.method.validationReach}
+                  </p>
+                  <p>
+                    {report.colophon.authors} prepared this diagnostic with {report.colophon.partner}.
+                    Please cite: {report.colophon.attribution}
+                  </p>
+                  <p className="ready-credits-note">{report.colophon.disclaimer}</p>
+                </div>
+                <div>
+                  <span>World Bank · {report.date}</span>
+                  <p>{report.shortTitle}</p>
+                  <a href="https://www.worldbank.org/en/country/sierraleone/publication/sierra-leone-ai-readiness-diagnostic">
+                    Read the full diagnostic
+                  </a>
+                  <Link href="/library">← Back to the Library</Link>
+                </div>
+              </div>
             </section>
           </div>
         </article>
