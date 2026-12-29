@@ -162,7 +162,6 @@ export function PartnersChapter() {
                     <span style={{ width: `${width}%` }} />
                   </div>
                   <p className={s.investValue}>{partner.investment}</p>
-                  <p>{partner.focusArea}</p>
                 </li>
               );
             })}
@@ -173,10 +172,7 @@ export function PartnersChapter() {
       {euros.map((partner) => (
         <figure key={partner.partner} className={s.euroFigure}>
           <strong>{partner.investment}</strong>
-          <figcaption>
-            {partner.partner} · {partner.period}
-            <span>{partner.focusArea}</span>
-          </figcaption>
+          <figcaption>{partner.partner} · {partner.period}</figcaption>
         </figure>
       ))}
 
@@ -186,15 +182,12 @@ export function PartnersChapter() {
           <li key={partner.partner}>
             <p className={s.investValue}>{partner.investment}</p>
             <h3>{partner.partner}</h3>
-            <p>{partner.focusArea}</p>
             <span>{partner.period}</span>
           </li>
         ))}
       </ul>
 
-      <div className={s.callout}>
-        <p>{r.deliveryEnablers.keyObservation}</p>
-      </div>
+      <p className={s.takeaway}>SIGN Foundation is the blockchain partnership.</p>
     </>
   );
 }

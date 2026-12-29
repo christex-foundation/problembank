@@ -210,7 +210,6 @@ export default function BlockchainReadinessPage() {
           <BriefSection
             id="delivery-enablers"
             title="Delivery enablers and execution constraints"
-            intro={r.deliveryEnablers.intro}
           >
             <PartnersChapter />
           </BriefSection>
