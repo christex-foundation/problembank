@@ -85,8 +85,8 @@ export function InstitutionsChapter() {
             <li key={item.acronym} id={`institution-${item.acronym}`}>
               <Mark aria-hidden="true" />
               <p className={s.instCode}>{item.acronym}</p>
-              <h3>{item.fullName || item.acronym}</h3>
-              <p>{item.role}</p>
+              <h3>{item.fullName || item.role}</h3>
+              {item.fullName && <p>{item.role}</p>}
             </li>
           );
         })}

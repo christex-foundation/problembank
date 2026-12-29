@@ -5,8 +5,8 @@ import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { ReportIndex, GapExplorer, PilotChecklist } from './Controls';
-import { Institutions, ProgressCompare, Roadmap } from './Explorers';
-import { LegalChapter } from './Chapters';
+import { ProgressCompare, Roadmap } from './Explorers';
+import { InstitutionsChapter, LegalChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt, UseCaseArt } from './Figures';
 import { Story } from './Story';
@@ -204,10 +204,7 @@ export default function BlockchainReadinessPage() {
             title="Institutions and delivery"
             intro={r.institutions.intro}
           >
-            <Institutions />
-            <div className={s.noteLine}>
-              <p className="font-serif">{r.institutions.closingObservation}</p>
-            </div>
+            <InstitutionsChapter />
           </BriefSection>
 
           {/* ─── Section 06 · Delivery Enablers & Execution Constraints (PDF p. 10) ─── */}
