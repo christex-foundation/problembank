@@ -52,8 +52,7 @@ export function LegalChapter() {
               <li key={law.legislation} style={{ ['--stagger' as string]: `${index * 40}ms` }}>
                 <span className={s.lawYear}>{law.year}</span>
                 <h3>{law.legislation}</h3>
-                <p>{law.keyProvisions}</p>
-                <p className={s.lawBody}>Implementing body: {law.implementingBody}</p>
+                <p className={s.lawBody}>{law.implementingBody}</p>
               </li>
             ))}
           </ol>
@@ -72,10 +71,17 @@ export function LegalChapter() {
         </ul>
       </Reveal>
 
-      <div className={s.callout}>
-        <span className={s.calloutLabel}>Where the law remains unclear</span>
-        <p>{r.legalRegulatory.keyObservation}</p>
-      </div>
+      <Reveal>
+        <figure className={s.unclearGrid}>
+          <figcaption>Where the law remains unclear</figcaption>
+          <ul>
+            <li>DLT service providers</li>
+            <li>Cryptocurrency exchanges</li>
+            <li>Digital asset custody</li>
+            <li>AML/CFT guidance</li>
+          </ul>
+        </figure>
+      </Reveal>
     </>
   );
 }

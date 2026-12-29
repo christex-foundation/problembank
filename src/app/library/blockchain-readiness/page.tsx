@@ -185,13 +185,15 @@ export default function BlockchainReadinessPage() {
             <blockquote className={`${s.pullQuote} font-serif`}>
               {r.nationalStrategy.callout}
             </blockquote>
+            <p className={s.fullBrief}>
+              <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer">Read the full brief</a>
+            </p>
           </BriefSection>
 
           {/* ─── Section 04 · Current Readiness: Legal & Regulatory (PDF p. 8) ─── */}
           <BriefSection
             id="legal-regulatory"
             title="Legal and regulatory readiness"
-            intro={r.legalRegulatory.intro}
           >
             <LegalChapter />
           </BriefSection>

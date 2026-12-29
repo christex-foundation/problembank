@@ -1228,6 +1228,41 @@
 .lawCards h3,
 .lawCards p {
   grid-column: 2;
+  margin: 0;
+}
+
+.fullBrief {
+  margin-top: 22px;
+}
+
+.fullBrief a {
+  color: var(--red-ink);
+  text-decoration: none;
+}
+
+.unclearGrid {
+  margin-top: 28px;
+}
+
+.unclearGrid figcaption {
+  margin-bottom: 12px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--red-ink);
+}
+
+.unclearGrid ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.unclearGrid li {
+  min-height: 88px;
+  padding: 14px;
+  background: var(--sand);
+  font-weight: 500;
 }
 
 .lawCards h3 {
@@ -1716,7 +1751,8 @@
 
   .historyTrack > li,
   .actionWithChain,
-  .lawCards li {
+  .lawCards li,
+  .unclearGrid ul {
     grid-template-columns: 1fr;
   }
 
