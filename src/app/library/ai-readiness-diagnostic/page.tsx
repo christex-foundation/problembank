@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { FindingIndex } from '@/components/reports/ai-readiness/FindingIndex';
 import { StoryStage } from '@/components/reports/ai-readiness/StoryStage';
 import { aiReadinessReport as report } from '@/data/reports/ai-readiness-diagnostic';
+import script from '@/data/reports/ai-readiness-script.json';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,14 +19,18 @@ export const metadata: Metadata = buildPageMetadata({
   image: REPORT_OG_IMAGES['ai-readiness-diagnostic'],
 });
 
-const findings = [
-  ['gap', '01', 'Usage gap'],
-  ['framework', '02', 'Foundations'],
-  ['peers', '03', 'Peers'],
-  ['pathways', '04', 'Pathways'],
-  ['usecases', '05', 'Use cases'],
-  ['roadmap', '06', 'Roadmap'],
-] as const;
+const sectionIds: Record<string, string> = {
+  'The Usage Gap': 'gap',
+  'Foundations (4Cs + R)': 'foundations',
+  'Regional Peers': 'peers',
+  'Pathways (3A)': 'pathways',
+  'Worked Examples': 'usecases',
+  'Sequenced Roadmap': 'roadmap',
+};
+
+const findings = script.beats
+  .filter((beat, index) => sectionIds[beat.section] && script.beats[index - 1]?.section !== beat.section)
+  .map((beat, index) => [sectionIds[beat.section], String(index + 1).padStart(2, '0'), beat.section] as const);
 
 export default function AiReadinessReportPage() {
   return (

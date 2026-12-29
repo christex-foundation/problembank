@@ -8,29 +8,37 @@ export type SceneLabel = {
   x: number;
   y: number;
   tone?: 'ink' | 'oxblood' | 'brass' | 'sage';
+  align?: 'center';
 };
 
-const POOL = 36000;
+const POOL = 20000;
 
 type FieldProps = {
   from: PreparedScene | null;
   to: PreparedScene | null;
-  fromStep: number;
-  toStep: number;
   mix: number;
   label: string;
   labels?: SceneLabel[];
 };
 
-function pairDots(from: PaintDot[], to: PaintDot[], sameScene: boolean) {
+function sameUnits(from: PreparedScene, to: PreparedScene) {
+  if (from.count !== to.count || from.unit.length !== to.unit.length) return false;
+  for (let i = 0; i < from.count; i += 1) {
+    if (from.unit[i] !== to.unit[i]) return false;
+    if (Math.abs(from.x[i] - to.x[i]) > 0.0001 || Math.abs(from.y[i] - to.y[i]) > 0.0001) return false;
+  }
+  return true;
+}
+
+function pairDots(from: PaintDot[], to: PaintDot[], identity: boolean) {
   const order = (dots: PaintDot[]) =>
     dots
       .map((dot, index) => ({ index, key: Math.atan2(dot.y - 0.5, dot.x - 0.5) * 1000 + dot.x }))
       .sort((a, b) => a.key - b.key)
       .map((item) => item.index);
-  if (sameScene && from.length === to.length) {
-    const identity = from.map((_, index) => index);
-    return { fromOrder: identity, toOrder: identity };
+  if (identity && from.length === to.length) {
+    const orderIds = from.map((_, index) => index);
+    return { fromOrder: orderIds, toOrder: orderIds };
   }
   return { fromOrder: order(from), toOrder: order(to) };
 }
@@ -53,11 +61,11 @@ function drawFallback(
   mix: number,
   width: number,
   height: number,
-  sameScene: boolean,
+  identity: boolean,
 ) {
   ctx.clearRect(0, 0, width, height);
   const count = Math.max(from.length, to.length);
-  const { fromOrder, toOrder } = pairDots(from, to, sameScene);
+  const { fromOrder, toOrder } = pairDots(from, to, identity);
   for (let i = 0; i < count; i += 1) {
     const pair = pairedDot(from, to, fromOrder, toOrder, i);
     if (!pair) continue;
@@ -81,10 +89,10 @@ function drawFallback(
   ctx.globalAlpha = 1;
 }
 
-export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }: FieldProps) {
+export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ from, to, fromStep, toStep, mix });
-  state.current = { from, to, fromStep, toStep, mix };
+  const state = useRef({ from, to, mix });
+  state.current = { from, to, mix };
   const cache = useRef<{
     key: string;
     fromDots: PaintDot[];
@@ -183,11 +191,12 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
         frame = requestAnimationFrame(paint);
         return;
       }
-      const key = `${current.from.id}:${current.fromStep}:${current.to?.id ?? ''}:${current.toStep}:${width}x${height}`;
+      const key = `${current.from.id}:${current.to?.id ?? ''}:${width}x${height}`;
       if (!cache.current || cache.current.key !== key) {
-        const fromDots = paintScene(current.from, current.fromStep, width, height);
-        const toDots = current.to ? paintScene(current.to, current.toStep, width, height) : fromDots;
-        const paired = pairDots(fromDots, toDots, current.from.id === current.to?.id);
+        const fromDots = paintScene(current.from, width, height);
+        const toDots = current.to ? paintScene(current.to, width, height) : fromDots;
+        const identity = Boolean(current.to && sameUnits(current.from, current.to));
+        const paired = pairDots(fromDots, toDots, identity);
         cache.current = { key, fromDots, toDots, ...paired };
       }
       const { fromDots, toDots, fromOrder, toOrder } = cache.current;
@@ -239,7 +248,15 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
         gl.drawArrays(gl.POINTS, 0, count);
       } else if (fallback) {
         fallback.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawFallback(fallback, fromDots, toDots, current.mix, width, height, current.from.id === current.to?.id);
+        drawFallback(
+          fallback,
+          fromDots,
+          toDots,
+          current.mix,
+          width,
+          height,
+          Boolean(current.to && sameUnits(current.from, current.to)),
+        );
       }
       frame = requestAnimationFrame(paint);
     };
@@ -261,7 +278,7 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
         ? labels.map((item) => (
             <span
               key={item.text}
-              className={`ready-scene-label is-${item.tone ?? 'ink'}`}
+              className={`ready-scene-label is-${item.tone ?? 'ink'}${item.align === 'center' ? ' is-center' : ''}`}
               style={{
                 left: fit.ox + item.x * from.w * fit.scale,
                 top: fit.oy + item.y * from.h * fit.scale,
@@ -277,12 +294,10 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
 
 export function StaticScene({
   scene,
-  step,
   label,
   labels = [],
 }: {
   scene: PreparedScene;
-  step: number;
   label: string;
   labels?: SceneLabel[];
 }) {
@@ -301,7 +316,7 @@ export function StaticScene({
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      for (const dot of paintScene(scene, step, width, height)) {
+      for (const dot of paintScene(scene, width, height)) {
         ctx.globalAlpha = dot.a;
         ctx.fillStyle = `rgb(${dot.rgb[0]}, ${dot.rgb[1]}, ${dot.rgb[2]})`;
         ctx.beginPath();
@@ -314,7 +329,7 @@ export function StaticScene({
     const observer = new ResizeObserver(draw);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [scene, step]);
+  }, [scene]);
   const [box, setBox] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const canvas = ref.current;
@@ -334,7 +349,7 @@ export function StaticScene({
         ? labels.map((item) => (
             <span
               key={item.text}
-              className={`ready-scene-label is-${item.tone ?? 'ink'}`}
+              className={`ready-scene-label is-${item.tone ?? 'ink'}${item.align === 'center' ? ' is-center' : ''}`}
               style={{
                 left: fit.ox + item.x * scene.w * fit.scale,
                 top: fit.oy + item.y * scene.h * fit.scale,

@@ -77,6 +77,40 @@ export function projectMapPoint(width: number, height: number, x: number, y: num
   return { x: frame.ox + x * frame.scale, y: frame.oy + y * frame.scale };
 }
 
+export function sampleSierraLeoneOutline(width: number, height: number) {
+  width = Math.max(1, Math.round(width));
+  height = Math.max(1, Math.round(height));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return { outline: [] as Array<{ x: number; y: number }>, fill: [] as Array<{ x: number; y: number }> };
+  const { scale, ox, oy } = mapFrame(width, height);
+  ctx.setTransform(scale, 0, 0, scale, ox, oy);
+  ctx.fillStyle = '#000';
+  for (const district of SL_DISTRICTS) {
+    ctx.fill(new Path2D(district.d));
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const image = ctx.getImageData(0, 0, width, height).data;
+  const filled = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < width && y < height && image[(y * width + x) * 4 + 3] > 40;
+  const outline: Array<{ x: number; y: number }> = [];
+  const fill: Array<{ x: number; y: number }> = [];
+  const stride = Math.max(1, Math.round(Math.min(width, height) / 280));
+  const fillStride = stride * 3;
+  for (let y = 0; y < height; y += stride) {
+    for (let x = 0; x < width; x += stride) {
+      if (!filled(x, y)) continue;
+      const border =
+        !filled(x - stride, y) || !filled(x + stride, y) || !filled(x, y - stride) || !filled(x, y + stride);
+      if (border) outline.push({ x, y });
+      else if (x % fillStride < stride && y % fillStride < stride) fill.push({ x, y });
+    }
+  }
+  return { outline, fill };
+}
+
 export function sampleSierraLeone(width: number, height: number, count: number) {
   width = Math.max(1, Math.round(width));
   height = Math.max(1, Math.round(height));
