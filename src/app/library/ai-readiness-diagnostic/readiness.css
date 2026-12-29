@@ -37,28 +37,24 @@
   top: 57px;
   z-index: 4;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  padding: 12px var(--gutter);
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--gutter);
   background: var(--background);
   border-bottom: 1px solid var(--line);
 }
 
 .ready-index a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 15px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
 }
 
 .ready-index a:hover,
-.ready-index a:focus-visible {
-  color: var(--accent);
-}
-
-.ready-index span {
-  margin-right: 6px;
-  font-weight: 300;
-  color: var(--muted);
+.ready-index a:focus-visible,
+.ready-index a.is-on {
+  background: var(--accent);
 }
 
 .ready-hero {

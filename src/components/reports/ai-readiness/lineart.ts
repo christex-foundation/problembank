@@ -136,7 +136,7 @@ function fillRect(
   seed: number,
   a = 0.34,
 ) {
-  const step = Math.max(2, density);
+  const step = Math.max(1.45, density);
   const cols = Math.max(1, Math.round(w / step));
   const rows = Math.max(1, Math.round(h / step));
   for (let row = 0; row < rows; row += 1) {
@@ -166,7 +166,7 @@ function fillPoly(dots: Dot[], points: readonly Point[], color: string, density:
     minY = Math.min(minY, point.y);
     maxY = Math.max(maxY, point.y);
   }
-  const step = Math.max(2.2, density);
+  const step = Math.max(1.35, density);
   let n = 0;
   for (let y = minY; y <= maxY; y += step) {
     for (let x = minX; x <= maxX; x += step) {
@@ -230,61 +230,63 @@ export function person(
   } = {},
 ) {
   const color = opts.color ?? INK;
-  const fade = opts.fade ? 0.38 : 1;
+  const fade = opts.fade ? 0.28 : 1;
   const s = Math.max(0.55, scale);
-  const lean = (hash(x * 0.17 + y * 0.31) - 0.5) * 1.1 * s;
-  const headY = y - (opts.seated ? 16.5 : 22.4) * s;
-  fillEllipse(dots, x + lean * 0.3, headY, 3.5 * s, 4.1 * s, color, Math.max(1.35, 1.15 * s), x + y, 0.88 * fade);
-  fillEllipse(dots, x + lean * 0.3 + 0.8 * s, headY - 0.4 * s, 2.2 * s, 2.4 * s, color, Math.max(1.3, 1.05 * s), x, 0.55 * fade);
-  ellipse(dots, x + lean * 0.3, headY, 3.6 * s, 4.2 * s, color, 1.7, 0.94 * fade);
-  capsule(dots, x, headY + 3.6 * s, x + lean * 0.2, y - (opts.seated ? 12.4 : 17.6) * s, 1.15 * s, color, 0.86 * fade);
+  const lean = (hash(x * 0.17 + y * 0.31) - 0.5) * 1.4 * s;
+  const stride = (hash(x * 0.41 + y * 0.13) - 0.5) * 1.6 * s;
+  const headY = y - (opts.seated ? 17.2 : 23.2) * s;
+  const density = Math.max(1.15, 1.05 * s);
+  fillEllipse(dots, x + lean * 0.25, headY, 3.7 * s, 4.3 * s, color, density, x + y, 0.92 * fade);
+  fillEllipse(dots, x + lean * 0.25 + 1.1 * s, headY + 0.3 * s, 1.8 * s, 2.6 * s, color, density, x, 0.5 * fade);
+  capsule(dots, x + lean * 0.15, headY + 3.8 * s, x + lean * 0.1, y - (opts.seated ? 13.2 : 18.2) * s, 1.35 * s, color, 0.9 * fade);
 
+  const shoulder = y - (opts.seated ? 13.4 : 18.4) * s;
+  const hip = y - (opts.seated ? 5.2 : 8.4) * s;
   const torso = [
-    { x: x - 5.6 * s + lean, y: y - (opts.seated ? 12.2 : 17.4) * s },
-    { x: x + 5.8 * s + lean, y: y - (opts.seated ? 12 : 17.2) * s },
-    { x: x + 4.3 * s, y: y - (opts.seated ? 4.2 : 7.2) * s },
-    { x: x - 4.1 * s, y: y - (opts.seated ? 4.4 : 7.4) * s },
+    { x: x - 6.4 * s + lean, y: shoulder },
+    { x: x + 6.2 * s + lean, y: shoulder + 0.3 * s },
+    { x: x + 4.6 * s, y: hip },
+    { x: x - 4.4 * s, y: hip + 0.2 * s },
   ];
-  fillPoly(dots, torso, color, Math.max(1.5, 1.25 * s), x * 5 + y, 0.78 * fade);
+  fillPoly(dots, torso, color, density, x * 5 + y, 0.86 * fade);
   fillPoly(
     dots,
     [
-      { x: x + 1.2 * s, y: y - (opts.seated ? 11.6 : 16.6) * s },
-      { x: x + 5.2 * s + lean, y: y - (opts.seated ? 11.4 : 16.4) * s },
-      { x: x + 3.8 * s, y: y - (opts.seated ? 4.6 : 7.6) * s },
-      { x: x + 1.4 * s, y: y - (opts.seated ? 4.8 : 7.8) * s },
+      { x: x + 1.4 * s, y: shoulder + 0.6 * s },
+      { x: x + 5.6 * s + lean, y: shoulder + 0.8 * s },
+      { x: x + 4.1 * s, y: hip - 0.2 * s },
+      { x: x + 1.2 * s, y: hip },
     ],
     color,
-    Math.max(1.45, 1.2 * s),
+    density,
     x + 9,
-    0.42 * fade,
+    0.48 * fade,
   );
-  stroke(dots, [...torso, torso[0]], color, 1.7, 0.9 * fade);
 
   if (opts.seated) {
-    capsule(dots, x - 4.6 * s, y - 11.2 * s, x - 8.4 * s, y - 6.2 * s, 1.35 * s, color, 0.82 * fade);
-    capsule(dots, x + 4.8 * s, y - 11 * s, x + 8.6 * s, y - 5.4 * s, 1.35 * s, color, 0.82 * fade);
-    capsule(dots, x - 2.2 * s, y - 4.6 * s, x - 7.4 * s, y + 1.2 * s, 1.55 * s, color, 0.84 * fade);
-    capsule(dots, x + 2.4 * s, y - 4.4 * s, x + 7.6 * s, y + 1.4 * s, 1.55 * s, color, 0.84 * fade);
-    fillEllipse(dots, x - 7.6 * s, y + 2.2 * s, 2.1 * s, 1.2 * s, color, 1.4, x, 0.8 * fade);
-    fillEllipse(dots, x + 7.8 * s, y + 2.4 * s, 2.1 * s, 1.2 * s, color, 1.4, y, 0.8 * fade);
+    capsule(dots, x - 5.2 * s, shoulder + 1.4 * s, x - 9.2 * s, y - 6.4 * s, 1.55 * s, color, 0.88 * fade);
+    capsule(dots, x + 5.4 * s, shoulder + 1.2 * s, x + 9.4 * s, y - 5.6 * s, 1.55 * s, color, 0.88 * fade);
+    capsule(dots, x - 2.4 * s, hip, x - 8.2 * s, y + 1.6 * s, 1.8 * s, color, 0.9 * fade);
+    capsule(dots, x + 2.6 * s, hip, x + 8.4 * s, y + 1.8 * s, 1.8 * s, color, 0.9 * fade);
+    fillEllipse(dots, x - 8.4 * s, y + 2.6 * s, 2.4 * s, 1.3 * s, color, density, x, 0.86 * fade);
+    fillEllipse(dots, x + 8.6 * s, y + 2.8 * s, 2.4 * s, 1.3 * s, color, density, y, 0.86 * fade);
   } else {
-    capsule(dots, x - 4.8 * s + lean, y - 15.6 * s, x - 7.6 * s, y - 7.2 * s, 1.35 * s, color, 0.84 * fade);
-    const handX = x + (opts.phone ? 8.4 : 7.4) * s;
-    const handY = y - (opts.phone ? 16.8 : 7.4) * s;
-    capsule(dots, x + 5 * s + lean, y - 15.4 * s, handX, handY, 1.35 * s, color, 0.84 * fade);
-    capsule(dots, x - 2.3 * s, y - 7.2 * s, x - 3.6 * s, y - 0.4 * s, 1.6 * s, color, 0.86 * fade);
-    capsule(dots, x + 2.5 * s, y - 7.1 * s, x + 4.2 * s, y - 0.2 * s, 1.6 * s, color, 0.86 * fade);
-    fillEllipse(dots, x - 3.8 * s, y + 0.6 * s, 2.3 * s, 1.15 * s, color, 1.35, x, 0.84 * fade);
-    fillEllipse(dots, x + 4.4 * s, y + 0.7 * s, 2.3 * s, 1.15 * s, color, 1.35, y, 0.84 * fade);
+    capsule(dots, x - 5.4 * s + lean, shoulder + 1.2 * s, x - 8.2 * s, y - 8.4 * s, 1.5 * s, color, 0.88 * fade);
+    const handX = x + (opts.phone ? 7.6 : 8.1) * s;
+    const handY = y - (opts.phone ? 18.6 : 8.2) * s;
+    capsule(dots, x + 5.4 * s + lean, shoulder + 1.1 * s, handX, handY, 1.5 * s, color, 0.88 * fade);
+    capsule(dots, x - 2.5 * s, hip, x - 3.8 * s + stride, y - 0.2 * s, 1.85 * s, color, 0.9 * fade);
+    capsule(dots, x + 2.6 * s, hip, x + 4.4 * s - stride, y - 0.1 * s, 1.85 * s, color, 0.9 * fade);
+    fillEllipse(dots, x - 4.1 * s + stride, y + 0.8 * s, 2.5 * s, 1.25 * s, color, density, x, 0.88 * fade);
+    fillEllipse(dots, x + 4.6 * s - stride, y + 0.9 * s, 2.5 * s, 1.25 * s, color, density, y, 0.88 * fade);
   }
 
   if (opts.phone) {
-    const px = x + 8.2 * s;
-    const py = y - 20.4 * s;
+    const px = x + 7.4 * s;
+    const py = y - 22.2 * s;
     const phone = opts.lit ? OXBLOOD : MUTED;
-    rect(dots, px, py, 5.2 * s, 8.6 * s, phone, 1.5, opts.lit ? 0.96 : 0.55);
-    fillRect(dots, px + 0.4 * s, py + 0.5 * s, 4.4 * s, 7.2 * s, phone, Math.max(1.5, 1.3 * s), px, opts.lit ? 0.7 : 0.2);
+    rect(dots, px, py, 5.6 * s, 9.2 * s, phone, 1.45, opts.lit ? 0.96 : 0.42);
+    fillRect(dots, px + 0.4 * s, py + 0.5 * s, 4.8 * s, 7.8 * s, phone, Math.max(1.35, 1.2 * s), px, opts.lit ? 0.78 : 0.12);
   }
 }
 
@@ -314,10 +316,15 @@ function house(dots: Dot[], x: number, y: number, s: number, lit: boolean) {
     { x: x + 16 * s, y: y - 5 * s },
     { x: x + 5 * s, y: y - 15 * s },
   ];
-  fillPoly(dots, front, wall, Math.max(1.8, 1.7 * s), x + y, lit ? 0.34 : 0.12);
-  fillPoly(dots, side, wall, Math.max(1.8, 1.7 * s), x + 4, lit ? 0.46 : 0.18);
-  fillPoly(dots, roof, wall, Math.max(1.7, 1.6 * s), y, lit ? 0.4 : 0.14);
-  fillPoly(dots, roofSide, wall, Math.max(1.7, 1.6 * s), x, lit ? 0.5 : 0.16);
+  fillPoly(dots, front, wall, Math.max(1.45, 1.35 * s), x + y, lit ? 0.42 : 0.16);
+  fillPoly(dots, side, wall, Math.max(1.45, 1.35 * s), x + 4, lit ? 0.56 : 0.22);
+  fillPoly(dots, roof, wall, Math.max(1.4, 1.3 * s), y, lit ? 0.5 : 0.18);
+  fillPoly(dots, roofSide, wall, Math.max(1.4, 1.3 * s), x, lit ? 0.62 : 0.2);
+  for (let course = 1; course <= 3; course += 1) {
+    const t = course / 4;
+    line(dots, x - 14 * s + 12 * s * t, y - 1 * s - 11 * s * t, x + 10 * s - 12 * s * t, y - 1 * s - 11 * s * t, wall, 1.6, a * 0.55);
+  }
+  rect(dots, x + 11.2 * s, y - 12.4 * s, 2.2 * s, 5.2 * s, wall, 1.5, a);
   stroke(dots, [...front, front[0]], wall, 1.6, a);
   stroke(dots, side, wall, 1.6, a);
   stroke(dots, roof, wall, 1.6, a);
@@ -330,7 +337,7 @@ function house(dots: Dot[], x: number, y: number, s: number, lit: boolean) {
 
 function mast(dots: Dot[], x: number, y: number, h: number) {
   const base = 18;
-  fillRect(dots, x - base, y - 4, base * 2, 6, INK, 2.2, x, 0.28);
+  fillRect(dots, x - base, y - 4, base * 2, 6, INK, 1.6, x, 0.36);
   line(dots, x - base, y, x + base, y, INK, 1.7, 0.92);
   line(dots, x - 7, y, x - 2.2, y - h, INK, 1.7, 0.94);
   line(dots, x + 7, y, x + 2.2, y - h, INK, 1.7, 0.94);
@@ -401,9 +408,11 @@ function plant(dots: Dot[], x: number, y: number, s: number, diseased: boolean) 
 }
 
 function tree(dots: Dot[], x: number, y: number, s: number) {
-  line(dots, x, y, x, y - 28 * s, INK, 2, 0.88);
-  fillEllipse(dots, x, y - 40 * s, 16 * s, 18 * s, INK, 2.6 * s, x + y, 0.28);
-  ellipse(dots, x, y - 40 * s, 16 * s, 18 * s, INK, 2.1, 0.7);
+  fillRect(dots, x - 1.6 * s, y - 28 * s, 3.2 * s, 28 * s, INK, 1.5, x, 0.34);
+  line(dots, x, y, x, y - 28 * s, INK, 1.7, 0.9);
+  fillEllipse(dots, x - 2 * s, y - 40 * s, 17 * s, 19 * s, INK, 1.7 * s, x + y, 0.42);
+  fillEllipse(dots, x + 4 * s, y - 36 * s, 11 * s, 12 * s, INK, 1.6 * s, y, 0.28);
+  ellipse(dots, x, y - 40 * s, 17 * s, 19 * s, INK, 1.8, 0.78);
 }
 
 function serverUnit(dots: Dot[], x: number, y: number, color: string, s = 1) {
@@ -450,14 +459,14 @@ function stakeholderMark(dots: Dot[], id: string, x: number, y: number, s: numbe
       { x: x + 16 * s, y: y + 12 * s },
       { x: x - 16 * s, y: y + 12 * s },
     ];
-    fillPoly(dots, hall, INK, 2.1 * s, x, 0.2);
+    fillPoly(dots, hall, INK, 1.45 * s, x, 0.32);
     stroke(dots, [...hall, hall[0]], INK, 1.6, 0.92);
     const roof = [
       { x: x - 18 * s, y: y - 4 * s },
       { x, y: y - 14 * s },
       { x: x + 18 * s, y: y - 4 * s },
     ];
-    fillPoly(dots, roof, INK, 2 * s, y, 0.28);
+    fillPoly(dots, roof, INK, 1.4 * s, y, 0.4);
     stroke(dots, roof, INK, 1.6, 0.92);
     for (let i = 0; i < 3; i += 1) {
       rect(dots, x - 12 * s + i * 9 * s, y, 4 * s, 8 * s, INK, 1.5, 0.86);
@@ -482,8 +491,8 @@ function stakeholderMark(dots: Dot[], id: string, x: number, y: number, s: numbe
       { x: x + 16 * s, y: y + 6 * s },
       { x: x + 1 * s, y: y + 10 * s },
     ];
-    fillPoly(dots, left, SAGE, 2 * s, x, 0.28);
-    fillPoly(dots, right, SAGE, 2 * s, y, 0.22);
+    fillPoly(dots, left, SAGE, 1.4 * s, x, 0.4);
+    fillPoly(dots, right, SAGE, 1.4 * s, y, 0.32);
     stroke(dots, [...left, left[0]], INK, 1.6, 0.9);
     stroke(dots, [...right, right[0]], INK, 1.6, 0.9);
     line(dots, x, y - 4 * s, x, y + 10 * s, INK, 1.6, 0.9);
@@ -491,20 +500,20 @@ function stakeholderMark(dots: Dot[], id: string, x: number, y: number, s: numbe
   }
   if (id === 'civic') {
     rect(dots, x - 16 * s, y - 2 * s, 32 * s, 14 * s, NAVY, 1.6, 0.9);
-    fillRect(dots, x - 15 * s, y - 1 * s, 30 * s, 12 * s, NAVY, 2.2 * s, x, 0.16);
+    fillRect(dots, x - 15 * s, y - 1 * s, 30 * s, 12 * s, NAVY, 1.5 * s, x, 0.28);
     const awning = [
       { x: x - 18 * s, y: y - 2 * s },
       { x: x + 18 * s, y: y - 2 * s },
       { x: x + 14 * s, y: y - 10 * s },
       { x: x - 14 * s, y: y - 10 * s },
     ];
-    fillPoly(dots, awning, NAVY, 2 * s, y, 0.3);
+    fillPoly(dots, awning, NAVY, 1.4 * s, y, 0.42);
     stroke(dots, [...awning, awning[0]], NAVY, 1.6, 0.92);
     rect(dots, x - 4 * s, y + 4 * s, 8 * s, 8 * s, NAVY, 1.5, 0.88);
     return;
   }
   rect(dots, x - 14 * s, y + 2 * s, 28 * s, 8 * s, OXBLOOD, 1.6, 0.9);
-  fillRect(dots, x - 13 * s, y + 3 * s, 26 * s, 6 * s, OXBLOOD, 2.2 * s, x, 0.18);
+  fillRect(dots, x - 13 * s, y + 3 * s, 26 * s, 6 * s, OXBLOOD, 1.5 * s, x, 0.3);
   page(dots, x - 8 * s, y - 10 * s, OXBLOOD, 0.7 * s);
   page(dots, x + 1 * s, y - 11 * s, INK, 0.7 * s);
 }
@@ -515,9 +524,9 @@ function gatherStakeholders(dots: Dot[], width: number, height: number, spots: R
     const x = spot.x * width;
     const y = spot.y * height;
     stakeholderMark(dots, spot.id, x, y - 16 * scale, scale);
-    person(dots, x - 16 * scale, y + 18 * scale, 1.15 * scale, { color: INK });
-    person(dots, x + 2 * scale, y + 20 * scale, 1.2 * scale, { color: INK, seated: spot.id === 'partners' });
-    person(dots, x + 18 * scale, y + 18 * scale, 1.1 * scale, { color: INK });
+    person(dots, x - 18 * scale, y + 20 * scale, 1.35 * scale, { color: INK });
+    person(dots, x + 2 * scale, y + 22 * scale, 1.4 * scale, { color: INK, seated: spot.id === 'partners' });
+    person(dots, x + 20 * scale, y + 20 * scale, 1.3 * scale, { color: INK });
   });
 }
 
@@ -564,31 +573,33 @@ export function usageCrowd(width: number, height: number, stage = 2): Dot[] {
     ellipse(dots, width * 0.84, height * 0.11, width * 0.07, height * 0.045, OXBLOOD, 1.8, 0.35);
   }
 
-  const scale = Math.min(width / 10, height / 12) / 28;
+  const scale = Math.min(width / 10, height / 12) / 26;
   for (let i = 0; i < 100; i += 1) {
     const slot = crowdSlot(width, height, i);
     const covered = i < 82;
     const powered = i < 36;
     const online = i < 25;
-    if (stage >= 1) house(dots, slot.x + slot.cellW * 0.22, slot.y - slot.cellH * 0.08, Math.max(0.55, scale * 0.7), powered);
-    person(dots, slot.x - slot.cellW * 0.12, slot.y, Math.max(0.7, scale), {
+    if (stage >= 1) house(dots, slot.x + slot.cellW * 0.3, slot.y + slot.cellH * 0.02, Math.max(0.58, scale * 0.7), powered);
+    person(dots, slot.x - slot.cellW * 0.22, slot.y, Math.max(0.78, scale), {
       color: stage >= 0 && !covered ? MUTED : INK,
       phone: stage >= 2,
       lit: stage >= 2 && online,
       fade: stage >= 0 && !covered,
     });
     if (stage >= 0 && covered) {
-      fillEllipse(dots, slot.x, slot.y - slot.cellH * 0.46, 2.4, 2.4, SAGE, 1.4, i, 0.8);
+      fillEllipse(dots, slot.x - slot.cellW * 0.02, slot.y - slot.cellH * 0.5, 2.8, 2.8, SAGE, 1.3, i, 0.88);
     }
   }
 
   if (stage >= 2) {
-    priceTag(dots, width * 0.03, height * 0.9, Math.max(1, s));
-    rect(dots, width * 0.16, height * 0.9, 16 * s, 26 * s, OXBLOOD, 1.6, 0.92);
-    fillRect(dots, width * 0.165, height * 0.91, 14 * s, 22 * s, OXBLOOD, 2.2, 4, 0.2);
-    house(dots, width * 0.9, height * 0.9, Math.max(0.9, s), false);
-    ellipse(dots, width * 0.9, height * 0.84, 5 * s, 6 * s, MUTED, 1.6, 0.8);
-    line(dots, width * 0.9, height * 0.9, width * 0.9, height * 0.93, MUTED, 1.6, 0.7);
+    priceTag(dots, width * 0.04, height * 0.86, Math.max(1.15, s * 1.15));
+    rect(dots, width * 0.2, height * 0.86, 18 * s, 28 * s, OXBLOOD, 1.5, 0.94);
+    fillRect(dots, width * 0.205, height * 0.87, 16 * s, 24 * s, MUTED, 1.7, 4, 0.18);
+    line(dots, width * 0.21, height * 0.88, width * 0.27, height * 0.96, OXBLOOD, 1.7, 0.9);
+    house(dots, width * 0.88, height * 0.88, Math.max(1.15, s * 1.2), false);
+    ellipse(dots, width * 0.88, height * 0.8, 6.5 * s, 7.5 * s, MUTED, 1.5, 0.86);
+    line(dots, width * 0.88, height * 0.87, width * 0.88, height * 0.91, MUTED, 1.6, 0.7);
+    line(dots, width * 0.84, height * 0.76, width * 0.92, height * 0.84, OXBLOOD, 1.8, 0.92);
   }
   return dots;
 }
@@ -617,9 +628,9 @@ function buildingShell(dots: Dot[], width: number, height: number, stage: number
     { x: (left + right) / 2, y: roof },
     { x: right + width * 0.03, y: eave },
   ];
-  fillPoly(dots, front, INK, 3.4, 11, 0.2);
-  fillPoly(dots, side, INK, 3.2, 19, 0.32);
-  fillPoly(dots, roofFace, INK, 3.1, 27, 0.28);
+  fillPoly(dots, front, INK, 1.7, 11, 0.28);
+  fillPoly(dots, side, INK, 1.65, 19, 0.4);
+  fillPoly(dots, roofFace, INK, 1.6, 27, 0.36);
   for (let row = 0; row < 5; row += 1) {
     const t = (row + 1) / 6;
     const y = roof + (eave - roof) * t;
@@ -633,7 +644,7 @@ function buildingShell(dots: Dot[], width: number, height: number, stage: number
   line(dots, (left + right) / 2, roof, right + depth * 0.55, roof + height * 0.08, INK, 2, 0.78);
   line(dots, left, base, right + depth, base, INK, 2.1, 0.92);
   rect(dots, left + width * 0.28, base - height * 0.18, width * 0.1, height * 0.18, INK, 1.9, 0.9);
-  fillRect(dots, left + width * 0.285, base - height * 0.175, width * 0.09, height * 0.17, INK, 5, 8, 0.16);
+  fillRect(dots, left + width * 0.285, base - height * 0.175, width * 0.09, height * 0.17, INK, 1.8, 8, 0.28);
   for (let i = 0; i < 3; i += 1) {
     const wx = left + width * 0.05 + i * width * 0.18;
     rect(dots, wx, eave + height * 0.08, width * 0.1, height * 0.12, INK, 1.9, 0.84);
@@ -642,7 +653,7 @@ function buildingShell(dots: Dot[], width: number, height: number, stage: number
   }
   if (stage >= 4) {
     rect(dots, left - 14, base, right - left + depth + 28, height * 0.1, NAVY, 2, 0.94);
-    fillRect(dots, left - 14, base, right - left + depth + 28, height * 0.1, NAVY, 6, 40, 0.3);
+    fillRect(dots, left - 14, base, right - left + depth + 28, height * 0.1, NAVY, 2, 40, 0.36);
     page(dots, width * 0.4, height * 0.84, NAVY, 1.15);
     page(dots, width * 0.48, height * 0.835, NAVY, 1.15);
   }
@@ -664,7 +675,7 @@ export function foundationPlace(width: number, height: number, stage = 0): Dot[]
       }
     }
     rect(dots, width * 0.16, height * 0.68, width * 0.2, height * 0.09, BRASS, 1.9, 0.92);
-    fillRect(dots, width * 0.165, height * 0.685, width * 0.19, height * 0.08, BRASS, 4.5, 21, 0.24);
+    fillRect(dots, width * 0.165, height * 0.685, width * 0.19, height * 0.08, BRASS, 1.8, 21, 0.34);
     line(dots, width * 0.18, height * 0.71, width * 0.32, height * 0.71, OXBLOOD, 1.9, 0.84);
     line(dots, width * 0.18, height * 0.735, width * 0.3, height * 0.735, OXBLOOD, 1.9, 0.74);
   }
@@ -678,7 +689,7 @@ export function foundationPlace(width: number, height: number, stage = 0): Dot[]
 
   if (stage >= 2) {
     rect(dots, width * 0.42, height * 0.48, width * 0.14, height * 0.26, NAVY, 1.9, 0.94);
-    fillRect(dots, width * 0.425, height * 0.49, width * 0.13, height * 0.24, NAVY, 5, 33, 0.24);
+    fillRect(dots, width * 0.425, height * 0.49, width * 0.13, height * 0.24, NAVY, 1.8, 33, 0.34);
     for (let i = 0; i < 6; i += 1) {
       line(dots, width * 0.44, height * 0.52 + i * 12 * s, width * 0.54, height * 0.52 + i * 12 * s, NAVY, 1.8, 0.8);
     }
@@ -686,7 +697,7 @@ export function foundationPlace(width: number, height: number, stage = 0): Dot[]
 
   if (stage >= 3) {
     rect(dots, width * 0.24, height * 0.6, width * 0.3, 12 * s, INK, 1.9, 0.9);
-    fillRect(dots, width * 0.245, height * 0.6, width * 0.29, 10 * s, INK, 5, 17, 0.16);
+    fillRect(dots, width * 0.245, height * 0.6, width * 0.29, 10 * s, INK, 1.8, 17, 0.26);
     person(dots, width * 0.3, height * 0.6, 1.7 * s, { seated: true });
     person(dots, width * 0.4, height * 0.6, 1.7 * s, { seated: true, color: OXBLOOD });
     person(dots, width * 0.5, height * 0.6, 1.7 * s, { seated: true });
@@ -700,7 +711,7 @@ function miniCrowd(dots: Dot[], x: number, y: number, total: number, lit: number
   for (let i = 0; i < total; i += 1) {
     const col = i % cols;
     const row = Math.floor(i / cols);
-    person(dots, x + col * 16 * scale, y + row * 28 * scale, 1.15 * scale, {
+    person(dots, x + col * 18 * scale, y + row * 30 * scale, 1.28 * scale, {
       color: i < lit ? OXBLOOD : INK,
       phone: i < lit,
       lit: i < lit,
@@ -720,7 +731,7 @@ export function peerScene(width: number, height: number, kind: 'internet' | 'g4'
         ellipse(dots, slot * width + 36 * s, height * 0.16, 42 * s, 16 * s, SAGE, 2.1, 0.8);
         mast(dots, slot * width + 36 * s, height * 0.28, height * 0.12);
       }
-      miniCrowd(dots, slot * width - width * 0.015, height * 0.32, 25, lit[index], Math.min(width * 0.16, height * 0.48) / 78);
+      miniCrowd(dots, slot * width - width * 0.055, height * 0.36, 25, lit[index], Math.min(width * 0.145, height * 0.42) / 92);
     });
     return dots;
   }
@@ -785,7 +796,7 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
     const t = index / 64;
     return { x: point.x, y: point.y + (18 + t * 22) * s };
   });
-  fillPoly(dots, [...road, ...near.slice().reverse()], INK, 4.2, 6, 0.16);
+  fillPoly(dots, [...road, ...near.slice().reverse()], INK, 2.1, 6, 0.28);
   stroke(dots, road, INK, 1.8, 0.92);
   stroke(dots, near, INK, 1.8, 0.78);
   for (let i = 4; i < 60; i += 6) {
@@ -809,7 +820,7 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
         { x: x + 52 * s, y: y - 18 * s },
         { x: x - 52 * s, y: y - 18 * s },
       ];
-      fillPoly(dots, wall, active ? OXBLOOD : INK, 3.2, 15, 0.24);
+      fillPoly(dots, wall, active ? OXBLOOD : INK, 1.7, 15, 0.34);
       stroke(dots, [...wall, wall[0]], active ? OXBLOOD : INK, 2, 0.94);
       stroke(
         dots,
@@ -833,7 +844,7 @@ export function pathwayRoad(width: number, height: number, stage: number): Dot[]
         { x: x + 54 * s, y: y - 28 * s },
         { x: x - 54 * s, y: y - 28 * s },
       ];
-      fillPoly(dots, hall, NAVY, 3.3, 22, 0.26);
+      fillPoly(dots, hall, NAVY, 1.7, 22, 0.36);
       stroke(dots, [...hall, hall[0]], NAVY, 2, 0.92);
       rect(dots, x - 64 * s, y - 48 * s, 18 * s, 48 * s, NAVY, 1.9, 0.92);
       rect(dots, x + 46 * s, y - 48 * s, 18 * s, 48 * s, NAVY, 1.9, 0.92);
@@ -874,11 +885,7 @@ export function useCaseArt(width: number, height: number, kind: 'nuru' | 'chilec
       { x: width * 0.16, y: height * 0.16 },
       { x: width * 0.28, y: height * 0.28 },
     ];
-    fillPoly(dots, roof, INK, 5, 3, 0.22);
-    stroke(dots, roof, INK, 1.8, 0.92);
-    rect(dots, width * 0.08, height * 0.28, width * 0.18, height * 0.14, INK, 1.8, 0.92);
-    fillRect(dots, width * 0.085, height * 0.285, width * 0.17, height * 0.13, INK, 6, 4, 0.12);
-    rect(dots, width * 0.14, height * 0.34, width * 0.05, height * 0.08, INK, 1.6, 0.9);
+    house(dots, width * 0.18, height * 0.3, Math.max(1.6, figure * 0.7), true);
 
     line(dots, width * 0.36, height * 0.34, width * 0.36, height * 0.2, INK, 2, 0.9);
     fillEllipse(dots, width * 0.36, height * 0.16, width * 0.055, height * 0.07, INK, 3.2, 8, 0.28);
@@ -978,25 +985,76 @@ export function useCaseArt(width: number, height: number, kind: 'nuru' | 'chilec
 }
 
 export function roadmapPlace(width: number, height: number, horizon: 'short' | 'medium' | 'long'): Dot[] {
-  const stage = horizon === 'short' ? 1 : horizon === 'medium' ? 3 : 4;
-  const dots = foundationPlace(width, height, Math.max(stage, 1));
+  const dots: Dot[] = [];
   const s = unit(width, height);
-  rect(dots, width * 0.14, height * 0.12, width * 0.2, height * 0.1, OXBLOOD, 1.9, 0.9);
-  fillRect(dots, width * 0.145, height * 0.125, width * 0.19, height * 0.09, OXBLOOD, 5, 3, 0.16);
-  person(dots, width * 0.22, height * 0.2, 1.05 * s, { seated: true, color: OXBLOOD });
-  rect(dots, width * 0.38, height * 0.12, width * 0.18, height * 0.1, INK, 1.9, 0.86);
-  fillRect(dots, width * 0.385, height * 0.125, width * 0.17, height * 0.09, INK, 5, 9, 0.12);
+  ground(dots, width, height, height * 0.82);
+
+  const hall = [
+    { x: width * 0.08, y: height * 0.42 },
+    { x: width * 0.46, y: height * 0.42 },
+    { x: width * 0.46, y: height * 0.78 },
+    { x: width * 0.08, y: height * 0.78 },
+  ];
+  const hallSide = [
+    { x: width * 0.46, y: height * 0.42 },
+    { x: width * 0.56, y: height * 0.36 },
+    { x: width * 0.56, y: height * 0.72 },
+    { x: width * 0.46, y: height * 0.78 },
+  ];
+  fillPoly(dots, hall, INK, 1.7, 4, 0.26);
+  fillPoly(dots, hallSide, INK, 1.65, 8, 0.38);
+  stroke(dots, [...hall, hall[0]], INK, 1.8, 0.94);
+  stroke(dots, hallSide, INK, 1.8, 0.86);
+  stroke(
+    dots,
+    [
+      { x: width * 0.06, y: height * 0.42 },
+      { x: width * 0.27, y: height * 0.26 },
+      { x: width * 0.48, y: height * 0.42 },
+    ],
+    INK,
+    1.8,
+    0.94,
+  );
+  fillPoly(
+    dots,
+    [
+      { x: width * 0.06, y: height * 0.42 },
+      { x: width * 0.27, y: height * 0.26 },
+      { x: width * 0.48, y: height * 0.42 },
+    ],
+    INK,
+    1.6,
+    12,
+    0.34,
+  );
+  rect(dots, width * 0.14, height * 0.5, width * 0.1, height * 0.12, INK, 1.7, 0.86);
+  rect(dots, width * 0.3, height * 0.5, width * 0.1, height * 0.12, INK, 1.7, 0.86);
+  rect(dots, width * 0.22, height * 0.64, width * 0.08, height * 0.14, INK, 1.7, 0.9);
+
+  rect(dots, width * 0.12, height * 0.16, width * 0.22, height * 0.12, OXBLOOD, 1.7, 0.92);
+  fillRect(dots, width * 0.125, height * 0.17, width * 0.21, height * 0.1, OXBLOOD, 1.8, 3, 0.22);
+  person(dots, width * 0.2, height * 0.28, 1.15 * s, { seated: true, color: OXBLOOD });
+  page(dots, width * 0.36, height * 0.18, INK, 1.1 * s);
+
   if (horizon === 'medium' || horizon === 'long') {
-    house(dots, width * 0.3, height * 0.22, 1.2 * s, true);
-    mast(dots, width * 0.88, height * 0.36, height * 0.16);
-    person(dots, width * 0.6, height * 0.72, 1.15 * s, { seated: true });
-    person(dots, width * 0.7, height * 0.72, 1.15 * s, { seated: true, color: SAGE });
+    rect(dots, width * 0.62, height * 0.46, width * 0.16, height * 0.3, NAVY, 1.7, 0.94);
+    fillRect(dots, width * 0.625, height * 0.47, width * 0.15, height * 0.28, NAVY, 1.8, 21, 0.28);
+    for (let i = 0; i < 5; i += 1) {
+      line(dots, width * 0.64, height * 0.52 + i * height * 0.04, width * 0.76, height * 0.52 + i * height * 0.04, NAVY, 1.6, 0.78);
+    }
+    house(dots, width * 0.78, height * 0.62, 1.45 * s, true);
+    mast(dots, width * 0.9, height * 0.4, height * 0.18);
+    person(dots, width * 0.58, height * 0.76, 1.25 * s, { seated: true });
+    person(dots, width * 0.68, height * 0.76, 1.25 * s, { seated: true, color: SAGE });
   }
+
   if (horizon === 'long') {
-    person(dots, width * 0.12, height * 0.72, 1.2 * s, { color: SAGE });
-    person(dots, width * 0.9, height * 0.72, 1.2 * s, { color: SAGE });
-    rect(dots, width * 0.6, height * 0.12, width * 0.18, height * 0.12, NAVY, 1.9, 0.9);
-    fillRect(dots, width * 0.605, height * 0.125, width * 0.17, height * 0.11, NAVY, 5, 19, 0.18);
+    house(dots, width * 0.7, height * 0.28, 1.2 * s, true);
+    person(dots, width * 0.1, height * 0.76, 1.3 * s, { color: SAGE });
+    person(dots, width * 0.9, height * 0.76, 1.3 * s, { color: SAGE, phone: true, lit: true });
+    rect(dots, width * 0.6, height * 0.14, width * 0.16, height * 0.12, NAVY, 1.7, 0.9);
+    fillRect(dots, width * 0.605, height * 0.15, width * 0.15, height * 0.1, NAVY, 1.8, 19, 0.22);
   }
   return dots;
 }
@@ -1017,7 +1075,7 @@ export function closeScene(width: number, height: number): Dot[] {
     { id: 'civic', x: 0.88, y: 0.46 },
     { id: 'partners', x: 0.5, y: 0.64 },
   ]);
-  const crowdScale = Math.max(0.62, Math.min(width, height) / 620);
+  const crowdScale = Math.max(0.72, Math.min(width, height) / 540);
   for (let i = 0; i < 100; i += 1) {
     const col = i % 20;
     const row = Math.floor(i / 20);

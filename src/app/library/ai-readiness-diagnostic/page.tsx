@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
+import { FindingIndex } from '@/components/reports/ai-readiness/FindingIndex';
 import { HeroMorph } from '@/components/reports/ai-readiness/HeroMorph';
 import {
   CloseCrowd,
@@ -43,14 +44,7 @@ export default function AiReadinessReportPage() {
         <article>
           <HeroMorph />
 
-          <nav className="ready-index" aria-label="Key findings">
-            {findings.map(([id, num, label]) => (
-              <a key={id} href={`#${id}`}>
-                <span>{num}</span>
-                {label}
-              </a>
-            ))}
-          </nav>
+          <FindingIndex items={findings} />
 
           <UsageFinding />
           <FoundationsFinding />
