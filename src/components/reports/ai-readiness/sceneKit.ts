@@ -318,9 +318,12 @@ function rgbFor(scene: PreparedScene, index: number, step: number): { rgb: [numb
           name = 'brass';
           alpha = Math.max(alpha, 0.92);
         }
-        if (step >= 3 && covered && ONLINE.has(person) && stored === 'oxblood') {
+        if (step >= 3 && covered && ONLINE.has(person)) {
           name = 'oxblood';
-          alpha = Math.max(alpha, 0.95);
+          alpha = Math.max(alpha, 0.96);
+        } else if (step >= 3 && covered) {
+          name = 'ink';
+          alpha = Math.min(alpha, 0.34);
         }
         if (!covered) {
           name = 'ink';
@@ -347,14 +350,19 @@ function rgbFor(scene: PreparedScene, index: number, step: number): { rgb: [numb
     name = group.startsWith('sl_') ? 'oxblood' : 'ink';
   } else if (scene.id === '05-pathways') {
     name = 'ink';
-    if (group === 'adopt_tool' || group === 'adopt_station') name = step >= 0 ? 'oxblood' : 'ink';
-    if (group === 'adapt_board' || group === 'adapt_workshop') name = step >= 1 ? 'sage' : 'ink';
-    if (group === 'adapt_tools') name = step >= 1 ? 'brass' : 'ink';
-    if (group === 'advance_locked') {
-      name = 'navy';
-      alpha = Math.max(alpha, step >= 2 ? 0.78 : 0.42);
+    const adopt = group === 'adopt_tool' || group === 'adopt_station';
+    const adapt = group === 'adapt_board' || group === 'adapt_workshop' || group === 'adapt_tools';
+    if (adopt) {
+      name = step === 0 ? 'oxblood' : 'ink';
+      if (step !== 0) alpha *= 0.34;
     }
-    if (step < 1 && (group === 'adapt_board' || group === 'adapt_workshop' || group === 'adapt_tools')) alpha *= 0.28;
+    if (group === 'adapt_board' || group === 'adapt_workshop') name = step === 1 ? 'sage' : 'ink';
+    if (group === 'adapt_tools') name = step === 1 ? 'brass' : 'ink';
+    if (adapt && step !== 1) alpha *= step < 1 ? 0.28 : 0.34;
+    if (group === 'advance_locked') {
+      name = step >= 2 ? 'oxblood' : 'navy';
+      alpha = Math.max(alpha, step >= 2 ? 0.96 : 0.28);
+    }
   } else if (scene.id === '06a-usecase-farmer') {
     name = 'ink';
     if (group === 'cassava_leaf') name = 'sage';
@@ -385,7 +393,7 @@ function rgbFor(scene: PreparedScene, index: number, step: number): { rgb: [numb
   }
 
   if (group === 'advance_locked') {
-    name = 'navy';
+    name = step >= 2 ? 'oxblood' : 'navy';
   } else if (group === 'bg_lattice' || group.endsWith('bg_lattice') || stored === 'chalk') {
     name = 'ink';
     alpha *= 0.38;
@@ -415,14 +423,9 @@ export function paintScene(scene: PreparedScene, step: number, width: number, he
     if (painted.alpha <= 0.02) continue;
     const tone = scene.tone[i];
     const group = scene.groups[scene.group[i]] ?? '';
-    const phone =
-      (scene.id === '02-usage-gap' || (scene.id === 'close-map-crowd' && group.startsWith('use:'))) &&
-      step >= 3 &&
-      scene.person[i] >= 0 &&
-      ONLINE.has(scene.person[i]) &&
-      scene.color[i] === 1;
     const coveredSage = scene.person[i] >= 0 && step === 1 && painted.rgb[0] === 78 && painted.rgb[1] === 86;
-    const radius = base * (phone ? 2.8 : coveredSage ? 1.28 : tone === 0 ? 1.06 : tone === 2 ? 0.72 : 0.96);
+    const onlineFigure = scene.person[i] >= 0 && step >= 3 && painted.rgb[0] === 142 && painted.rgb[1] === 47;
+    const radius = base * (onlineFigure ? 1.18 : coveredSage ? 1.28 : tone === 0 ? 1.06 : tone === 2 ? 0.72 : 0.96);
     dots.push({
       x: ox + scene.x[i] * scene.w * scale,
       y: oy + scene.y[i] * scene.h * scale,
@@ -462,8 +465,8 @@ export function composeClose(opening: PreparedScene, usage: PreparedScene): Prep
   const openOffset = 0;
   const useOffset = opening.groups.length;
   openIdx.forEach((source, at) => {
-    x[at] = 0.1 + opening.x[source] * 0.8;
-    y[at] = 0.01 + opening.y[source] * 0.5;
+    x[at] = 0.08 + opening.x[source] * 0.84;
+    y[at] = 0.01 + opening.y[source] * 0.4;
     alpha[at] = opening.alpha[source];
     group[at] = openOffset + opening.group[source];
     color[at] = opening.color[source];
@@ -471,8 +474,8 @@ export function composeClose(opening: PreparedScene, usage: PreparedScene): Prep
   });
   useIdx.forEach((source, n) => {
     const at = openIdx.length + n;
-    x[at] = 0.04 + usage.x[source] * 0.92;
-    y[at] = 0.46 + usage.y[source] * 0.52;
+    x[at] = 0.06 + usage.x[source] * 0.88;
+    y[at] = 0.5 + usage.y[source] * 0.48;
     alpha[at] = usage.alpha[source];
     group[at] = useOffset + usage.group[source];
     color[at] = usage.color[source];
@@ -499,17 +502,17 @@ export function composeClose(opening: PreparedScene, usage: PreparedScene): Prep
 export function sceneLabel(id: string, step: number) {
   if (id === '01-opening-stakeholders') return 'Sierra Leone, with five stakeholder groups around the country.';
   if (id === '02-usage-gap') {
-    return ['A hundred people under a mast.', '82 of 100 are covered by 4G.', '36 of 100 have electricity.', '25 of 100 use the internet.'][step] ?? 'Usage gap.';
+    return ['Coverage, electricity, and internet use are three different national figures.', 'About 82 percent of the population has at least 4G coverage.', 'About 36 percent of the population has electricity.', 'About 25 percent of the population uses the internet.'][step] ?? 'Usage gap.';
   }
-  if (id === '03-foundations') return 'One public building for the readiness foundations.';
-  if (id === '04a-peers-internet') return 'Internet use in five places, 20 people each, with the exact percentages labelled.';
-  if (id === '04b-peers-servers') return 'Secure servers per million people. High-income countries are noted off the drawing.';
-  if (id === '04c-peers-papers') return 'AI research publications. Regional and high-income totals are noted off the drawing.';
-  if (id === '05-pathways') return 'A road from Adopt to Adapt, stopping at a closed Advance gate.';
-  if (id === '06a-usecase-farmer') return 'A farmer holding a leaf to a phone.';
-  if (id === '06b-usecase-procurement') return 'A procurement desk with one flagged record.';
-  if (id === '06c-usecase-health') return 'A community health worker asking a question on a phone.';
-  if (id === '07-roadmap') return 'The same place growing from short-term work to long-term capacity.';
-  if (id === 'close-map-crowd') return 'The country and the hundred people, still waiting on use.';
+  if (id === '03-foundations') return 'Responsible AI, context, connectivity, compute, and competency.';
+  if (id === '04a-peers-internet') return 'Internet use is 25 percent in Sierra Leone, 34 percent in Benin, 72 percent in Ghana, 41 percent in Africa West and Central, and 92 percent in high-income countries.';
+  if (id === '04b-peers-servers') return 'Sierra Leone has 11 secure internet servers per million people, against 87,824 in high-income countries.';
+  if (id === '04c-peers-papers') return 'Sierra Leone published 22 AI research papers from 2000 to 2024, against 1.25 million in high-income countries.';
+  if (id === '05-pathways') return 'Adopt and Adapt are open. Training large models from scratch is currently feasible in only a small number of countries.';
+  if (id === '06a-usecase-farmer') return 'PlantVillage Nuru can diagnose crop disease from a leaf photo, including offline.';
+  if (id === '06b-usecase-procurement') return 'Chile’s procurement observatory monitors published processes.';
+  if (id === '06c-usecase-health') return 'RBC-Mbaza lets community health workers ask clinical questions by text or voice.';
+  if (id === '07-roadmap') return 'Short-term, medium-term, and longer-term actions from the diagnostic.';
+  if (id === 'close-map-crowd') return 'About 82 percent of the population has 4G coverage, and about 25 percent uses the internet.';
   return 'Illustrated scene.';
 }

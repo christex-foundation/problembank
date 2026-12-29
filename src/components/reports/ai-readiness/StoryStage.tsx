@@ -26,7 +26,7 @@ const BEATS: Beat[] = [
     section: 'opening',
     scene: '01-opening-stakeholders',
     step: 0,
-    kicker: 'World Bank · MoCTI · 2026',
+    kicker: 'World Bank · Ministry of Communications · 2026',
     title: '4G reaches most of Sierra Leone. Daily internet use does not.',
     body: 'Coverage is already wide. The diagnostic asks what still keeps people offline, and what the country needs before AI tools can be used safely.',
     note: 'World Bank, 2026.',
@@ -46,8 +46,8 @@ const BEATS: Beat[] = [
     scene: '02-usage-gap',
     step: 0,
     kicker: 'Usage',
-    title: 'Start with a hundred people.',
-    body: 'The same hundred people stand under one mast. Coverage, electricity, and daily use are three different counts of that crowd.',
+    title: 'Coverage, power, and use are three different figures.',
+    body: 'About 82 percent of the population has at least 4G coverage, 36 percent has electricity, and 25 percent uses the internet.',
   },
   {
     id: 'coverage',
@@ -55,7 +55,7 @@ const BEATS: Beat[] = [
     scene: '02-usage-gap',
     step: 1,
     kicker: 'Coverage',
-    title: 'Signal reaches 82 of the hundred.',
+    title: '4G covers about 82 percent of the population.',
     body: 'At least 4G covers about 82 percent of the population. Eighteen remain outside that coverage.',
     note: 'World Bank, 2026.',
   },
@@ -65,7 +65,7 @@ const BEATS: Beat[] = [
     scene: '02-usage-gap',
     step: 2,
     kicker: 'Power',
-    title: 'Electricity reaches 36 of the hundred.',
+    title: 'Electricity reaches 36 percent of the population.',
     body: 'Only 36 percent of the population has access to electricity. Towers, phones, and computers all depend on it.',
   },
   {
@@ -74,7 +74,7 @@ const BEATS: Beat[] = [
     scene: '02-usage-gap',
     step: 3,
     kicker: 'Use',
-    title: '25 of the hundred use the internet.',
+    title: 'Internet use is about 25 percent.',
     body: 'About 3.29 million adults live within coverage and still do not use the internet. Device and data cost, unreliable service, and missing power all sit in that gap.',
   },
   {
@@ -102,7 +102,7 @@ const BEATS: Beat[] = [
     scene: '03-foundations',
     step: 2,
     kicker: 'Connectivity',
-    title: 'The mast is up. Power is not.',
+    title: 'Coverage is wide. Reliable power is not.',
     body: 'Connectivity here includes sustainable energy, not only the radio signal. Daily use still lags the coverage already in place.',
   },
   {
@@ -129,8 +129,8 @@ const BEATS: Beat[] = [
     scene: '04a-peers-internet',
     step: 1,
     kicker: 'Peers',
-    title: 'Internet use, beside five places.',
-    body: 'Each place is twenty people, one person for about five percent of the population.',
+    title: 'Internet use trails the peer figures.',
+    body: 'About 25 percent of people in Sierra Leone use the internet, against 34 percent in Benin, 72 percent in Ghana, 41 percent across Africa West and Central, and 92 percent in high-income countries.',
     note: 'World Bank, 2026. Table 1.1.',
   },
   {
@@ -139,8 +139,8 @@ const BEATS: Beat[] = [
     scene: '04b-peers-servers',
     step: 0,
     kicker: 'Servers',
-    title: 'Secure servers can be counted here.',
-    body: 'Sierra Leone, Benin, Ghana, and the regional average are drawn as the servers themselves. High-income countries sit far above that scale.',
+    title: 'Secure servers are scarce.',
+    body: 'Sierra Leone has 11 secure internet servers per million people. Benin has 20, Ghana 49, and Africa West and Central 64. High-income countries have 87,824.',
     note: 'World Bank, 2026. Table 1.1.',
   },
   {
@@ -150,7 +150,7 @@ const BEATS: Beat[] = [
     step: 0,
     kicker: 'Papers',
     title: 'Published research is thin.',
-    body: 'Sierra Leone, Benin, and Ghana are drawn as publication stacks. The regional and high-income totals are too large for that drawing.',
+    body: 'From 2000 to 2024, Sierra Leone published 22 AI research papers, Benin 128, and Ghana 973. Africa West and Central published 7,171, and high-income countries 1.25 million.',
     note: 'World Bank, 2026. Table 1.1, 2000–2024.',
   },
   {
@@ -177,7 +177,7 @@ const BEATS: Beat[] = [
     scene: '05-pathways',
     step: 2,
     kicker: 'Advance',
-    title: 'The far gate stays closed.',
+    title: 'Training large models from scratch stays out of reach.',
     body: 'Training large models from scratch, and the frontier research around that, is currently feasible in only a small number of countries.',
   },
   {
@@ -186,7 +186,7 @@ const BEATS: Beat[] = [
     scene: '06a-usecase-farmer',
     step: 0,
     kicker: 'Agriculture',
-    title: 'A leaf, a phone, and no data plan.',
+    title: 'A leaf photo can diagnose crop disease.',
     body: 'PlantVillage Nuru reads crop disease and pest symptoms from a leaf photo. The core diagnosis can run offline, and the tool covers cassava and other crops.',
     note: 'PlantVillage Nuru, Kenya and Tanzania.',
   },
@@ -196,8 +196,8 @@ const BEATS: Beat[] = [
     scene: '06a-usecase-farmer',
     step: 1,
     kicker: 'Agriculture',
-    title: 'The farmer holds the leaf to the phone.',
-    body: 'The diagnosis happens on the device. A data plan is not required at the point of use.',
+    title: 'The diagnosis can happen offline.',
+    body: 'Core diagnosis needs no internet or data plan at the point of use.',
   },
   {
     id: 'nuru-scan',
@@ -205,8 +205,8 @@ const BEATS: Beat[] = [
     scene: '06a-usecase-farmer',
     step: 2,
     kicker: 'Agriculture',
-    title: 'The scan marks the damaged patches.',
-    body: 'The phone marks the patches that look diseased or pest-damaged, then offers a reading the farmer can act on.',
+    title: 'A leaf photo can show disease or pests.',
+    body: 'Nuru identifies crop disease and pest symptoms from a leaf image.',
   },
   {
     id: 'chile',
@@ -224,7 +224,7 @@ const BEATS: Beat[] = [
     scene: '06b-usecase-procurement',
     step: 1,
     kicker: 'Government',
-    title: 'The records sit with the officer.',
+    title: 'Published processes can be checked.',
     body: 'The observatory applies business rules to those published processes. Language-model pilots came later.',
   },
   {
@@ -242,7 +242,7 @@ const BEATS: Beat[] = [
     scene: '06c-usecase-health',
     step: 0,
     kicker: 'Health',
-    title: 'A health worker asks a clinical question.',
+    title: 'Community health workers can ask clinical questions.',
     body: 'RBC-Mbaza lets community health workers ask clinical questions by text or voice.',
     note: 'RBC-Mbaza, Rwanda.',
   },
@@ -252,7 +252,7 @@ const BEATS: Beat[] = [
     scene: '06c-usecase-health',
     step: 1,
     kicker: 'Health',
-    title: 'The question goes out by text or voice.',
+    title: 'Questions can be asked by text or voice.',
     body: 'The tool is a reference for the health worker. It does not replace clinical judgement.',
   },
   {
@@ -261,7 +261,7 @@ const BEATS: Beat[] = [
     scene: '06c-usecase-health',
     step: 2,
     kicker: 'Health',
-    title: 'The answer comes back as advice.',
+    title: 'The reply is advice for the health worker.',
     body: 'A deployment evaluation analysed 3,000 questions. Evidence that this kind of support improves frontline care remains limited.',
   },
   {
@@ -307,15 +307,15 @@ const BEATS: Beat[] = [
     scene: '02-usage-gap',
     step: 3,
     kicker: 'Close',
-    title: 'The hundred are still waiting on use.',
-    body: 'The map and the groups stay with them. Most of the hundred stand inside coverage. Far fewer are online.',
+    title: 'Coverage is still ahead of internet use.',
+    body: 'About 82 percent of the population has at least 4G coverage. About 25 percent uses the internet.',
   },
 ];
 
 function labelsFor(item: Beat): SceneLabel[] {
   if (item.scene === '01-opening-stakeholders' && item.step > 0) {
     return [
-      { text: 'MoCTI and government', x: 0.07, y: 0.42 },
+      { text: 'Ministry of Communications and government', x: 0.04, y: 0.42 },
       { text: 'Telecoms and energy', x: 0.74, y: 0.42 },
       { text: 'Universities and research', x: 0.05, y: 0.94 },
       { text: 'Private sector and civil society', x: 0.7, y: 0.94 },
@@ -326,14 +326,14 @@ function labelsFor(item: Beat): SceneLabel[] {
   if (item.scene === '02-usage-gap' && item.step === 2) return [{ text: '36 with electricity', x: 0.08, y: 0.22, tone: 'brass' }];
   if (item.id === 'close-use') {
     return [
-      { text: '25 online', x: 0.62, y: 0.58, tone: 'oxblood' },
+      { text: '25 online', x: 0.74, y: 0.62, tone: 'oxblood' },
     ];
   }
   if (item.scene === '02-usage-gap' && item.step === 3) return [{ text: '25 online', x: 0.62, y: 0.16, tone: 'oxblood' }];
   if (item.scene === '04a-peers-internet') {
     const row = report.benchmarks.find((entry) => entry.id === 'internet');
     return COUNTRIES.map((country, index) => ({
-      text: `${country.short} ${row?.values[country.key] ?? ''}`,
+      text: `${country.key === 'sierraLeone' ? 'Sierra Leone' : country.key === 'afwc' ? 'West and Central Africa' : country.key === 'hic' ? 'High-income' : country.short} ${row?.values[country.key] ?? ''}`,
       x: [0.12, 0.42, 0.72, 0.26, 0.58][index] ?? 0.2,
       y: index < 3 ? 0.5 : 0.9,
       tone: country.key === 'sierraLeone' ? 'oxblood' : 'ink',
@@ -342,7 +342,7 @@ function labelsFor(item: Beat): SceneLabel[] {
   if (item.scene === '04b-peers-servers') {
     const row = report.benchmarks.find((entry) => entry.id === 'servers');
     return COUNTRIES.map((country, index) => ({
-      text: country.key === 'hic' ? `High-income ${row?.values.hic ?? ''} · off this scale` : `${country.short} ${row?.values[country.key] ?? ''}`,
+      text: `${country.key === 'sierraLeone' ? 'Sierra Leone' : country.key === 'afwc' ? 'West and Central Africa' : country.key === 'hic' ? 'High-income' : country.short} ${row?.values[country.key] ?? ''}`,
       x: [0.1, 0.4, 0.72, 0.24, 0.58][index] ?? 0.2,
       y: index < 3 ? 0.52 : 0.9,
       tone: country.key === 'sierraLeone' ? 'oxblood' : 'ink',
@@ -352,9 +352,7 @@ function labelsFor(item: Beat): SceneLabel[] {
     const row = report.benchmarks.find((entry) => entry.id === 'papers');
     return COUNTRIES.map((country, index) => ({
       text:
-        country.key === 'afwc' || country.key === 'hic'
-          ? `${country.short} ${row?.values[country.key] ?? ''} · off this scale`
-          : `${country.short} ${row?.values[country.key] ?? ''}`,
+        `${country.key === 'sierraLeone' ? 'Sierra Leone' : country.key === 'afwc' ? 'West and Central Africa' : country.key === 'hic' ? 'High-income' : country.short} ${row?.values[country.key] ?? ''}`,
       x: [0.08, 0.36, 0.68, 0.22, 0.58][index] ?? 0.2,
       y: index < 3 ? 0.52 : 0.9,
       tone: country.key === 'sierraLeone' ? 'oxblood' : 'ink',
@@ -511,7 +509,7 @@ export function StoryStage() {
             {item.scene === '01-opening-stakeholders' && item.step > 0 ? (
               <ul className="ready-story-groups">
                 {report.stakeholders.map((group) => (
-                  <li key={group.id}>{group.label}</li>
+                  <li key={group.id}>{group.id === 'government' ? 'Ministry of Communications and government' : group.label}</li>
                 ))}
               </ul>
             ) : null}
