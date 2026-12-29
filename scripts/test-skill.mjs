@@ -48,15 +48,15 @@ const catalogRes = await fetch(new URL('/api/library', base));
 assert.equal(catalogRes.status, 200, 'GET /api/library status');
 assert.equal(catalogRes.headers.get('access-control-allow-origin'), '*', 'GET /api/library CORS');
 const catalog = await catalogRes.json();
-assert.equal(catalog.count, 3, 'Published entry count');
-assert.equal(catalog.upcomingCount, 3, 'Upcoming report count');
+assert.equal(catalog.count, 4, 'Published entry count');
+assert.equal(catalog.upcomingCount, 2, 'Upcoming report count');
 assert.deepEqual(
   catalog.entries.map((e) => e.slug).sort(),
-  ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'],
+  ['blockchain-readiness', 'community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'],
 );
 assert.deepEqual(
   catalog.upcoming.map((u) => u.id).sort(),
-  ['ai-readiness-diagnostic', 'blockchain-readiness-policy-gap', 'sierra-leone-fintech-ecosystem'],
+  ['ai-readiness-diagnostic', 'sierra-leone-fintech-ecosystem'],
 );
 for (const entry of catalog.entries) {
   assert.ok(entry.title && entry.summary && entry.sector && entry.urgency && entry.origin);
@@ -75,7 +75,7 @@ assert.equal(economy.upcoming.length, 0);
 const criticalRes = await fetch(new URL('/api/library?urgency=critical', base));
 assert.equal(criticalRes.status, 200);
 const critical = await criticalRes.json();
-assert.deepEqual(critical.entries.map((e) => e.slug).sort(), ['community-needs-assessment', 'digital-identity']);
+assert.deepEqual(critical.entries.map((e) => e.slug).sort(), ['blockchain-readiness', 'community-needs-assessment', 'digital-identity']);
 assert.equal(critical.upcoming.length, 1);
 
 const searchKroobay = await (await fetch(new URL('/api/library?q=Kroobay', base))).json();
@@ -128,6 +128,14 @@ const cnaJsonText = JSON.stringify(cna);
 assert.doesNotMatch(cnaJsonText, /bg-accent/, 'No Tailwind UI classes in API payload');
 assert.doesNotMatch(cnaJsonText, /Enumerator Name|Respondent Age/, 'No raw responses.tsv leakage');
 
+const brief = await (await fetch(new URL('/api/library/blockchain-readiness', base))).json();
+assert.equal(brief.report.gaps.length, 12);
+assert.equal(brief.report.gaps.filter((gap) => gap.status === 'MISSING').length, 7);
+assert.equal(brief.report.gaps.filter((gap) => gap.status === 'PARTIAL').length, 5);
+assert.equal(brief.report.cases.length, 4);
+assert.equal(brief.report.actions.length, 8);
+assert.match(brief.report.executiveSummary.recommendation, /narrower use cases/);
+
 const id4dRes = await fetch(new URL('/api/library/digital-identity', base));
 assert.equal(id4dRes.status, 200);
 assert.equal(id4dRes.headers.get('access-control-allow-origin'), '*');
@@ -168,7 +176,7 @@ assert.match(llmsTxt, /\/llms-full\.txt/);
 assert.match(llmsTxt, /gig-economy-feasibility/);
 assert.match(llmsTxt, /community-needs-assessment/);
 assert.match(llmsTxt, /ai-readiness-diagnostic/);
-assert.match(llmsTxt, /blockchain-readiness-policy-gap/);
+assert.match(llmsTxt, /blockchain-readiness/);
 assert.match(llmsTxt, /sierra-leone-fintech-ecosystem/);
 assert.match(llmsTxt, /digital-identity/);
 
@@ -179,11 +187,11 @@ const llmsFull = await llmsFullRes.text();
 assert.match(llmsFull, /Community Survey 2026/);
 assert.match(llmsFull, /Gig Economy Feasibility Report/);
 assert.match(llmsFull, /Sierra Leone ID4D Diagnostic/);
+assert.match(llmsFull, /Sierra Leone Blockchain Readiness & Policy Gap Assessment/);
 assert.match(llmsFull, /527,061/);
 assert.match(llmsFull, /Kroobay/);
 assert.match(llmsFull, /\$0\.71/);
 assert.match(llmsFull, /AI Readiness Diagnostic/);
-assert.match(llmsFull, /Sierra Leone Blockchain Readiness and Policy Gap Assessment/);
 assert.match(llmsFull, /State of the Sierra Leone Fintech Ecosystem Report/);
 assert.doesNotMatch(llmsFull, /Enumerator Name|Respondent Age/, 'No raw responses.tsv leakage in llms-full.txt');
 
@@ -243,7 +251,7 @@ assert.match(helpOut.stdout, /Problem Bank CLI/);
 const listOut = await runCli(['list', '--json']);
 assert.equal(listOut.code, 0, `CLI list exits 0: ${listOut.stderr}`);
 const listJson = JSON.parse(listOut.stdout);
-assert.equal(listJson.count, 3);
+assert.equal(listJson.count, 4);
 
 const searchOut = await runCli(['search', 'Kroobay', '--json']);
 assert.equal(searchOut.code, 0, `CLI search exits 0: ${searchOut.stderr}`);
@@ -251,7 +259,7 @@ assert.deepEqual(JSON.parse(searchOut.stdout).entries.map((e) => e.slug), ['comm
 
 const upcomingOut = await runCli(['upcoming', '--json']);
 assert.equal(upcomingOut.code, 0);
-assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 3);
+assert.equal(JSON.parse(upcomingOut.stdout).upcoming.length, 2);
 
 const getOut = await runCli(['get', 'gig-economy-feasibility', '--json']);
 assert.equal(getOut.code, 0, `CLI get exits 0: ${getOut.stderr}`);

@@ -25,7 +25,7 @@ export async function generateStaticParams() {
   // Bespoke reports have their own routes, so they must not also be generated here.
   return SAMPLE_LIBRARY_ENTRIES.filter(
     (e) =>
-      !['community-needs-assessment', 'gig-economy-feasibility', 'digital-identity'].includes(
+      !['blockchain-readiness', 'community-needs-assessment', 'gig-economy-feasibility', 'digital-identity'].includes(
         e.slug,
       ),
   ).map((e) => ({ slug: e.slug }));

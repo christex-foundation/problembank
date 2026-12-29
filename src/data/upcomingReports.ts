@@ -20,15 +20,6 @@ export const UPCOMING_REPORTS: UpcomingReport[] = [
     source: 'World Bank',
   },
   {
-    id: 'blockchain-readiness-policy-gap',
-    title: 'Sierra Leone Blockchain Readiness and Policy Gap Assessment',
-    summary:
-      'Where Sierra Leone stands on blockchain adoption, the legal and regulatory gaps holding it back, and what policy reforms are needed.',
-    sector: 'Infrastructure',
-    urgency: 'high',
-    source: 'Christex research',
-  },
-  {
     id: 'sierra-leone-fintech-ecosystem',
     title: 'State of the Sierra Leone Fintech Ecosystem Report',
     summary:

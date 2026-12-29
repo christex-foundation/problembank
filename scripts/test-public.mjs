@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.TEST_URL || 'http://localhost:3000';
-const reports = ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'];
+const reports = ['blockchain-readiness', 'community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'];
 const publicRoutes = ['/', '/library', '/suggest', '/terms', ...reports.map((s) => `/library/${s}`)];
 const checkedOgImages = new Set();
 
@@ -215,6 +215,22 @@ try {
     assert.equal(a11y.h1Count, 1, `Single h1 present: ${path}`);
   }
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
+  await page.locator('a[href="/library/blockchain-readiness"]').first().click();
+  await page.waitForURL('**/library/blockchain-readiness');
+  await page.setViewportSize({ width: 320, height: 680 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Blockchain brief fits 320px');
+  assert.equal(await page.locator('#chapter-8 li[data-status]').count(), 12, 'All 12 policy gaps stay visible');
+  assert.equal(await page.locator('#chapter-8 li[data-status="MISSING"]').count(), 7, 'Seven gaps marked missing');
+  assert.equal(await page.locator('#chapter-8 li[data-status="PARTIAL"]').count(), 5, 'Five gaps marked partial');
+  assert.ok(await page.getByRole('heading', { name: 'Before a pilot starts' }).isVisible(), 'Pre-pilot conditions stay visible');
+  assert.ok(await page.getByText('Clear exit condition').first().isVisible(), 'Exit condition stays visible');
+  assert.ok(await page.locator('#glossary dt').filter({ hasText: 'Stablecoin' }).isVisible(), 'Glossary shows Stablecoin without a disclosure');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Blockchain brief fits 390px');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Blockchain brief fits 1440px');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
   const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });
   const upcomingList = page.locator('ul[aria-label="Upcoming reports"]');
   assert.ok(await upcomingList.evaluate((upcoming, published) =>
@@ -222,7 +238,6 @@ try {
     await shelf.elementHandle()), 'Upcoming reports follow published reports');
   const upcomingTitles = [
     'AI Readiness Diagnostic',
-    'Sierra Leone Blockchain Readiness and Policy Gap Assessment',
     'State of the Sierra Leone Fintech Ecosystem Report',
   ];
   for (const title of upcomingTitles) {

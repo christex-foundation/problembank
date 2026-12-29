@@ -1,4 +1,5 @@
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
+import { blockchainReadinessReport } from '@/data/reports/blockchain-readiness';
 import { digitalIdentityReport } from '@/data/reports/digital-identity';
 import { gigEconomyReport } from '@/data/reports/gig-economy-feasibility';
 import {
@@ -577,10 +578,193 @@ function buildDigitalIdentityStructured(): StructuredReportRecord {
   };
 }
 
+function buildBlockchainReadinessStructured(): StructuredReportRecord {
+  const b = blockchainReadinessReport;
+  const missingCount = b.criticalGaps.gaps.filter((g) => g.status === 'MISSING').length;
+  const partialCount = b.criticalGaps.gaps.filter((g) => g.status === 'PARTIAL').length;
+  const allActions = b.immediateActions.phases.flatMap((phase) =>
+    phase.actions.map((action) => ({
+      phaseNumeral: phase.numeral,
+      phaseTitle: phase.title,
+      ...action,
+    })),
+  );
+
+  const headline: PublicHeadlineStat[] = [
+    { key: 'Policy gaps', stat: '12', note: `${missingCount} missing, ${partialCount} partial` },
+    { key: 'National ID numbers', stat: '6.4M', note: 'Assigned by December 2025 (~8 in 10); card issuance lagged' },
+    { key: 'Remittance market', stat: '$300M+', note: 'Annual diaspora inflows; ~80% unbanked' },
+    { key: 'Immediate actions', stat: '8', note: 'Across legal foundations, governance, and pre-pilot discipline' },
+  ];
+
+  const data = {
+    slug: b.slug,
+    title: b.title,
+    coverTitle: b.coverTitle,
+    coverSubtitle: b.coverSubtitle,
+    briefType: b.briefType,
+    tagline: b.tagline,
+    date: b.date,
+    pages: b.pages,
+    organization: b.organization,
+    pdfUrl: b.pdfUrl,
+    headline,
+    executiveSummary: b.executiveSummary,
+    digitalFoundations: b.digitalFoundations,
+    nationalStrategy: b.nationalStrategy,
+    legalRegulatory: b.legalRegulatory,
+    institutions: b.institutions,
+    deliveryEnablers: b.deliveryEnablers,
+    blockchainHistory: b.blockchainHistory,
+    criticalGaps: b.criticalGaps,
+    priorityUseCases: b.priorityUseCases,
+    immediateActions: b.immediateActions,
+    gaps: b.criticalGaps.gaps,
+    cases: b.priorityUseCases.cases,
+    actions: allActions,
+    references: b.references,
+    glossary: b.glossary,
+    colophon: b.colophon,
+  };
+
+  const toMarkdown = (canonicalUrl: string): string => {
+    const lines: string[] = [
+      `## ${b.title}`,
+      '',
+      `- **Slug:** \`${b.slug}\``,
+      `- **Source:** ${b.organization} (${b.briefType})`,
+      `- **Date:** ${b.date} (${b.pages} pages)`,
+      `- **URL:** ${canonicalUrl}`,
+      '',
+      b.coverSubtitle,
+      '',
+      '### 01 · Executive Summary',
+      b.executiveSummary.opening,
+      '',
+      `> ${b.executiveSummary.pullQuote}`,
+      '',
+      b.executiveSummary.recommendation,
+      '',
+      b.executiveSummary.criticalGap,
+      '',
+      ...b.executiveSummary.metrics.map((m) => `- **${m.label}:** ${m.value} — ${m.detail}`),
+      '',
+      '### 02 · Current Readiness: Digital Foundations',
+      b.digitalFoundations.intro,
+      '',
+      ...b.digitalFoundations.blocks.map((blk) => `- **${blk.code} ${blk.title}:** ${blk.body}`),
+      '',
+      '**Digital progress (2018 baseline → 2025–26 → target):**',
+      ...b.digitalFoundations.progress.map(
+        (p) => `- **${p.indicator}:** ${p.baseline2018} → ${p.current2025_26} (Target: ${p.target})`,
+      ),
+      `- Sources: ${b.digitalFoundations.progressSources}`,
+      `- **Design constraint:** ${b.digitalFoundations.designConstraint}`,
+      '',
+      '### 03 · Why Blockchain Fits Existing National Strategy',
+      b.nationalStrategy.intro,
+      '',
+      b.nationalStrategy.nidsIntro,
+      ...b.nationalStrategy.nidsPillars.map((p) => `- **${p.num} ${p.title}:** ${p.description}`),
+      b.nationalStrategy.nidsBlockchainNote,
+      b.nationalStrategy.nddsBlueprint,
+      b.nationalStrategy.sectorIntro,
+      ...b.nationalStrategy.sectorStrategies.map(
+        (s) => `- **${s.strategy} (${s.year}):** ${s.keyDigitalCommitments} — Blockchain relevance: ${s.blockchainRelevance}`,
+      ),
+      b.nationalStrategy.callout,
+      '',
+      '### 04 · Current Readiness: Legal & Regulatory',
+      b.legalRegulatory.intro,
+      '',
+      ...b.legalRegulatory.enactedLegislation.map(
+        (l) => `- **${l.legislation} (${l.year}, ${l.implementingBody}):** ${l.keyProvisions}`,
+      ),
+      ...b.legalRegulatory.regionalObligations.map((o) => `- **${o.name}:** ${o.detail}`),
+      `- **Key observation:** ${b.legalRegulatory.keyObservation}`,
+      '',
+      '### 05 · Current Readiness: Institutions & Delivery',
+      b.institutions.intro,
+      '',
+      ...b.institutions.list.map((i) =>
+        i.fullName ? `- **${i.acronym} (${i.fullName}):** ${i.role}` : `- **${i.acronym}:** ${i.role}`,
+      ),
+      b.institutions.closingObservation,
+      '',
+      '### 06 · Delivery Enablers & Execution Constraints',
+      b.deliveryEnablers.intro,
+      '',
+      ...b.deliveryEnablers.partners.map(
+        (p) => `- **${p.partner} (${p.investment}, ${p.period}):** ${p.focusArea}`,
+      ),
+      `- **Key observation:** ${b.deliveryEnablers.keyObservation}`,
+      '',
+      "### 07 · Sierra Leone's Blockchain History",
+      b.blockchainHistory.intro,
+      '',
+      ...b.blockchainHistory.milestones.map((m) => `- **${m.date} · ${m.title}:** ${m.detail}`),
+      '',
+      `### 08 · Critical Gaps Blocking Execution (${b.criticalGaps.gaps.length} gaps: ${missingCount} missing, ${partialCount} partial)`,
+      b.criticalGaps.intro,
+      '',
+      ...b.criticalGaps.gaps.map(
+        (g) => `- **${g.num} [${g.status}] ${g.title}:** ${g.consequence}`,
+      ),
+      `- **Critical dependency:** ${b.criticalGaps.criticalDependency}`,
+      '',
+      '### 09 · Priority Use Cases for Near-Term Focus',
+      b.priorityUseCases.intro,
+      '',
+      ...b.priorityUseCases.cases.map(
+        (c) =>
+          `- **${c.area} (${c.subtitle}):** ${c.whyBlockchainMightHelp} Blockers: ${c.mainBlockers}`,
+      ),
+      `- **Deliberately left out:** ${b.priorityUseCases.deliberatelyLeftOut}`,
+      '',
+      '### 10 · Immediate Government Actions',
+      b.immediateActions.intro,
+      '',
+      ...allActions.map(
+        (a) => `- **Action ${a.num} [Phase ${a.phaseNumeral} · ${a.phaseTitle}] ${a.title}:** ${a.detail}`,
+      ),
+      '',
+      `**Summary Principle:** ${b.immediateActions.summaryPrinciple}`,
+      '',
+      '### 11 · Key Documents & References',
+      ...b.references.flatMap((group) => [
+        `#### ${group.heading}`,
+        ...group.items.map((item) => item.url ? `- [${item.label}](${item.url})` : `- ${item.label}`),
+        '',
+      ]),
+      '### 12 · Glossary',
+      ...b.glossary.map((g) => `- **${g.term}:** ${g.definition}`),
+      '',
+      '#### About Christex Foundation',
+      b.colophon.aboutChristex,
+      '',
+      '#### Closing note',
+      b.colophon.closingNote,
+      b.colophon.location,
+    ];
+    return lines.join('\n');
+  };
+
+  return {
+    slug: b.slug,
+    organization: b.organization,
+    date: b.date,
+    status: b.briefType,
+    headline,
+    data,
+    toMarkdown,
+  };
+}
+
 const STRUCTURED_REPORTS: Record<string, StructuredReportRecord> = {
   [communityNeedsReport.slug]: buildCommunityNeedsStructured(),
   [gigEconomyReport.slug]: buildGigEconomyStructured(),
   [digitalIdentityReport.slug]: buildDigitalIdentityStructured(),
+  [blockchainReadinessReport.slug]: buildBlockchainReadinessStructured(),
 };
 
 export function resolveSectorParam(raw: string | null): Sector | null | 'invalid' {

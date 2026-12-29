@@ -261,10 +261,10 @@ function renderSiteCard() {
 function renderLibraryCard() {
   const rows = [
     { num: '01', sector: 'Infrastructure', title: 'Community Survey 2026', status: 'Published', tone: 'var(--infra)', upcoming: false },
-    { num: '02', sector: 'Infrastructure', title: 'Sierra Leone ID4D Diagnostic', status: 'Published', tone: '#2F3A2C', upcoming: false },
-    { num: '03', sector: 'Economy', title: 'Gig Economy Feasibility Report', status: 'Published', tone: 'var(--emerald)', upcoming: false },
-    { num: '04', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
-    { num: '05', sector: 'Infrastructure', title: 'Blockchain Readiness & Policy Gap', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
+    { num: '02', sector: 'Economy', title: 'Gig Economy Feasibility Report', status: 'Published', tone: 'var(--emerald)', upcoming: false },
+    { num: '03', sector: 'Infrastructure', title: 'Sierra Leone ID4D Diagnostic', status: 'Published', tone: '#2F3A2C', upcoming: false },
+    { num: '04', sector: 'Infrastructure', title: 'Blockchain Readiness & Policy Gap', status: 'Published', tone: '#A32424', upcoming: false },
+    { num: '05', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
     { num: '06', sector: 'Finance', title: 'State of the SL Fintech Ecosystem', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
   ];
 
@@ -291,11 +291,11 @@ function renderLibraryCard() {
 
           <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);padding-top:18px;gap:24px;">
             <div>
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">03</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">04</div>
               <div class="micro" style="color:var(--muted);margin-top:8px;">Entries Published</div>
             </div>
             <div style="border-left:1px solid var(--line);padding-left:24px;">
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">03</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">02</div>
               <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Reports</div>
             </div>
           </div>
@@ -632,12 +632,75 @@ ${DOSSIER_FONT_CSS}
   `, dossierCss);
 }
 
+function renderBlockchainReadinessCard() {
+  const statuses = [
+    'M', 'M', 'M', 'P', 'M', 'P', 'P', 'M', 'M', 'P', 'P', 'M',
+  ];
+
+  return wrapHtml(`
+    <div style="display:grid;grid-template-columns:830px 370px;width:1200px;height:630px;background:#F4EDE0;color:#1E1A16;">
+      <div style="display:flex;flex-direction:column;justify-content:space-between;padding:46px 56px 40px 64px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid rgba(30,26,22,0.2);">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img src="${MARK_URI}" width="32" height="32" style="display:block;" alt="" />
+            <span class="eyebrow" style="color:#1E1A16;">Problem Bank</span>
+          </div>
+          <span class="micro" style="color:#5D554D;">April 2026 &middot; 17 Pages</span>
+        </div>
+
+        <div style="padding:12px 0;">
+          <div class="micro" style="color:#A32424;margin-bottom:14px;">Christex Foundation &middot; Government Action Brief</div>
+          <h1 style="font-size:60px;font-weight:800;letter-spacing:-0.04em;line-height:0.96;color:#1E1A16;max-width:680px;">
+            Blockchain readiness, and the gaps blocking execution.
+          </h1>
+          <p class="serif" style="margin-top:20px;font-size:21px;line-height:1.45;color:#3A342E;max-width:650px;">
+            A government-facing assessment of policy alignment, current readiness, execution gaps, and immediate state actions for Sierra Leone.
+          </p>
+        </div>
+
+        <div>
+          <div style="display:grid;grid-template-columns:repeat(12, 1fr);gap:6px;margin-bottom:10px;">
+            ${statuses
+              .map(
+                (st) =>
+                  `<div style="height:18px;background:${st === 'M' ? '#E33E3E' : '#B07D20'};"></div>`,
+              )
+              .join('')}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(30,26,22,0.22);color:#5D554D;">
+            <span class="micro num">7 Missing &middot; 5 Partial &middot; 4 Use Cases &middot; 8 Actions</span>
+            <span class="micro" style="color:#1E1A16;">research.christex.foundation</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-rows:1fr 220px;border-left:1px solid #1E1A16;">
+        <div style="background:#E33E3E;color:#FFFAF4;padding:46px 40px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="micro" style="opacity:0.9;">For Government</span>
+          <div>
+            <div class="num" style="font-size:108px;font-weight:800;letter-spacing:-0.05em;line-height:0.88;">12</div>
+            <div class="eyebrow" style="margin-top:14px;">Policy Gaps Identified</div>
+          </div>
+          <span class="micro" style="opacity:0.92;">Sierra Leone &middot; Infrastructure</span>
+        </div>
+        <div style="background:#1E1A16;color:#F4EDE0;padding:34px 40px;display:flex;flex-direction:column;justify-content:space-between;">
+          <span class="micro" style="color:#FF5A5A;">An Action Brief</span>
+          <div style="font-size:38px;font-weight:700;letter-spacing:-0.03em;line-height:1.05;">
+            Not whether.<br /><span style="color:#FF5A5A;">But how.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
 const CARDS = [
   { file: 'site.png', html: renderSiteCard() },
   { file: 'library.png', html: renderLibraryCard() },
   { file: 'gig-economy-feasibility.png', html: renderGigEconomyCard() },
   { file: 'community-needs-assessment.png', html: renderCommunitySurveyCard() },
   { file: 'digital-identity.png', html: renderDigitalIdentityCard() },
+  { file: 'blockchain-readiness.png', html: renderBlockchainReadinessCard() },
   { file: 'suggest.png', html: renderSuggestCard() },
 ];
 

@@ -22,6 +22,7 @@ import { ReportSignup } from '@/components/library/ReportSignup';
 import { UpcomingPreview } from '@/components/library/UpcomingPreview';
 import { GigShelfPreview } from '@/components/library/GigShelfPreview';
 import { DigitalIdentityShelfPreview } from '@/components/library/DigitalIdentityShelfPreview';
+import { BlockchainShelfPreview } from '@/components/library/BlockchainShelfPreview';
 import { Reveal } from '@/design/motion';
 import { CommunityProblemMatrix } from '@/components/reports/CommunityProblemMatrix';
 import { report as communityNeedsReport } from '@/data/reports/community-needs-assessment';
@@ -490,6 +491,13 @@ function getMobileKeyFigures(slug: string): Array<{ value: string; label: string
       { value: active?.display ?? '9.0%', label: 'active' },
     ];
   }
+  if (slug === 'blockchain-readiness') {
+    return [
+      { value: '12', label: 'Policy gaps' },
+      { value: '4', label: 'Priority uses' },
+      { value: '8', label: 'Actions' },
+    ];
+  }
   if (slug === 'digital-identity') {
     return [
       { value: '73%', label: 'NINs' },
@@ -656,6 +664,11 @@ function ShelfCard({ entry, index }: { entry: LibraryEntry; index: number }) {
       {isGigReport && (
         <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">
           <GigShelfPreview />
+        </div>
+      )}
+      {entry.slug === 'blockchain-readiness' && (
+        <div className="hidden md:flex relative md:w-1/2 md:flex-shrink-0 md:before:content-[''] md:before:absolute md:before:left-0 md:before:top-10 md:before:bottom-10 md:before:w-px md:before:bg-foreground/15 md:p-10 flex-col justify-center">
+          <BlockchainShelfPreview />
         </div>
       )}
       {isIdReport && (
