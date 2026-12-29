@@ -202,7 +202,6 @@ export function HistoryChapter() {
             <div>
               <span className={s.timelineDate}>{item.date}</span>
               <h3>{item.title}</h3>
-              <p>{item.detail}</p>
             </div>
           </li>
         ))}

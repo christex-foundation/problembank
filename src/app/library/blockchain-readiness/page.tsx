@@ -218,7 +218,6 @@ export default function BlockchainReadinessPage() {
           <BriefSection
             id="blockchain-history"
             title="Sierra Leone’s blockchain history"
-            intro={r.blockchainHistory.intro}
           >
             <HistoryChapter />
           </BriefSection>
