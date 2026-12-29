@@ -269,8 +269,15 @@ function pickPeople(count: number, salt: number) {
     .slice(0, count);
 }
 
-const ELECTRIC = new Set(pickPeople(36, 3.1));
-const ONLINE = new Set(pickPeople(25, 8.4));
+const COVERED = Array.from({ length: 82 }, (_, i) => i);
+
+function pickCovered(count: number, salt: number) {
+  return [...COVERED].sort((a, b) => hash(a * 19.7 + salt) - hash(b * 19.7 + salt)).slice(0, count);
+}
+
+const ELECTRIC = new Set(pickCovered(36, 3.1));
+const ONLINE = new Set(pickCovered(25, 8.4));
+const SAGE_COVERED: [number, number, number] = [78, 86, 68];
 
 export type PaintDot = {
   x: number;
@@ -305,17 +312,20 @@ function rgbFor(scene: PreparedScene, index: number, step: number): { rgb: [numb
         const covered = local !== 'crowd_uncovered_18';
         if (step === 1 && covered) {
           name = 'sage';
-          alpha = Math.max(alpha, 0.9);
+          alpha = Math.max(alpha, 0.96);
         }
-        if (step === 2 && ELECTRIC.has(person)) {
+        if (step === 2 && covered && ELECTRIC.has(person)) {
           name = 'brass';
           alpha = Math.max(alpha, 0.92);
         }
-        if (step >= 3 && ONLINE.has(person) && stored === 'oxblood') {
+        if (step >= 3 && covered && ONLINE.has(person) && stored === 'oxblood') {
           name = 'oxblood';
           alpha = Math.max(alpha, 0.95);
         }
-        if (local === 'crowd_uncovered_18') alpha = Math.max(alpha, 0.62);
+        if (!covered) {
+          name = 'ink';
+          alpha = Math.min(Math.max(alpha, 0.34), 0.46);
+        }
       }
     }
   } else if (scene.id === '03-foundations') {
@@ -382,7 +392,8 @@ function rgbFor(scene: PreparedScene, index: number, step: number): { rgb: [numb
   }
   const recolored = name === 'sage' || name === 'brass' || name === 'oxblood' || name === 'navy';
   if (tone === 2 && group !== 'bg_lattice' && !group.endsWith('crowd_uncovered_18') && !recolored) alpha *= 0.7;
-  return { rgb: COLOR[name] ?? COLOR.ink, alpha };
+  const coveredSage = (scene.id === '02-usage-gap' || scene.id === 'close-map-crowd') && step === 1 && name === 'sage' && scene.person[index] >= 0;
+  return { rgb: coveredSage ? SAGE_COVERED : (COLOR[name] ?? COLOR.ink), alpha };
 }
 
 export function fitScene(scene: PreparedScene, width: number, height: number) {
@@ -410,7 +421,8 @@ export function paintScene(scene: PreparedScene, step: number, width: number, he
       scene.person[i] >= 0 &&
       ONLINE.has(scene.person[i]) &&
       scene.color[i] === 1;
-    const radius = base * (phone ? 2.8 : tone === 0 ? 1.06 : tone === 2 ? 0.72 : 0.96);
+    const coveredSage = scene.person[i] >= 0 && step === 1 && painted.rgb[0] === 78 && painted.rgb[1] === 86;
+    const radius = base * (phone ? 2.8 : coveredSage ? 1.28 : tone === 0 ? 1.06 : tone === 2 ? 0.72 : 0.96);
     dots.push({
       x: ox + scene.x[i] * scene.w * scale,
       y: oy + scene.y[i] * scene.h * scale,
