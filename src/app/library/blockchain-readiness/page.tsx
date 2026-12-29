@@ -242,7 +242,6 @@ export default function BlockchainReadinessPage() {
           <BriefSection
             id="immediate-actions"
             title="Immediate government actions"
-            intro={r.immediateActions.intro}
           >
             <ActionsChapter />
           </BriefSection>
@@ -261,7 +260,7 @@ export default function BlockchainReadinessPage() {
                       href={r.pdfUrl}
                       download="Sierra-Leone-Blockchain-Readiness-Policy-Gap-Assessment-Christex-Foundation.pdf"
                     >
-                      Download original PDF (17 pages)
+                      Read the full brief
                     </a>
                   </div>
                 </div>

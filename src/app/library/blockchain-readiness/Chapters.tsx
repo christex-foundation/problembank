@@ -314,43 +314,20 @@ export function ActionsChapter() {
         </ol>
       </Reveal>
 
-      <ol className={s.phaseFlow}>
-        {r.immediateActions.phases.map((phase) => (
-          <li key={phase.numeral}>
-            <span>Phase {phase.numeral}</span>
-            <h3>{phase.title}</h3>
-            <ol>
-              {phase.actions.map((action) => (
-                <li key={action.num} id={`action-${Number(action.num)}`} className={action.num === '04' ? s.actionWithChain : undefined}>
-                  <div>
-                    <p className={s.actionNum}>{action.num}</p>
-                    <p>{action.detail}</p>
-                  </div>
-                  {action.num === '04' && (
-                    <div>
-                      <h3 className={s.subhead}>Proposed reporting structure</h3>
-                      <ol className={s.chain}>
-                        {r.immediateActions.governanceLayers.map((layer) => (
-                          <li key={layer.name}>
-                            <h4>{layer.name}</h4>
-                            <p className={s.useCaseSub}>{layer.subtitle}</p>
-                            <p>{layer.role}</p>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </li>
-        ))}
-      </ol>
+      <Reveal>
+        <figure className={s.chainFigure}>
+          <figcaption>Proposed reporting structure</figcaption>
+          <ol className={s.chain}>
+            {r.immediateActions.governanceLayers.map((layer) => (
+              <li key={layer.name}>
+                <h4>{layer.name}</h4>
+              </li>
+            ))}
+          </ol>
+        </figure>
+      </Reveal>
 
       <h3 className={s.subhead}>Before a pilot starts</h3>
-      <p className={s.prose}>
-        Action 08 asks each pilot to define six conditions in writing before work begins.
-      </p>
       <ol className={s.pilotMarks}>
         {r.immediateActions.prePilotCriteria.map((label, index) => (
           <li key={label}>
@@ -360,12 +337,7 @@ export function ActionsChapter() {
         ))}
       </ol>
 
-      <div className={s.summaryPrincipleWrap}>
-        <span className={s.calloutLabel}>Summary principle</span>
-        <blockquote className={`${s.summaryPrinciple} font-serif`}>
-          {r.immediateActions.summaryPrinciple}
-        </blockquote>
-      </div>
+      <p className={s.takeaway}>Identity first, then wallets, then the legal stack.</p>
     </>
   );
 }
@@ -377,7 +349,6 @@ export function ArchiveChapter() {
     <>
       <section id="references" className={s.archiveBlock} aria-labelledby="references-title">
         <h2 id="references-title">Key documents and references</h2>
-        <p className={s.sectionIntro}>{totalRefs} sources named in the brief.</p>
         <div className={`${s.refGroups} ${s.refCompact}`}>
           {r.references.map((group) => (
             <div key={group.heading} className={s.refGroup}>
@@ -402,7 +373,6 @@ export function ArchiveChapter() {
 
       <section id="glossary" className={s.archiveBlock} aria-labelledby="glossary-title">
         <h2 id="glossary-title">Glossary</h2>
-        <p className={s.sectionIntro}>{r.glossary.length} terms used in the brief.</p>
         <dl className={s.glossaryList}>
           {r.glossary.map((entry) => (
             <div key={entry.term}>
