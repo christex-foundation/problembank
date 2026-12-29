@@ -6,7 +6,7 @@ import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { ReportIndex } from './Controls';
 import { ProgressCompare } from './Explorers';
-import { ActionsChapter, GapsChapter, HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter, UseCasesChapter } from './Chapters';
+import { ActionsChapter, ArchiveChapter, GapsChapter, HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter, UseCasesChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt } from './Figures';
 import { Story } from './Story';
@@ -51,8 +51,6 @@ function BriefSection({
 }
 
 export default function BlockchainReadinessPage() {
-  const totalRefs = r.references.reduce((sum, group) => sum + group.items.length, 0);
-
   return (
     <>
       <SiteNav active="library" />
@@ -255,49 +253,7 @@ export default function BlockchainReadinessPage() {
           {/* ─── Sections 11 & 12 · References, Glossary & Colophon (PDF p. 16–17) ─── */}
           <section className={s.archiveSection} aria-label="References, glossary, and attribution">
             <div className={s.wrap}>
-              <div className={s.disclosureList}>
-                <details id="references" className={s.disclosure}>
-                  <summary>
-                    Key documents &amp; references ({totalRefs} sources)
-                  </summary>
-                  <div className={s.disclosureBody}>
-                    <div className={s.refGroups}>
-                      {r.references.map((group) => (
-                        <div key={group.heading} className={s.refGroup}>
-                          <h3>{group.heading}</h3>
-                          <ul>
-                            {group.items.map((item) => (
-                              <li key={item.label}>
-                                {item.url ? (
-                                  <a href={item.url} target="_blank" rel="noopener noreferrer">
-                                    {item.label}
-                                  </a>
-                                ) : (
-                                  item.label
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </details>
-
-                <details id="glossary" className={s.disclosure}>
-                  <summary>Glossary ({r.glossary.length} terms)</summary>
-                  <div className={s.disclosureBody}>
-                    <dl className={s.glossaryList}>
-                      {r.glossary.map((entry) => (
-                        <div key={entry.term}>
-                          <dt>{entry.term}</dt>
-                          <dd>{entry.definition}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                </details>
-              </div>
+              <ArchiveChapter />
 
               <div className={s.colophon}>
                 <div className={s.colophonLeft}>

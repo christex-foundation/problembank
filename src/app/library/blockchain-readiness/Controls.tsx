@@ -23,12 +23,6 @@ const navSections = [
   ['glossary', '12', 'Glossary'],
 ] as const;
 
-function openArchive(id: string) {
-  if (id !== 'references' && id !== 'glossary') return;
-  const section = document.getElementById(id);
-  if (section instanceof HTMLDetailsElement) section.open = true;
-}
-
 export function ReportIndex() {
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -39,11 +33,7 @@ export function ReportIndex() {
     };
     document.addEventListener('pointerdown', dismiss);
     document.addEventListener('focusin', dismiss);
-    const reveal = () => openArchive(window.location.hash.slice(1));
-    reveal();
-    window.addEventListener('hashchange', reveal);
     return () => {
-      window.removeEventListener('hashchange', reveal);
       document.removeEventListener('pointerdown', dismiss);
       document.removeEventListener('focusin', dismiss);
     };
@@ -61,7 +51,6 @@ export function ReportIndex() {
         <div className={s.indexNavInner}>
           {navSections.map(([id, num, label]) => (
             <a key={id} href={`#${id}`} onClick={(event) => {
-              openArchive(id);
               event.currentTarget.closest('details')?.removeAttribute('open');
             }}>
               <span>{num}</span>
