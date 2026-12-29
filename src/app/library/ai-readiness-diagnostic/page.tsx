@@ -3,16 +3,7 @@ import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { FindingIndex } from '@/components/reports/ai-readiness/FindingIndex';
-import { HeroMorph } from '@/components/reports/ai-readiness/HeroMorph';
-import {
-  CloseCrowd,
-  FoundationsFinding,
-  PathwaysFinding,
-  PeersFinding,
-  RoadmapFinding,
-  UsageFinding,
-  UseCasesFinding,
-} from '@/components/reports/ai-readiness/FindingScenes';
+import { StoryStage } from '@/components/reports/ai-readiness/StoryStage';
 import { aiReadinessReport as report } from '@/data/reports/ai-readiness-diagnostic';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 
@@ -42,35 +33,21 @@ export default function AiReadinessReportPage() {
       <SiteNav active="library" />
       <main id="main-content" tabIndex={-1}>
         <article>
-          <HeroMorph />
-
           <FindingIndex items={findings} />
 
-          <UsageFinding />
-          <FoundationsFinding />
-          <PeersFinding />
-          <PathwaysFinding />
-          <UseCasesFinding />
+          <StoryStage />
 
-          <RoadmapFinding />
-
-          <section className="ready-close" id="method">
-            <p className="ready-num">Close</p>
-            <h2>The same country, still waiting on use</h2>
+          <section className="ready-close" id="sources">
+            <p className="ready-num">Sources</p>
+            <h2>How this summary was made</h2>
             <p>{report.method.evidence}</p>
-            <p>{report.method.workshop}</p>
             <p>
-              Findings were first validated with MoCTI on {report.method.moctiValidation}. A validation
-              mission ran from {report.method.validationMission}, with a national workshop on {report.method.validationWorkshop}.
-              {` ${report.method.validationReach}`}
+              Validated with MoCTI on {report.method.moctiValidation}. {report.method.validationReach}
             </p>
-            <p>{report.method.scope}</p>
-            <CloseCrowd />
             <p>
               {report.colophon.authors} prepared this diagnostic with {report.colophon.partner}.
               Please cite: {report.colophon.attribution}
             </p>
-            <p className="ready-caption">{report.colophon.disclaimer}</p>
             <p>
               <a href="https://www.worldbank.org/en/country/sierraleone/publication/sierra-leone-ai-readiness-diagnostic">
                 Read the full diagnostic

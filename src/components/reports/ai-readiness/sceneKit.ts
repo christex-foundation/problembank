@@ -1,0 +1,412 @@
+import { hash, sampleSierraLeone } from './stipple';
+
+export const PAPER = '#F4EDE0';
+export const INK = '#16130E';
+export const OXBLOOD = '#8E2F22';
+export const BRASS = '#B08A4F';
+export const SAGE = '#77806B';
+export const NAVY = '#0A1F2B';
+
+export const SCENE_IDS = [
+  '01-opening-stakeholders',
+  '02-usage-gap',
+  '03-foundations',
+  '04a-peers-internet',
+  '04b-peers-servers',
+  '04c-peers-papers',
+  '05-pathways',
+  '06a-usecase-farmer',
+  '06b-usecase-procurement',
+  '06c-usecase-health',
+  '07-roadmap',
+] as const;
+
+export type SceneId = (typeof SCENE_IDS)[number];
+
+type RawScene = {
+  id: string;
+  w: number;
+  h: number;
+  count: number;
+  colors: string[];
+  groups: string[];
+  anchors: Record<string, [number, number]>;
+  xy: string;
+  a: string;
+  g: string;
+  c: string;
+  t: string;
+  meta?: { map_slot_bbox?: [number, number, number, number] };
+};
+
+export type PreparedScene = {
+  id: string;
+  w: number;
+  h: number;
+  count: number;
+  x: Float32Array;
+  y: Float32Array;
+  alpha: Float32Array;
+  group: Uint8Array;
+  color: Uint8Array;
+  tone: Uint8Array;
+  groups: string[];
+  anchors: Record<string, [number, number]>;
+  person: Int16Array;
+};
+
+const COLOR: Record<string, [number, number, number]> = {
+  ink: [22, 19, 14],
+  oxblood: [142, 47, 34],
+  brass: [176, 138, 79],
+  sage: [119, 128, 107],
+  navy: [10, 31, 43],
+  chalk: [22, 19, 14],
+};
+
+const cache = new Map<string, Promise<PreparedScene>>();
+
+function b64ToBytes(b64: string) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function decode(raw: RawScene): PreparedScene {
+  const xyBytes = b64ToBytes(raw.xy);
+  const xy = new Uint16Array(xyBytes.buffer, xyBytes.byteOffset, raw.count * 2);
+  const alphaBytes = b64ToBytes(raw.a);
+  const group = b64ToBytes(raw.g);
+  const color = b64ToBytes(raw.c);
+  const tone = b64ToBytes(raw.t);
+  const x = new Float32Array(raw.count);
+  const y = new Float32Array(raw.count);
+  const alpha = new Float32Array(raw.count);
+  for (let i = 0; i < raw.count; i += 1) {
+    x[i] = xy[i * 2] / 65535;
+    y[i] = xy[i * 2 + 1] / 65535;
+    alpha[i] = alphaBytes[i] / 255;
+  }
+  return {
+    id: raw.id,
+    w: raw.w,
+    h: raw.h,
+    count: raw.count,
+    x,
+    y,
+    alpha,
+    group,
+    color,
+    tone,
+    groups: raw.groups,
+    anchors: raw.anchors ?? {},
+    person: new Int16Array(raw.count).fill(-1),
+  };
+}
+
+function groupIndex(scene: PreparedScene, name: string) {
+  return scene.groups.indexOf(name);
+}
+
+function hideGroup(scene: PreparedScene, name: string) {
+  const id = groupIndex(scene, name);
+  if (id < 0) return;
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.group[i] === id) scene.alpha[i] = 0;
+  }
+}
+
+function kmeansPeople(scene: PreparedScene, groupName: string, people: number, startId: number) {
+  const gid = groupIndex(scene, groupName);
+  const indices: number[] = [];
+  for (let i = 0; i < scene.count; i += 1) {
+    if (scene.group[i] === gid) indices.push(i);
+  }
+  if (!indices.length || people < 1) return startId;
+  const centers: Array<[number, number]> = [[scene.x[indices[0]], scene.y[indices[0]]]];
+  while (centers.length < people) {
+    let best = indices[0];
+    let bestD = -1;
+    for (const i of indices) {
+      let nearest = Infinity;
+      for (const center of centers) {
+        const dx = scene.x[i] - center[0];
+        const dy = scene.y[i] - center[1];
+        nearest = Math.min(nearest, dx * dx + dy * dy);
+      }
+      if (nearest > bestD) {
+        bestD = nearest;
+        best = i;
+      }
+    }
+    centers.push([scene.x[best], scene.y[best]]);
+  }
+  const assign = new Int16Array(indices.length);
+  for (let iter = 0; iter < 10; iter += 1) {
+    for (let n = 0; n < indices.length; n += 1) {
+      const i = indices[n];
+      let pick = 0;
+      let pickD = Infinity;
+      for (let c = 0; c < centers.length; c += 1) {
+        const dx = scene.x[i] - centers[c][0];
+        const dy = scene.y[i] - centers[c][1];
+        const d = dx * dx + dy * dy;
+        if (d < pickD) {
+          pickD = d;
+          pick = c;
+        }
+      }
+      assign[n] = pick;
+    }
+    const sx = new Float64Array(people);
+    const sy = new Float64Array(people);
+    const sn = new Float64Array(people);
+    for (let n = 0; n < indices.length; n += 1) {
+      const i = indices[n];
+      const c = assign[n];
+      sx[c] += scene.x[i];
+      sy[c] += scene.y[i];
+      sn[c] += 1;
+    }
+    for (let c = 0; c < people; c += 1) {
+      if (sn[c] > 0) centers[c] = [sx[c] / sn[c], sy[c] / sn[c]];
+    }
+  }
+  for (let n = 0; n < indices.length; n += 1) scene.person[indices[n]] = startId + assign[n];
+  return startId + people;
+}
+
+function prepareUsage(scene: PreparedScene) {
+  let next = 0;
+  next = kmeansPeople(scene, 'crowd_connected_25', 25, next);
+  next = kmeansPeople(scene, 'crowd_powered_11', 11, next);
+  next = kmeansPeople(scene, 'crowd_covered_46', 46, next);
+  kmeansPeople(scene, 'crowd_uncovered_18', 18, next);
+}
+
+function injectMap(scene: PreparedScene, bbox: [number, number, number, number]) {
+  const [x0, y0, x1, y1] = bbox;
+  const width = 440;
+  const height = 440;
+  const points = sampleSierraLeone(width, height, 2200);
+  const extra = points.length;
+  const count = scene.count + extra;
+  const x = new Float32Array(count);
+  const y = new Float32Array(count);
+  const alpha = new Float32Array(count);
+  const group = new Uint8Array(count);
+  const color = new Uint8Array(count);
+  const tone = new Uint8Array(count);
+  const person = new Int16Array(count).fill(-1);
+  x.set(scene.x);
+  y.set(scene.y);
+  alpha.set(scene.alpha);
+  group.set(scene.group);
+  color.set(scene.color);
+  tone.set(scene.tone);
+  person.set(scene.person);
+  const mapGroup = scene.groups.length;
+  for (let i = 0; i < extra; i += 1) {
+    const px = points[i].x / width;
+    const py = points[i].y / height;
+    const at = scene.count + i;
+    x[at] = x0 + px * (x1 - x0);
+    y[at] = y0 + py * (y1 - y0);
+    alpha[at] = 0.9;
+    group[at] = mapGroup;
+    color[at] = 0;
+    tone[at] = 0;
+  }
+  scene.count = count;
+  scene.x = x;
+  scene.y = y;
+  scene.alpha = alpha;
+  scene.group = group;
+  scene.color = color;
+  scene.tone = tone;
+  scene.person = person;
+  scene.groups = [...scene.groups, 'map_geometry'];
+}
+
+function prepare(raw: RawScene): PreparedScene {
+  const scene = decode(raw);
+  hideGroup(scene, 'map_zone_outline');
+  if (scene.id === '01-opening-stakeholders') {
+    injectMap(scene, raw.meta?.map_slot_bbox ?? [0.3, 0.16, 0.7, 0.7]);
+  }
+  if (scene.id === '02-usage-gap') prepareUsage(scene);
+  if (scene.id === '04b-peers-servers') hideGroup(scene, 'hic_servers');
+  if (scene.id === '04c-peers-papers') {
+    hideGroup(scene, 'afwc_papers');
+    hideGroup(scene, 'hic_papers');
+  }
+  if (scene.id === '06c-usecase-health') {
+    const chart = groupIndex(scene, 'clinic_chart');
+    for (let i = 0; i < scene.count; i += 1) {
+      if (scene.group[i] === chart && scene.y[i] < 0.2) scene.alpha[i] = 0;
+    }
+  }
+  return scene;
+}
+
+export function loadScene(id: SceneId) {
+  const hit = cache.get(id);
+  if (hit) return hit;
+  const pending = fetch(`/ai-readiness/scenes/${id}.json`)
+    .then((res) => {
+      if (!res.ok) throw new Error(`Scene ${id} failed to load`);
+      return res.json() as Promise<RawScene>;
+    })
+    .then(prepare);
+  cache.set(id, pending);
+  return pending;
+}
+
+function pickPeople(count: number, salt: number) {
+  return Array.from({ length: 100 }, (_, i) => i)
+    .sort((a, b) => hash(a * 19.7 + salt) - hash(b * 19.7 + salt))
+    .slice(0, count);
+}
+
+const ELECTRIC = new Set(pickPeople(36, 3.1));
+const ONLINE = new Set(pickPeople(25, 8.4));
+
+export type PaintDot = {
+  x: number;
+  y: number;
+  a: number;
+  r: number;
+  rgb: [number, number, number];
+};
+
+function rgbFor(scene: PreparedScene, index: number, step: number): { rgb: [number, number, number]; alpha: number } {
+  const group = scene.groups[scene.group[index]] ?? '';
+  const tone = scene.tone[index];
+  let alpha = scene.alpha[index];
+  let name = scene.id.startsWith('01') || scene.id.startsWith('02') ? 'ink' : 'ink';
+  const stored = ['ink', 'oxblood', 'brass', 'sage', 'chalk'][scene.color[index]] ?? 'ink';
+
+  if (scene.id === '02-usage-gap') {
+    const person = scene.person[index];
+    name = 'ink';
+    if (group === 'signal_arcs') {
+      if (step < 1) alpha = 0;
+      else name = 'sage';
+    } else if (group === 'mast') {
+      name = step >= 1 ? 'sage' : 'ink';
+    } else if (person >= 0) {
+      const covered = group !== 'crowd_uncovered_18';
+      if (step === 1 && covered) name = 'sage';
+      if (step === 2 && ELECTRIC.has(person)) name = 'brass';
+      if (step >= 3 && ONLINE.has(person)) name = 'oxblood';
+      if (group === 'crowd_uncovered_18' && step === 0) alpha *= 0.72;
+    }
+  } else if (scene.id === '03-foundations') {
+    name = 'ink';
+    if (group === 'responsible_ai') name = step >= 0 ? 'sage' : 'ink';
+    if (group === 'context_archives') name = step >= 1 ? 'sage' : 'ink';
+    if (group === 'connectivity_mast') name = step >= 2 ? 'brass' : 'ink';
+    if (group === 'compute_rack') name = step >= 3 ? 'brass' : 'ink';
+    if (group === 'competency_table') name = step >= 4 ? 'oxblood' : 'ink';
+    const order = ['responsible_ai', 'context_archives', 'connectivity_mast', 'compute_rack', 'competency_table'];
+    const at = order.indexOf(group);
+    if (at > step) alpha *= 0.18;
+  } else if (scene.id === '04a-peers-internet') {
+    name = 'ink';
+    if (step >= 1 && group.endsWith('_online')) name = group.startsWith('sl_') ? 'oxblood' : 'brass';
+  } else if (scene.id === '04b-peers-servers') {
+    name = group.startsWith('sl_') ? 'oxblood' : group.endsWith('_servers') ? 'brass' : 'ink';
+  } else if (scene.id === '04c-peers-papers') {
+    name = group.startsWith('sl_') ? 'oxblood' : 'ink';
+  } else if (scene.id === '05-pathways') {
+    name = 'ink';
+    if (group === 'adopt_tool' || group === 'adopt_station') name = step >= 0 ? 'oxblood' : 'ink';
+    if (group === 'adapt_board' || group === 'adapt_workshop') name = step >= 1 ? 'sage' : 'ink';
+    if (group === 'adapt_tools') name = step >= 1 ? 'brass' : 'ink';
+    if (group === 'advance_locked') name = 'navy';
+    if (step < 1 && (group === 'adapt_board' || group === 'adapt_workshop' || group === 'adapt_tools')) alpha *= 0.28;
+    if (step < 2 && group === 'advance_locked') alpha *= 0.45;
+  } else if (scene.id === '06a-usecase-farmer') {
+    name = 'ink';
+    if (group === 'cassava_leaf') name = 'sage';
+    if (group === 'phone') name = step >= 1 ? 'brass' : 'ink';
+    if (group === 'disease_patches') name = step >= 2 ? 'oxblood' : 'sage';
+  } else if (scene.id === '06b-usecase-procurement') {
+    name = 'ink';
+    if (group === 'records_archive') name = step >= 1 ? 'sage' : 'ink';
+    if (group === 'workstation') name = step >= 1 ? 'brass' : 'ink';
+    if (group === 'flagged_record') name = step >= 2 ? 'oxblood' : 'ink';
+  } else if (scene.id === '06c-usecase-health') {
+    name = 'ink';
+    if (group === 'clinic_chart') name = step >= 1 ? 'sage' : 'ink';
+    if (group === 'triage_phone') name = step >= 1 ? 'brass' : 'ink';
+    if (group === 'triage_alert') name = 'ink';
+  } else if (scene.id === '07-roadmap') {
+    name = 'ink';
+    if (group === 'short_term_actions' || group === 'short_term_zone') name = step >= 0 ? 'oxblood' : 'ink';
+    if (group === 'medium_term_actions' || group === 'medium_term_zone') name = step >= 1 ? 'brass' : 'ink';
+    if (group === 'long_term_research' || group === 'long_term_zone') name = step >= 2 ? 'sage' : 'ink';
+    if (group === 'long_term_lights') name = step >= 2 ? 'brass' : 'ink';
+    if (step < 1 && (group.startsWith('medium_') || group.startsWith('long_'))) alpha *= 0.16;
+    if (step < 2 && group.startsWith('long_')) alpha *= 0.16;
+  } else if (scene.id === '01-opening-stakeholders') {
+    name = stored === 'chalk' ? 'ink' : stored;
+    if (group === 'map_geometry') name = 'ink';
+    if (step < 1 && group !== 'map_geometry' && group !== 'bg_lattice') alpha *= 0.22;
+  }
+
+  if (group === 'bg_lattice' || stored === 'chalk') {
+    name = 'ink';
+    alpha *= 0.38;
+  }
+  if (tone === 2 && group !== 'bg_lattice') alpha *= 0.7;
+  return { rgb: COLOR[name] ?? COLOR.ink, alpha };
+}
+
+export function fitScene(scene: PreparedScene, width: number, height: number) {
+  const pad = 10;
+  const scale = Math.min((width - pad * 2) / scene.w, (height - pad * 2) / scene.h);
+  return {
+    scale,
+    ox: (width - scene.w * scale) / 2,
+    oy: (height - scene.h * scale) / 2,
+  };
+}
+
+export function paintScene(scene: PreparedScene, step: number, width: number, height: number): PaintDot[] {
+  const { scale, ox, oy } = fitScene(scene, width, height);
+  const base = Math.max(0.85, scene.w * scale * 0.00138);
+  const dots: PaintDot[] = [];
+  for (let i = 0; i < scene.count; i += 1) {
+    const painted = rgbFor(scene, i, step);
+    if (painted.alpha <= 0.02) continue;
+    const tone = scene.tone[i];
+    const radius = base * (tone === 0 ? 1.06 : tone === 2 ? 0.72 : 0.96);
+    dots.push({
+      x: ox + scene.x[i] * scene.w * scale,
+      y: oy + scene.y[i] * scene.h * scale,
+      a: painted.alpha,
+      r: radius,
+      rgb: painted.rgb,
+    });
+  }
+  return dots;
+}
+
+export function sceneLabel(id: string, step: number) {
+  if (id === '01-opening-stakeholders') return 'Sierra Leone, with five stakeholder groups around the country.';
+  if (id === '02-usage-gap') {
+    return ['A hundred people under a mast.', '82 of 100 are covered by 4G.', '36 of 100 have electricity.', '25 of 100 use the internet.'][step] ?? 'Usage gap.';
+  }
+  if (id === '03-foundations') return 'One public building for the readiness foundations.';
+  if (id === '04a-peers-internet') return 'Internet use in five places, 20 people each, with the exact percentages labelled.';
+  if (id === '04b-peers-servers') return 'Secure servers per million people. High-income countries are noted off the drawing.';
+  if (id === '04c-peers-papers') return 'AI research publications. Regional and high-income totals are noted off the drawing.';
+  if (id === '05-pathways') return 'A road from Adopt to Adapt, stopping at a closed Advance gate.';
+  if (id === '06a-usecase-farmer') return 'A farmer holding a leaf to a phone.';
+  if (id === '06b-usecase-procurement') return 'A procurement desk with one flagged record.';
+  if (id === '06c-usecase-health') return 'A community health worker asking a question on a phone.';
+  if (id === '07-roadmap') return 'The same place growing from short-term work to long-term capacity.';
+  return 'Illustrated scene.';
+}

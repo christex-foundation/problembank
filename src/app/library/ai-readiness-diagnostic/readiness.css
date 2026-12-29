@@ -1,5 +1,154 @@
 /* Stippled executive summary. Problem Bank paper, ink, and oxblood.
    Brass, sage, and navy appear only as secondary series or states. */
+
+.ready-story {
+  position: relative;
+}
+
+.ready-story-pin {
+  position: sticky;
+  top: 108px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: calc(100svh - 108px);
+  padding: 12px var(--gutter) 18px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent 0 42%, var(--background) 42%);
+}
+
+.ready-scene-frame {
+  width: min(56vw, calc((100svh - 180px) * 1.25), 860px);
+  aspect-ratio: 6 / 5;
+  height: auto;
+  margin-left: auto;
+}
+
+.ready-scene-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ready-scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ready-scene-label {
+  position: absolute;
+  transform: translate(-8%, -10%);
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ready-scene-label.is-oxblood { color: #8E2F22; }
+.ready-scene-label.is-brass { color: #B08A4F; }
+.ready-scene-label.is-sage { color: #77806B; }
+
+.ready-scene-note {
+  width: min(56vw, 860px);
+  margin: 8px 0 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.ready-story-track {
+  margin-top: calc(-1 * (100svh - 108px));
+}
+
+.ready-story-beat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  max-width: 34rem;
+  padding: 120px var(--gutter) 48px;
+}
+
+.ready-story-beat h2,
+.ready-story-static-beat h2 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 420;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+}
+
+.ready-story-beat p,
+.ready-story-static-beat p {
+  margin: 0 0 12px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.ready-story-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ready-story-static-beat {
+  padding: 36px var(--gutter);
+}
+
+.ready-story-static .ready-scene-frame {
+  width: min(100%, 720px);
+  margin: 16px 0 0;
+}
+
+@media (max-width: 900px) {
+  .ready-story-pin {
+    top: 96px;
+    height: 42svh;
+    padding-bottom: 8px;
+    background: var(--background);
+  }
+
+  .ready-scene-frame,
+  .ready-scene-note {
+    width: min(100%, 38vh, 320px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .ready-scene-label {
+    font-size: 10px;
+  }
+
+  .ready-scene-note {
+    height: auto;
+    text-align: center;
+  }
+
+  .ready-story-track {
+    margin-top: -42svh;
+  }
+
+  .ready-story-beat {
+    min-height: 100svh;
+    max-width: none;
+    justify-content: flex-start;
+    padding-top: calc(96px + 42svh + 12px);
+    padding-bottom: 36px;
+  }
+
+  .ready-story-beat .ready-lead {
+    font-size: 32px;
+  }
+}
 .ready-shell {
   --sans: var(--font-ready-sans), var(--font-inter), sans-serif;
   --serif: var(--font-ready-serif), Georgia, serif;
