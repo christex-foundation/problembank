@@ -10,7 +10,7 @@ export type SceneLabel = {
   tone?: 'ink' | 'oxblood' | 'brass' | 'sage';
 };
 
-const POOL = 19000;
+const POOL = 26000;
 
 type FieldProps = {
   from: PreparedScene | null;

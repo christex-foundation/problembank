@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { aiReadinessReport, COUNTRIES } from '@/data/reports/ai-readiness-diagnostic';
 import { DotField, StaticScene, type SceneLabel } from './DotField';
-import { loadScene, sceneLabel, SCENE_IDS, type PreparedScene, type SceneId } from './sceneKit';
+import { composeClose, loadScene, sceneLabel, SCENE_IDS, type PreparedScene, type SceneId } from './sceneKit';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 type Beat = {
@@ -45,7 +45,7 @@ const BEATS: Beat[] = [
     section: 'gap',
     scene: '02-usage-gap',
     step: 0,
-    kicker: '01  Usage',
+    kicker: 'Usage',
     title: 'Start with a hundred people.',
     body: 'The same hundred people stand under one mast. Coverage, electricity, and daily use are three different counts of that crowd.',
   },
@@ -82,7 +82,7 @@ const BEATS: Beat[] = [
     section: 'framework',
     scene: '03-foundations',
     step: 0,
-    kicker: '02  Foundations',
+    kicker: 'Foundations',
     title: 'Responsible AI is the floor.',
     body: 'A Data Governance Strategy, a Data Protection Bill, and digital governance legislation have been drafted. None is enacted yet.',
   },
@@ -128,7 +128,7 @@ const BEATS: Beat[] = [
     section: 'peers',
     scene: '04a-peers-internet',
     step: 1,
-    kicker: '03  Peers',
+    kicker: 'Peers',
     title: 'Internet use, beside five places.',
     body: 'Each place is twenty people, one person for about five percent of the population.',
     note: 'World Bank, 2026. Table 1.1.',
@@ -158,7 +158,7 @@ const BEATS: Beat[] = [
     section: 'pathways',
     scene: '05-pathways',
     step: 0,
-    kicker: '04  Pathways',
+    kicker: 'Pathways',
     title: 'Adopt what already works.',
     body: 'The first move is to use tools that already exist. That mainly needs basic connectivity, a device, and foundational digital skills.',
   },
@@ -185,7 +185,7 @@ const BEATS: Beat[] = [
     section: 'usecases',
     scene: '06a-usecase-farmer',
     step: 0,
-    kicker: '05  Agriculture',
+    kicker: 'Agriculture',
     title: 'A leaf, a phone, and no data plan.',
     body: 'PlantVillage Nuru reads crop disease and pest symptoms from a leaf photo. The core diagnosis can run offline, and the tool covers cassava and other crops.',
     note: 'PlantVillage Nuru, Kenya and Tanzania.',
@@ -269,7 +269,7 @@ const BEATS: Beat[] = [
     section: 'roadmap',
     scene: '07-roadmap',
     step: 0,
-    kicker: '06  Roadmap',
+    kicker: 'Roadmap',
     title: 'Start with the work that can begin now.',
     body: 'Set the data-governance frame, pilot a small data exchange, treat device and data cost as a strategy pillar, and give government a home for AI skills.',
   },
@@ -308,7 +308,7 @@ const BEATS: Beat[] = [
     step: 3,
     kicker: 'Close',
     title: 'The hundred are still waiting on use.',
-    body: 'Most of them stand inside coverage. Far fewer are online.',
+    body: 'The map and the groups stay with them. Most of the hundred stand inside coverage. Far fewer are online.',
   },
 ];
 
@@ -324,6 +324,11 @@ function labelsFor(item: Beat): SceneLabel[] {
   }
   if (item.scene === '02-usage-gap' && item.step === 1) return [{ text: '82 covered by 4G', x: 0.72, y: 0.18, tone: 'sage' }];
   if (item.scene === '02-usage-gap' && item.step === 2) return [{ text: '36 with electricity', x: 0.08, y: 0.22, tone: 'brass' }];
+  if (item.id === 'close-use') {
+    return [
+      { text: '25 online', x: 0.62, y: 0.58, tone: 'oxblood' },
+    ];
+  }
   if (item.scene === '02-usage-gap' && item.step === 3) return [{ text: '25 online', x: 0.62, y: 0.16, tone: 'oxblood' }];
   if (item.scene === '04a-peers-internet') {
     const row = report.benchmarks.find((entry) => entry.id === 'internet');
@@ -428,8 +433,13 @@ export function StoryStage() {
 
   const beat = BEATS[active] ?? BEATS[0];
   const nextBeat = BEATS[Math.min(BEATS.length - 1, active + 1)] ?? beat;
-  const from = scenes[beat.scene] ?? null;
-  const to = scenes[nextBeat.scene] ?? from;
+  const closeScene =
+    scenes['01-opening-stakeholders'] && scenes['02-usage-gap']
+      ? composeClose(scenes['01-opening-stakeholders'], scenes['02-usage-gap'])
+      : null;
+  const sceneFor = (item: Beat) => (item.id === 'close-use' ? closeScene : scenes[item.scene] ?? null);
+  const from = sceneFor(beat);
+  const to = sceneFor(nextBeat) ?? from;
 
   const sectionId = (item: Beat) =>
     item.id === 'crowd' ||
@@ -447,7 +457,9 @@ export function StoryStage() {
     return (
       <div className="ready-story ready-story-static">
         {BEATS.map((item) => {
-          const scene = scenes[item.scene];
+          const scene = item.id === 'close-use' && scenes['01-opening-stakeholders'] && scenes['02-usage-gap']
+            ? composeClose(scenes['01-opening-stakeholders'], scenes['02-usage-gap'])
+            : scenes[item.scene];
           return (
             <section key={item.id} id={sectionId(item)} className="ready-story-static-beat">
               <p className="ready-kicker-line">{item.kicker}</p>
@@ -456,7 +468,7 @@ export function StoryStage() {
               {item.note ? <p className="ready-caption">{item.note}</p> : null}
               <div className="ready-scene-frame">
                 {scene ? (
-                  <StaticScene scene={scene} step={item.step} label={sceneLabel(item.scene, item.step)} labels={labelsFor(item)} />
+                  <StaticScene scene={scene} step={item.step} label={sceneLabel(item.id === 'close-use' ? 'close-map-crowd' : item.scene, item.step)} labels={labelsFor(item)} />
                 ) : null}
               </div>
             </section>
@@ -476,7 +488,7 @@ export function StoryStage() {
             fromStep={beat.step}
             toStep={mix > 0 ? nextBeat.step : beat.step}
             mix={mix}
-            label={sceneLabel(beat.scene, beat.step)}
+            label={sceneLabel(beat.id === 'close-use' ? 'close-map-crowd' : beat.scene, beat.step)}
             labels={labelsFor(beat)}
           />
         </div>
