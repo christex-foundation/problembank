@@ -33,29 +33,31 @@ export default function AiReadinessReportPage() {
       <SiteNav active="library" />
       <main id="main-content" tabIndex={-1}>
         <article>
-          <FindingIndex items={findings} />
+          <div className="ready-report-column">
+            <FindingIndex items={findings} />
 
-          <StoryStage />
+            <StoryStage />
 
-          <section className="ready-close" id="sources">
-            <p className="ready-num">Sources</p>
-            <h2>How this summary was made</h2>
-            <p>{report.method.evidence}</p>
-            <p>
-              Validated with the Ministry of Communications, Technology and Innovation on {report.method.moctiValidation}. {report.method.validationReach}
-            </p>
-            <p>
-              {report.colophon.authors} prepared this diagnostic with {report.colophon.partner}.
-              Please cite: {report.colophon.attribution}
-            </p>
-            <p>
-              <a href="https://www.worldbank.org/en/country/sierraleone/publication/sierra-leone-ai-readiness-diagnostic">
-                Read the full diagnostic
-              </a>
-              {' · '}
-              <Link href="/library">Back to the Library</Link>
-            </p>
-          </section>
+            <section className="ready-close" id="sources">
+              <p className="ready-num">Sources</p>
+              <h2>How this summary was made</h2>
+              <p>{report.method.evidence}</p>
+              <p>
+                Validated with the Ministry of Communications, Technology and Innovation on {report.method.moctiValidation}. {report.method.validationReach}
+              </p>
+              <p>
+                {report.colophon.authors} prepared this diagnostic with {report.colophon.partner}.
+                Please cite: {report.colophon.attribution}
+              </p>
+              <p>
+                <a href="https://www.worldbank.org/en/country/sierraleone/publication/sierra-leone-ai-readiness-diagnostic">
+                  Read the full diagnostic
+                </a>
+                {' · '}
+                <Link href="/library">Back to the Library</Link>
+              </p>
+            </section>
+          </div>
         </article>
       </main>
       <Footer />

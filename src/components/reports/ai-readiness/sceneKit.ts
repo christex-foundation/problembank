@@ -405,7 +405,7 @@ function rgbFor(scene: PreparedScene, index: number, step: number): { rgb: [numb
 }
 
 export function fitScene(scene: PreparedScene, width: number, height: number) {
-  const pad = 18;
+  const pad = Math.max(8, Math.min(18, Math.round(Math.min(width, height) * 0.03)));
   const scale = Math.min((width - pad * 2) / scene.w, (height - pad * 2) / scene.h);
   return {
     scale,
@@ -416,13 +416,11 @@ export function fitScene(scene: PreparedScene, width: number, height: number) {
 
 export function paintScene(scene: PreparedScene, step: number, width: number, height: number): PaintDot[] {
   const { scale, ox, oy } = fitScene(scene, width, height);
-  const base = Math.max(0.85, scene.w * scale * 0.00138);
+  const base = Math.max(0.7, scale * 2.15);
   const dots: PaintDot[] = [];
   for (let i = 0; i < scene.count; i += 1) {
     const painted = rgbFor(scene, i, step);
-    if (painted.alpha <= 0.02) continue;
     const tone = scene.tone[i];
-    const group = scene.groups[scene.group[i]] ?? '';
     const coveredSage = scene.person[i] >= 0 && step === 1 && painted.rgb[0] === 78 && painted.rgb[1] === 86;
     const onlineFigure = scene.person[i] >= 0 && step >= 3 && painted.rgb[0] === 142 && painted.rgb[1] === 47;
     const radius = base * (onlineFigure ? 1.18 : coveredSage ? 1.28 : tone === 0 ? 1.06 : tone === 2 ? 0.72 : 0.96);
@@ -464,9 +462,28 @@ export function composeClose(opening: PreparedScene, usage: PreparedScene): Prep
   ];
   const openOffset = 0;
   const useOffset = opening.groups.length;
+  const place = (
+    scene: PreparedScene,
+    source: number,
+    boxX: number,
+    boxY: number,
+    boxW: number,
+    boxH: number,
+  ) => {
+    const scale = Math.min(boxW / scene.w, boxH / scene.h);
+    const drawW = scene.w * scale;
+    const drawH = scene.h * scale;
+    const ox = boxX + (boxW - drawW) / 2;
+    const oy = boxY + (boxH - drawH) / 2;
+    return {
+      x: (ox + scene.x[source] * drawW) / 1200,
+      y: (oy + scene.y[source] * drawH) / 1000,
+    };
+  };
   openIdx.forEach((source, at) => {
-    x[at] = 0.08 + opening.x[source] * 0.84;
-    y[at] = 0.01 + opening.y[source] * 0.4;
+    const point = place(opening, source, 0, 16, 1200, 460);
+    x[at] = point.x;
+    y[at] = point.y;
     alpha[at] = opening.alpha[source];
     group[at] = openOffset + opening.group[source];
     color[at] = opening.color[source];
@@ -474,8 +491,9 @@ export function composeClose(opening: PreparedScene, usage: PreparedScene): Prep
   });
   useIdx.forEach((source, n) => {
     const at = openIdx.length + n;
-    x[at] = 0.06 + usage.x[source] * 0.88;
-    y[at] = 0.5 + usage.y[source] * 0.48;
+    const point = place(usage, source, 0, 524, 1200, 460);
+    x[at] = point.x;
+    y[at] = point.y;
     alpha[at] = usage.alpha[source];
     group[at] = useOffset + usage.group[source];
     color[at] = usage.color[source];

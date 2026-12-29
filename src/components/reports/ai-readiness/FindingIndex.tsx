@@ -7,25 +7,27 @@ export function FindingIndex({
 }: {
   items: ReadonlyArray<readonly [string, string, string]>;
 }) {
-  const [active, setActive] = useState(items[0]?.[0] ?? '');
+  const [active, setActive] = useState('');
 
   useEffect(() => {
-    const nodes = items
-      .map(([id]) => document.getElementById(id))
-      .filter((node): node is HTMLElement => node !== null);
-    if (nodes.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActive(visible.target.id);
-      },
-      { rootMargin: '-30% 0px -45% 0px', threshold: [0.15, 0.4, 0.7] },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    const read = () => {
+      const mark = window.innerHeight * 0.42;
+      let current = '';
+      for (const [id] of items) {
+        const node = document.getElementById(id);
+        if (node && node.getBoundingClientRect().top <= mark) current = id;
+      }
+      const close = document.getElementById('method') ?? document.getElementById('sources');
+      if (close && close.getBoundingClientRect().top <= mark) current = '';
+      setActive(current);
+    };
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    return () => {
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
   }, [items]);
 
   return (

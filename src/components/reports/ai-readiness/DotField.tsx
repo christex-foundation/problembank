@@ -10,7 +10,7 @@ export type SceneLabel = {
   tone?: 'ink' | 'oxblood' | 'brass' | 'sage';
 };
 
-const POOL = 26000;
+const POOL = 36000;
 
 type FieldProps = {
   from: PreparedScene | null;
@@ -22,13 +22,28 @@ type FieldProps = {
   labels?: SceneLabel[];
 };
 
-function pairDots(from: PaintDot[], to: PaintDot[]) {
+function pairDots(from: PaintDot[], to: PaintDot[], sameScene: boolean) {
   const order = (dots: PaintDot[]) =>
     dots
       .map((dot, index) => ({ index, key: Math.atan2(dot.y - 0.5, dot.x - 0.5) * 1000 + dot.x }))
       .sort((a, b) => a.key - b.key)
       .map((item) => item.index);
+  if (sameScene && from.length === to.length) {
+    const identity = from.map((_, index) => index);
+    return { fromOrder: identity, toOrder: identity };
+  }
   return { fromOrder: order(from), toOrder: order(to) };
+}
+
+function pairedDot(from: PaintDot[], to: PaintDot[], fromOrder: number[], toOrder: number[], index: number) {
+  const fromIndex = fromOrder[index];
+  const toIndex = toOrder[index];
+  const a = fromIndex == null ? null : from[fromIndex] ?? null;
+  const b = toIndex == null ? null : to[toIndex] ?? null;
+  if (a && b) return { a, b };
+  if (a) return { a, b: { ...a, a: 0 } };
+  if (b) return { a: { ...b, a: 0 }, b };
+  return null;
 }
 
 function drawFallback(
@@ -38,14 +53,15 @@ function drawFallback(
   mix: number,
   width: number,
   height: number,
+  sameScene: boolean,
 ) {
   ctx.clearRect(0, 0, width, height);
   const count = Math.max(from.length, to.length);
-  const { fromOrder, toOrder } = pairDots(from, to);
+  const { fromOrder, toOrder } = pairDots(from, to, sameScene);
   for (let i = 0; i < count; i += 1) {
-    const a = from[fromOrder[i % Math.max(fromOrder.length, 1)]] ?? to[toOrder[i % Math.max(toOrder.length, 1)]];
-    const b = to[toOrder[i % Math.max(toOrder.length, 1)]] ?? a;
-    if (!a || !b) continue;
+    const pair = pairedDot(from, to, fromOrder, toOrder, i);
+    if (!pair) continue;
+    const { a, b } = pair;
     const delay = ((i * 17) % 100) / 180;
     const local = Math.min(1, Math.max(0, (mix - delay) / 0.72));
     const t = local * local * (3 - 2 * local);
@@ -171,7 +187,7 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
       if (!cache.current || cache.current.key !== key) {
         const fromDots = paintScene(current.from, current.fromStep, width, height);
         const toDots = current.to ? paintScene(current.to, current.toStep, width, height) : fromDots;
-        const paired = pairDots(fromDots, toDots);
+        const paired = pairDots(fromDots, toDots, current.from.id === current.to?.id);
         cache.current = { key, fromDots, toDots, ...paired };
       }
       const { fromDots, toDots, fromOrder, toOrder } = cache.current;
@@ -181,9 +197,9 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
         gl.clear(gl.COLOR_BUFFER_BIT);
         const count = Math.min(POOL, Math.max(fromDots.length, toDots.length));
         for (let i = 0; i < count; i += 1) {
-          const a = fromDots[fromOrder[i % Math.max(fromOrder.length, 1)]] ?? toDots[0];
-          const b = toDots[toOrder[i % Math.max(toOrder.length, 1)]] ?? a;
-          if (!a || !b) continue;
+          const pair = pairedDot(fromDots, toDots, fromOrder, toOrder, i);
+          if (!pair) continue;
+          const { a, b } = pair;
           const o = i * 16;
           packed[o] = a.x;
           packed[o + 1] = a.y;
@@ -200,7 +216,7 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
           packed[o + 12] = b.rgb[2] / 255;
           packed[o + 13] = b.a;
           packed[o + 14] = ((i * 17) % 100) / 180;
-          packed[o + 15] = a.r + (b.r - a.r) * current.mix;
+          packed[o + 15] = (a.r + (b.r - a.r) * current.mix) * dpr;
         }
         gl.useProgram(program);
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -223,7 +239,7 @@ export function DotField({ from, to, fromStep, toStep, mix, label, labels = [] }
         gl.drawArrays(gl.POINTS, 0, count);
       } else if (fallback) {
         fallback.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawFallback(fallback, fromDots, toDots, current.mix, width, height);
+        drawFallback(fallback, fromDots, toDots, current.mix, width, height, current.from.id === current.to?.id);
       }
       frame = requestAnimationFrame(paint);
     };
