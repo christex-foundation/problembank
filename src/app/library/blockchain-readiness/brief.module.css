@@ -313,11 +313,6 @@
   border-bottom: 1px solid var(--line);
 }
 
-.legalNotes {
-  margin-top: 28px;
-  border-bottom: 1px solid var(--line);
-}
-
 .foundationText details,
 .more {
   border-top: 1px solid var(--line);
@@ -328,13 +323,8 @@
   border-bottom: 1px solid var(--line);
 }
 
-.legalNotes .more:last-of-type {
-  border-bottom: 0;
-}
-
 .foundationText summary,
-.more summary,
-.pilotBlockers summary {
+.more summary {
   list-style: none;
   cursor: pointer;
   display: flex;
@@ -348,14 +338,12 @@
 }
 
 .foundationText summary::-webkit-details-marker,
-.more summary::-webkit-details-marker,
-.pilotBlockers summary::-webkit-details-marker {
+.more summary::-webkit-details-marker {
   display: none;
 }
 
 .foundationText summary::after,
-.more summary::after,
-.pilotBlockers summary::after {
+.more summary::after {
   content: '+';
   font-size: 1.25rem;
   line-height: 1;
@@ -364,8 +352,7 @@
 }
 
 .foundationText details[open] summary::after,
-.more[open] summary::after,
-.pilotBlockers[open] summary::after {
+.more[open] summary::after {
   content: '−';
 }
 
@@ -525,57 +512,6 @@
   color: var(--muted);
 }
 
-.investBadge {
-  display: inline-block;
-  font-size: 0.94rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.investBadge[data-scope='regional'] {
-  padding: 2px 8px;
-  font-weight: 500;
-  background: var(--partial-bg);
-  color: #6b490c;
-  border: 1px solid rgba(176, 125, 32, 0.35);
-}
-
-.investBadge[data-scope='technical'] {
-  font-weight: 400;
-  color: var(--muted);
-}
-
-/* ─── Section 07 · Blockchain History Timeline ─── */
-
-.timeline {
-  list-style: none;
-  position: relative;
-  border-left: 1px solid var(--line-strong);
-  margin-left: 6px;
-  padding-left: clamp(22px, 3vw, 34px);
-  display: grid;
-  gap: 28px;
-}
-
-.timeline li {
-  position: relative;
-}
-
-.timeline li::before {
-  content: '';
-  position: absolute;
-  left: calc(-1 * clamp(22px, 3vw, 34px) - 6.5px);
-  top: 5px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--red);
-  border: 2px solid var(--paper);
-}
-
 .timelineDate {
   display: block;
   font-size: 0.925rem;
@@ -583,207 +519,6 @@
   line-height: 1.4;
   color: var(--red-ink);
   margin-bottom: 4px;
-}
-
-.timeline h3 {
-  font-size: clamp(1.15rem, 1.7vw, 1.38rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  color: var(--ink);
-}
-
-.timeline p {
-  margin-top: 6px;
-  max-width: 66ch;
-  font-size: 0.96rem;
-  line-height: 1.62;
-  color: var(--ink-soft);
-}
-
-/* ─── Section 08 · Policy Gap Explorer ─── */
-
-.gapExplorer {
-  display: grid;
-  gap: 20px;
-}
-
-.gapToolbar {
-  padding: clamp(16px, 2.2vw, 24px);
-  background: var(--ink);
-  color: var(--paper);
-  display: grid;
-  gap: 16px;
-}
-
-.gapToolbar :focus-visible {
-  outline-color: #ffffff;
-}
-
-.filterGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.filterGroup button {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.35);
-  background: transparent;
-  color: var(--paper);
-  font-size: 0.925rem;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.filterGroup button[aria-pressed='true'] {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--paper);
-}
-
-.swatch {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-}
-
-.swatch[data-status='MISSING'] {
-  background: var(--red-bright);
-}
-
-.swatch[data-status='PARTIAL'] {
-  background: var(--partial-dark);
-}
-
-.statusStrip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
-  gap: 6px;
-  touch-action: pan-y pinch-zoom;
-}
-.stripCell {
-  min-height: 52px;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  color: var(--ink);
-  background: var(--red-bright);
-  border: 2px solid transparent;
-}
-.stripCell[data-status='PARTIAL'] { background: var(--partial-dark); }
-.stripCell[aria-pressed='true'] {
-  border-color: var(--paper);
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-
-.gapCard {
-  padding: clamp(20px, 3vw, 28px);
-  background: var(--raised);
-  border: 1px solid var(--line);
-  display: grid;
-  gap: 16px;
-  touch-action: pan-y pinch-zoom;
-}
-
-.gapCardTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-}
-
-.gapStatusBadge {
-  font-size: 0.925rem;
-  font-weight: 500;
-  color: var(--red-ink);
-}
-
-.gapStatusBadge[data-status='PARTIAL'] {
-  color: #6b490c;
-}
-
-.gapNav {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.gapNav button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  color: var(--ink);
-}
-
-.gapCounter {
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  min-width: 44px;
-  text-align: center;
-}
-
-.gapCardBody h3 {
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-}
-
-.gapCardBody p {
-  margin-top: 10px;
-  max-width: 64ch;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gapCardBody { animation: enter 200ms var(--ease-out); }
-}
-@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-/* ─── Section 09 · Priority Use Cases ─── */
-
-.useCaseGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px 28px;
-}
-
-.useCaseCard {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 14px;
-}
-
-@supports (grid-template-rows: subgrid) {
-  .useCaseCard {
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-    row-gap: 14px;
-  }
-}
-
-.useCaseCard h3 {
-  font-size: 1.2rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--ink);
 }
 
 .useCaseSub {
@@ -812,84 +547,6 @@
   color: var(--ink-soft);
 }
 
-.useCaseBlockers {
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-/* Action 08 */
-.pilotBox { margin-top: 44px; }
-.pilotBox h3 { font-size: 1.55rem; font-weight: 500; letter-spacing: -0.03em; }
-.pilotTabs { display: flex; flex-wrap: wrap; margin-block: 18px 24px; gap: 8px; }
-.pilotTabs button {
-  padding: 8px 16px;
-  min-height: 44px;
-  border-radius: 28px;
-  border: 1px solid var(--line-strong);
-}
-.pilotTabs button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.pilotGrid { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 36px; align-items: start; }
-.pilotSummary { display: grid; justify-items: center; gap: 12px; text-align: center; padding-top: 8px; }
-.pilotBlockers { width: 100%; max-width: 34ch; text-align: left; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.pilotBlockers p { margin-top: 0; padding-bottom: 14px; font-size: 0.94rem; line-height: 1.55; color: var(--ink-soft); }
-
-.dial {
-  position: relative;
-  width: 124px;
-  height: 124px;
-  display: grid;
-  place-items: center;
-}
-
-.dial svg {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-  fill: none;
-  stroke: var(--sand);
-  stroke-width: 7;
-}
-
-.dial circle:last-child {
-  stroke: var(--red-ink);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 260ms var(--ease-out);
-}
-
-.dial span {
-  font-size: 1.75rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.pilotFieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-
-.pilotFieldset legend { font-weight: 500; }
-.checkRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  font-size: 0.95rem;
-}
-
-.checkRow input {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  accent-color: var(--red-bright);
-}
-
-.resetBtn { min-height: 44px; margin-top: 8px; text-decoration: underline; }
-.resetBtn:disabled { opacity: .55; cursor: default; }
-.pilotDisclaimer { margin-top: 18px; max-width: 64ch; color: var(--muted); font-size: 0.92rem; }
 .summaryPrincipleWrap {
   margin-top: 44px;
   padding-left: 22px;
@@ -901,53 +558,8 @@
   line-height: 1.48;
   color: var(--ink);
 }
-/* ─── Sections 11 & 12 · References & Glossary Disclosures ─── */
-
 .archiveSection {
   padding-block: clamp(32px, 4vw, 52px);
-}
-
-.disclosureList {
-  border-top: 1px solid var(--line-strong);
-}
-
-.disclosure {
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.disclosure summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 56px;
-  padding: 16px 0;
-  font-size: 0.925rem;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--ink);
-}
-
-.disclosure summary::-webkit-details-marker {
-  display: none;
-}
-
-.disclosure summary::after {
-  content: '+';
-  font-size: 20px;
-  line-height: 1;
-  color: var(--red-ink);
-  flex: none;
-}
-
-.disclosure[open] summary::after {
-  content: '−';
-}
-
-.disclosureBody {
-  padding: 8px 0 28px;
 }
 
 .refGroups {
@@ -1554,20 +1166,6 @@
   .indexNav a:hover {
     color: var(--ink);
   }
-
-
-  .filterGroup button:hover:not([aria-pressed='true']) {
-    border-color: var(--paper);
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .stripCell:enabled:hover {
-    transform: translateY(-2px);
-  }
-
-  .disclosure summary:hover {
-    color: var(--red-ink);
-  }
 }
 
 /* ─── Responsive Breakpoints ─── */
@@ -1592,7 +1190,6 @@
     border-inline: none;
   }
 
-  .pilotGrid,
   .refGroups,
   .colophon,
   .regionFlow,
@@ -1628,7 +1225,6 @@
   .cover h1 { font-size: clamp(2.4rem, 11vw, 4rem); }
   .tools { gap: 16px; font-size: .95rem; }
 
-  .useCaseGrid,
   .gapGrid,
   .gapTally {
     grid-template-columns: 1fr;
@@ -1643,15 +1239,7 @@
     display: none;
   }
 
-  .useCaseCard {
-    grid-row: auto;
-    grid-template-rows: auto;
-  }
-
   .constraints { grid-template-columns: 1fr 1fr; }
-  .statusStrip { grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); }
-  .filterGroup button { padding-inline: 8px; letter-spacing: 0; }
-  .stripCell { min-height: 44px; }
   .glossaryList > div {
     grid-template-columns: 1fr;
     gap: 4px;
@@ -1704,9 +1292,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brief button,
-  .stripCell,
-  .dial circle:last-child {
+  .brief button {
     transition: none;
   }
 
@@ -1718,7 +1304,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .art rect { animation: wind 1s var(--ease-out) backwards; }
   .scene > * { transition: transform 220ms ease-out; }
-  .useCaseCard:hover .scene > * { transform: translateY(-3px); }
+  .useStories article:hover .scene > *,
+  .historyStory li:hover .scene > * { transform: translateY(-3px); }
 
   @supports (animation-timeline: view()) {
     .network svg, .scene {
