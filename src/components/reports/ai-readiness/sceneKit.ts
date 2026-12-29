@@ -1,5 +1,6 @@
-import { sampleSierraLeoneOutline } from './stipple';
 import script from '@/data/reports/ai-readiness-script.json';
+import openingScene from '../../../../public/ai-readiness/scenes/01-opening-map.json';
+import outlineSample from '@/data/reports/sierra-leone-outline-sample.json';
 
 export const SCENE_IDS = script.beats.map((beat) => beat.id);
 
@@ -127,12 +128,11 @@ function omitGroup(scene: PreparedScene, name: string) {
 
 function injectMap(scene: PreparedScene, slot: [number, number, number, number]) {
   const [x0, y0, x1, y1] = slot;
-  const width = 440;
-  const height = 440;
-  const sampled = sampleSierraLeoneOutline(width, height);
+  const width = outlineSample.width;
+  const height = outlineSample.height;
   const points = [
-    ...sampled.outline.map((point) => ({ ...point, fill: false })),
-    ...sampled.fill.map((point) => ({ ...point, fill: true })),
+    ...outlineSample.outline.map(([x, y]) => ({ x, y, fill: false })),
+    ...outlineSample.fill.map(([x, y]) => ({ x, y, fill: true })),
   ];
   if (!points.length) return scene;
   let minX = width;
@@ -205,9 +205,21 @@ function prepare(raw: RawScene): PreparedScene {
   return scene;
 }
 
+let openingReady: PreparedScene | null = null;
+
+export function openingSceneNow() {
+  if (!openingReady) openingReady = prepare(openingScene as unknown as RawScene);
+  return openingReady;
+}
+
 export function loadScene(id: string) {
   const hit = cache.get(id);
   if (hit) return hit;
+  if (id === '01-opening-map') {
+    const pending = Promise.resolve(openingSceneNow());
+    cache.set(id, pending);
+    return pending;
+  }
   const pending = fetch(`/ai-readiness/scenes/${id}.json`)
     .then((res) => {
       if (!res.ok) throw new Error(`Scene ${id} failed to load`);
@@ -218,13 +230,13 @@ export function loadScene(id: string) {
   return pending;
 }
 
-const LABEL_PAD: Record<string, { top?: number; bottom?: number }> = {
+const LABEL_PAD: Record<string, { top?: number; bottom?: number; right?: number }> = {
   '01-opening-map': { bottom: 26 },
   '02-gap-coverage': { top: 20, bottom: 22 },
   '03-gap-power': { top: 20, bottom: 22 },
   '04-gap-use': { top: 20 },
   '09-peers-internet': { bottom: 36 },
-  '10-peers-servers': { bottom: 24 },
+  '10-peers-servers': { bottom: 8, right: 1 },
   '11-peers-papers': { bottom: 26 },
 };
 
@@ -233,10 +245,11 @@ export function fitScene(scene: PreparedScene, width: number, height: number) {
   const extra = LABEL_PAD[scene.id] ?? {};
   const top = pad + (extra.top ?? 0);
   const bottom = pad + (extra.bottom ?? 0);
-  const scale = Math.min((width - pad * 2) / scene.w, (height - top - bottom) / scene.h);
+  const right = extra.right && width <= 480 ? 128 : 0;
+  const scale = Math.min((width - pad * 2 - right) / scene.w, (height - top - bottom) / scene.h);
   return {
     scale,
-    ox: (width - scene.w * scale) / 2,
+    ox: right > 0 ? pad : (width - scene.w * scale) / 2,
     oy: top + (height - top - bottom - scene.h * scale) / 2,
   };
 }

@@ -89,6 +89,50 @@ function drawFallback(
   ctx.globalAlpha = 1;
 }
 
+const FALLBACK_WIDTH = 680;
+const FALLBACK_HEIGHT = 544;
+
+function SceneFallback({
+  scene,
+  labels,
+}: {
+  scene: PreparedScene;
+  labels: SceneLabel[];
+}) {
+  const dots = paintScene(scene, FALLBACK_WIDTH, FALLBACK_HEIGHT);
+  const fit = fitScene(scene, FALLBACK_WIDTH, FALLBACK_HEIGHT);
+  return (
+    <div className="ready-scene-fallback">
+      <div className="ready-scene-fallback-frame">
+        <svg viewBox={`0 0 ${FALLBACK_WIDTH} ${FALLBACK_HEIGHT}`} aria-hidden="true">
+          {dots.map((dot, index) => (
+            <circle
+              key={index}
+              cx={dot.x}
+              cy={dot.y}
+              r={dot.r}
+              fill={`rgb(${dot.rgb[0]}, ${dot.rgb[1]}, ${dot.rgb[2]})`}
+              opacity={dot.a}
+            />
+          ))}
+        </svg>
+        {labels.map((item) => (
+          <span
+            key={item.text}
+            className={`ready-scene-label is-${item.tone ?? 'ink'}${item.align === 'center' ? ' is-center' : ''}${item.align === 'start' ? ' is-start' : ''}`}
+            style={{
+              left: `${((fit.ox + item.x * scene.w * fit.scale) / FALLBACK_WIDTH) * 100}%`,
+              top: `${((fit.oy + item.y * scene.h * fit.scale) / FALLBACK_HEIGHT) * 100}%`,
+            }}
+          >
+            {item.text}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const state = useRef({ from, to, mix });
@@ -101,6 +145,8 @@ export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
     toOrder: number[];
   } | null>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
+  const [painted, setPainted] = useState(false);
+  const paintedRef = useRef(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -258,6 +304,10 @@ export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
           Boolean(current.to && sameUnits(current.from, current.to)),
         );
       }
+      if (!paintedRef.current) {
+        paintedRef.current = true;
+        setPainted(true);
+      }
       frame = requestAnimationFrame(paint);
     };
 
@@ -270,11 +320,13 @@ export function DotField({ from, to, mix, label, labels = [] }: FieldProps) {
 
   const showLabels = mix < 0.12 && from && box.width > 0;
   const fit = showLabels && from ? fitScene(from, box.width, box.height) : null;
+  const showFallback = Boolean(from) && !painted;
 
   return (
     <div className="ready-scene-stage">
-      <canvas ref={canvasRef} className="ready-scene-canvas" role="img" aria-label={label} />
-      {showLabels && fit && from
+      {showFallback && from ? <SceneFallback scene={from} labels={mix < 0.12 ? labels : []} /> : null}
+      <canvas ref={canvasRef} className={`ready-scene-canvas${showFallback ? ' is-waiting' : ''}`} role="img" aria-label={label} />
+      {showLabels && fit && from && painted
         ? labels.map((item) => (
             <span
               key={item.text}
@@ -302,6 +354,7 @@ export function StaticScene({
   labels?: SceneLabel[];
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [painted, setPainted] = useState(false);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
@@ -324,6 +377,7 @@ export function StaticScene({
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+      setPainted((current) => current || true);
     };
     draw();
     const observer = new ResizeObserver(draw);
@@ -344,8 +398,9 @@ export function StaticScene({
   const fit = box.width > 0 ? fitScene(scene, box.width, box.height) : null;
   return (
     <div className="ready-scene-stage">
-      <canvas ref={ref} className="ready-scene-canvas" role="img" aria-label={label} />
-      {fit
+      {!painted ? <SceneFallback scene={scene} labels={labels} /> : null}
+      <canvas ref={ref} className={`ready-scene-canvas${painted ? '' : ' is-waiting'}`} role="img" aria-label={label} />
+      {fit && painted
         ? labels.map((item) => (
             <span
               key={item.text}

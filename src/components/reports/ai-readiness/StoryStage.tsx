@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import script from '@/data/reports/ai-readiness-script.json';
 import { DotField, StaticScene, type SceneLabel } from './DotField';
-import { loadScene, sceneLabel, SCENE_IDS, type PreparedScene } from './sceneKit';
+import { loadScene, openingSceneNow, sceneLabel, SCENE_IDS, type PreparedScene } from './sceneKit';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 type ScriptLabel = {
@@ -148,30 +148,21 @@ function layoutLabels(beat: Beat, scene: PreparedScene | null): LabelLayout {
   }
 
   if (beat.id.startsWith('10-')) {
-    const rows = drawn.filter((label) => label.id !== 'afwc');
     const labelX = 0.64;
-    const overlay: SceneLabel[] = rows.map((label) => {
-      const bounds = groupBounds(scene, PEER_GROUPS[label.id] ?? []);
-      return {
-        text: label.text,
-        x: labelX,
-        y: bounds ? (bounds.minY + bounds.maxY) / 2 : label.y,
-        tone: toneOf(label.color),
-        align: 'start' as const,
-      };
-    });
-    const afwc = drawn.find((label) => label.id === 'afwc');
-    if (afwc) {
-      const bounds = groupBounds(scene, PEER_GROUPS.afwc);
-      overlay.push({
-        text: afwc.text,
-        x: bounds ? (bounds.minX + bounds.maxX) / 2 : afwc.x,
-        y: bounds ? bounds.maxY + 0.05 : afwc.y,
-        tone: toneOf(afwc.color),
-        align: 'center',
-      });
-    }
-    return { above, below, overlay };
+    return {
+      above,
+      below,
+      overlay: drawn.map((label) => {
+        const bounds = groupBounds(scene, PEER_GROUPS[label.id] ?? []);
+        return {
+          text: label.text,
+          x: labelX,
+          y: bounds ? (bounds.minY + bounds.maxY) / 2 : label.y,
+          tone: toneOf(label.color),
+          align: 'start' as const,
+        };
+      }),
+    };
   }
 
   if (beat.id.startsWith('11-')) {
@@ -249,7 +240,10 @@ function SceneFrame({
 }
 
 function useScenes(ids: string[]) {
-  const [scenes, setScenes] = useState<Record<string, PreparedScene>>({});
+  const [scenes, setScenes] = useState<Record<string, PreparedScene>>(() => {
+    const opening = openingSceneNow();
+    return { [opening.id]: opening };
+  });
   useEffect(() => {
     let live = true;
     ids.forEach((id) => {
