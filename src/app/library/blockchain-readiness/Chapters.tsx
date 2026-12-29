@@ -269,6 +269,16 @@ export function UseCasesChapter() {
 export function ActionsChapter() {
   return (
     <>
+      <ol className={s.phaseOverview} aria-label="Three phases of immediate government action">
+        {r.immediateActions.phases.map((phase) => (
+          <li key={phase.numeral}>
+            <span>Phase {phase.numeral}</span>
+            <strong>{phase.title}</strong>
+            <p>{phase.actions.map((action) => action.num).join(' · ')}</p>
+          </li>
+        ))}
+      </ol>
+
       <ol className={s.phaseFlow}>
         {r.immediateActions.phases.map((phase) => (
           <li key={phase.numeral}>

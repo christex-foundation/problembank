@@ -4,9 +4,9 @@ import { SiteNav } from '@/components/SiteNav';
 import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
-import { ReportIndex, PilotChecklist } from './Controls';
-import { ProgressCompare, Roadmap } from './Explorers';
-import { GapsChapter, HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter, UseCasesChapter } from './Chapters';
+import { ReportIndex } from './Controls';
+import { ProgressCompare } from './Explorers';
+import { ActionsChapter, GapsChapter, HistoryChapter, InstitutionsChapter, LegalChapter, PartnersChapter, UseCasesChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt } from './Figures';
 import { Story } from './Story';
@@ -249,14 +249,7 @@ export default function BlockchainReadinessPage() {
             title="Immediate government actions"
             intro={r.immediateActions.intro}
           >
-            <Roadmap />
-            <PilotChecklist />
-            <div className={s.summaryPrincipleWrap}>
-              <span className={s.calloutLabel}>Summary principle</span>
-              <blockquote className={`${s.summaryPrinciple} font-serif`}>
-                {r.immediateActions.summaryPrinciple}
-              </blockquote>
-            </div>
+            <ActionsChapter />
           </BriefSection>
 
           {/* ─── Sections 11 & 12 · References, Glossary & Colophon (PDF p. 16–17) ─── */}
