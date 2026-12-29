@@ -5,7 +5,8 @@ import { Footer } from '@/components/Footer';
 import { buildPageMetadata, REPORT_OG_IMAGES } from '@/lib/metadata';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
 import { ReportIndex, GapExplorer, PilotChecklist } from './Controls';
-import { Institutions, Legislation, ProgressCompare, Roadmap } from './Explorers';
+import { Institutions, ProgressCompare, Roadmap } from './Explorers';
+import { LegalChapter } from './Chapters';
 import { LuMessageSquare, LuWifiOff, LuZapOff, LuSmartphone } from 'react-icons/lu';
 import { CoverArt, UseCaseArt } from './Figures';
 import { Story } from './Story';
@@ -194,20 +195,7 @@ export default function BlockchainReadinessPage() {
             title="Legal and regulatory readiness"
             intro={r.legalRegulatory.intro}
           >
-            <Legislation />
-
-            <div className={s.legalNotes}>
-              <details className={s.more}>
-                <summary>Regional and continental obligations</summary>
-                {r.legalRegulatory.regionalObligations.map(item => (
-                  <p key={item.name}><strong>{item.name}</strong> — {item.detail}</p>
-                ))}
-              </details>
-              <details className={s.more}>
-                <summary>Where the law remains unclear</summary>
-                <p>{r.legalRegulatory.keyObservation}</p>
-              </details>
-            </div>
+            <LegalChapter />
           </BriefSection>
 
           {/* ─── Section 05 · Current Readiness: Institutions & Delivery (PDF p. 9) ─── */}

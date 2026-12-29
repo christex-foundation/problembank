@@ -36,3 +36,20 @@ export function UseCaseArt({ id }: { id: string }) {
     </svg>
   );
 }
+
+const historyScenes = {
+  hackathons: <><circle cx="78" cy="58" r="16"/><circle cx="130" cy="50" r="18"/><circle cx="182" cy="58" r="16"/><path d="M52 108a26 22 0 0 1 52 0M104 108a28 24 0 0 1 52 0M156 108a26 22 0 0 1 52 0"/></>,
+  priority: <><path d="M78 108V48l52-24 52 24v60"/><path d="M118 108V78h24v30"/><path d="M130 24v18"/></>,
+  competition: <><path d="M86 108h88M104 108V78h52v30"/><path d="M118 78V58h24v20"/><path d="M130 58V36l28 10-28 10"/></>,
+  sez: <><rect x="62" y="58" width="40" height="50"/><rect x="110" y="38" width="40" height="70"/><rect x="158" y="50" width="40" height="58"/><path d="M54 108h152"/></>,
+  mou: <><rect x="58" y="36" width="70" height="72" rx="4"/><rect x="132" y="48" width="70" height="72" rx="4"/><path d="M74 58h38M74 74h30M148 70h38M148 86h28"/></>,
+};
+
+export function HistoryArt({ scene }: { scene: keyof typeof historyScenes }) {
+  return (
+    <svg className={s.scene} viewBox="0 0 260 136" aria-hidden="true" fill="none"
+      stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+      {historyScenes[scene]}
+    </svg>
+  );
+}

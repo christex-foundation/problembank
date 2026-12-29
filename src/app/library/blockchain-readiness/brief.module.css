@@ -1034,13 +1034,467 @@
 .colophonLinks { margin-top: auto; display: grid; gap: 8px; font-size: 0.96rem; }
 .colophonLinks a { text-decoration: underline; width: fit-content; }
 
+/* ─── Redesigned chapters after the national-strategy callout ─── */
+
+.yearChart {
+  margin: 8px 0 36px;
+}
+
+.yearChart figcaption,
+.investChart figcaption {
+  margin-bottom: 18px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.yearChart ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  list-style: none;
+}
+
+.yearChart li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.yearStack {
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  min-height: 132px;
+  width: 100%;
+}
+
+.yearStack i {
+  display: block;
+  height: clamp(22px, 3.4vw, 36px);
+  background: var(--ink);
+}
+
+.yearChart li:nth-child(4) .yearStack i {
+  background: var(--red);
+}
+
+.yearChart strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.yearCount {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.lawList {
+  list-style: none;
+  display: grid;
+  gap: 28px;
+}
+
+.lawList li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px 24px;
+}
+
+.lawYear {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--red-ink);
+}
+
+.lawList h3 {
+  font-size: clamp(1.15rem, 1.7vw, 1.38rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.lawList p {
+  margin-top: 6px;
+  max-width: 66ch;
+  color: var(--ink-soft);
+}
+
+.lawBody {
+  color: var(--muted) !important;
+  font-size: 0.94rem;
+}
+
+.regionFlow {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin-top: 8px;
+}
+
+.regionFlow span,
+.govStack span,
+.historyFlow span,
+.pilotGridStatic span,
+.actionNum {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--red-ink);
+}
+
+.regionFlow h3,
+.techPartners h3,
+.govStack h4 {
+  margin: 8px 0 6px;
+  font-size: 1.08rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.regionFlow p,
+.techPartners p,
+.govStack p {
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.instGrid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 24px;
+}
+
+.instGrid li {
+  min-width: 0;
+}
+
+.instGrid svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.4;
+  color: var(--red-ink);
+}
+
+.instGrid h3 {
+  margin: 4px 0 8px;
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.instGrid p:last-child {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.investChart ul,
+.techPartners,
+.historyFlow,
+.historyStory,
+.gapMap,
+.pilotGridStatic,
+.phaseFlow,
+.govStack {
+  list-style: none;
+}
+
+.investChart li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
+  gap: 8px 18px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.investMeta {
+  display: grid;
+  gap: 2px;
+}
+
+.investMeta span,
+.techPartners span {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.investTrack {
+  height: 14px;
+  background: var(--sand);
+}
+
+.investTrack span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.investChart li[data-scope='regional'] .investTrack span {
+  background: var(--partial);
+}
+
+.investChart li[data-scope='regional'] .investValue {
+  color: #6b490c;
+}
+
+.investValue {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.investChart li > p:last-child {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.techPartners {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.historyFlow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.historyFlow p {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.historyStory {
+  display: grid;
+  gap: 40px;
+}
+
+.historyStory li,
+.useStories article {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.historyStory li:nth-child(even) .scene,
+.useStories article:nth-child(even) .scene {
+  order: 2;
+}
+
+.historyStory h3,
+.useStories h3 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.historyStory p {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+
+.gapTally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.gapTally strong {
+  display: block;
+  font-size: clamp(3.4rem, 7vw, 5.6rem);
+  font-weight: 450;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.gapTally figure:first-child strong { color: var(--red-ink); }
+.gapTally figure:last-child strong { color: #6b490c; }
+
+.gapTally figcaption {
+  margin-top: 8px;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.gapMap {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.gapMap li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 8px;
+  text-align: center;
+  background: var(--sand);
+}
+
+.gapMap li[data-status='MISSING'] { background: #f3d2cc; }
+.gapMap li[data-status='PARTIAL'] { background: var(--partial-bg); }
+
+.gapMap span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.gapMap em {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.gapGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 32px;
+}
+
+.gapKicker {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--red-ink);
+}
+
+.gapGrid article[data-status='PARTIAL'] .gapKicker {
+  color: #6b490c;
+}
+
+.gapGrid h3 {
+  margin: 6px 0 8px;
+  font-size: 1.18rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.gapGrid p:last-child {
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.useStories {
+  display: grid;
+  gap: 48px;
+}
+
+.useStories .scene {
+  height: 180px;
+}
+
+.useStories .useCaseBlock {
+  margin-top: 16px;
+}
+
+.phaseFlow {
+  display: grid;
+  gap: 40px;
+}
+
+.phaseFlow > li > span {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--red-ink);
+}
+
+.phaseFlow > li > h3 {
+  margin: 6px 0 18px;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.phaseFlow ol {
+  list-style: none;
+  display: grid;
+  gap: 22px;
+}
+
+.phaseFlow h4 {
+  margin: 4px 0 8px;
+  font-size: 1.16rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.phaseFlow ol p:last-child {
+  max-width: 68ch;
+  color: var(--ink-soft);
+}
+
+.govStack {
+  display: grid;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.govStack li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pilotGridStatic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin-top: 22px;
+}
+
+.pilotGridStatic li {
+  font-size: 1.02rem;
+  line-height: 1.4;
+}
+
+.archiveBlock {
+  padding-top: clamp(40px, 5vw, 64px);
+}
+
+.archiveBlock h2 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+
+.archiveBlock .refGroups,
+.archiveBlock .glossaryList {
+  margin-top: 28px;
+}
+
+.refGroup a,
+.colophonLinks a {
+  color: var(--red-ink);
+  text-decoration: none;
+}
+
 /* ─── Capability-Gated Desktop Hover States (No Sticky Mobile Hover) ─── */
 
 @media (hover: hover) and (pointer: fine) {
   .indexNav a:hover,
   .refGroup a:hover,
   .colophonLinks a:hover {
-    text-decoration: underline;
+    color: var(--ink);
   }
 
   .indexNav a:hover {
@@ -1086,8 +1540,29 @@
 
   .pilotGrid,
   .refGroups,
-  .colophon {
+  .colophon,
+  .regionFlow,
+  .instGrid,
+  .techPartners,
+  .historyFlow,
+  .pilotGridStatic {
     grid-template-columns: 1fr;
+  }
+
+  .investChart li,
+  .historyStory li,
+  .useStories article,
+  .lawList li {
+    grid-template-columns: 1fr;
+  }
+
+  .historyStory li:nth-child(even) .scene,
+  .useStories article:nth-child(even) .scene {
+    order: 0;
+  }
+
+  .gapMap {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1098,9 +1573,19 @@
   .cover h1 { font-size: clamp(2.4rem, 11vw, 4rem); }
   .tools { gap: 16px; font-size: .95rem; }
 
-  .useCaseGrid {
+  .useCaseGrid,
+  .gapGrid,
+  .gapTally {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+
+  .yearChart ol {
+    gap: 4px;
+  }
+
+  .yearCount {
+    display: none;
   }
 
   .useCaseCard {
