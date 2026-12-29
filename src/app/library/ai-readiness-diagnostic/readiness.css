@@ -12,7 +12,6 @@
   color: var(--foreground);
   font-family: var(--sans);
   line-height: 1.5;
-  overflow-x: clip;
 }
 
 .ready-report > header {
@@ -334,7 +333,7 @@
 
 .ready-pic {
   position: sticky;
-  top: 112px;
+  top: 124px;
   display: flex;
   flex-direction: column;
   width: min(100%, 78vh, 640px);
@@ -393,6 +392,54 @@
 
 .ready-pic-label {
   margin-top: 10px;
+}
+
+.ready-onpic {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.ready-onpic li {
+  display: grid;
+  gap: 2px;
+}
+
+.ready-onpic span {
+  color: var(--muted);
+}
+
+.ready-onpic strong {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.ready-cues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0 0 10px;
+}
+
+.ready-cues button {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ready-cues button.is-on,
+.ready-cues button:hover,
+.ready-cues button:focus-visible {
+  color: var(--accent);
 }
 
 .ready-tabs {
@@ -504,6 +551,7 @@
   max-width: var(--column);
   position: relative;
   z-index: 1;
+  padding-bottom: 42vh;
 }
 
 .ready-beat {
@@ -682,7 +730,7 @@
 
 .ready-crowd {
   width: 100%;
-  height: min(42vh, 360px);
+  height: min(68vh, 620px);
   margin: 28px 0;
 }
 
@@ -755,15 +803,15 @@
   .ready-scroll .ready-pic canvas,
   .ready-find-flip.ready-scroll .ready-pic canvas {
     flex: 0 0 auto;
-    width: min(100%, 34vh, 280px);
-    height: min(34vh, 280px);
+    width: min(100%, 42vh, 340px);
+    height: min(42vh, 340px);
     margin-inline: auto;
   }
 
   .ready-scroll .ready-pic-frame,
   .ready-find-flip.ready-scroll .ready-pic-frame {
     flex: 0 0 auto;
-    width: min(100%, 34vh, 280px);
+    width: min(100%, 42vh, 340px);
     margin-inline: auto;
   }
 
@@ -824,13 +872,13 @@
 
   .ready-scroll .ready-pic canvas,
   .ready-find-flip.ready-scroll .ready-pic canvas {
-    width: min(100%, 28vh, 220px);
-    height: min(28vh, 220px);
+    width: min(100%, 38vh, 300px);
+    height: min(38vh, 300px);
   }
 
   .ready-scroll .ready-pic-frame,
   .ready-find-flip.ready-scroll .ready-pic-frame {
-    width: min(100%, 28vh, 220px);
+    width: min(100%, 38vh, 300px);
   }
 
   .ready-pic-chart .ready-pic-frame,
@@ -888,6 +936,10 @@
     min-height: 0;
     opacity: 1;
     scroll-margin-top: 140px;
+  }
+
+  .ready-beats {
+    padding-bottom: 0;
   }
 
   .ready-pic,

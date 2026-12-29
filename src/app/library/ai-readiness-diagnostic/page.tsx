@@ -62,7 +62,7 @@ export default function AiReadinessReportPage() {
 
           <section className="ready-close" id="method">
             <p className="ready-num">Close</p>
-            <h2>Desk research, then consultation</h2>
+            <h2>The same country, still waiting on use</h2>
             <p>{report.method.evidence}</p>
             <p>{report.method.workshop}</p>
             <p>

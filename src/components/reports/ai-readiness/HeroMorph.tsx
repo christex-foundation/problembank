@@ -1,16 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { aiReadinessReport } from '@/data/reports/ai-readiness-diagnostic';
+import { mapScene, peopleFieldArt, usageCrowd } from './lineart';
 import {
+  alignDots,
   clamp,
   drawDots,
   ease,
-  fitDots,
   lerp,
-  mapDots,
-  peopleField,
   stakeholderLabels,
-  usagePosts,
   type Dot,
 } from './stipple';
 import { StippleCanvas } from './StippleCanvas';
@@ -20,19 +19,20 @@ const LEAD =
   '4G coverage reaches approximately 82 percent of Sierra Leone’s population. Only 25 percent use the internet.';
 
 function mix(from: Dot[], to: Dot[], t: number): Dot[] {
-  const count = Math.max(from.length, to.length);
   const eased = ease(t);
   const out: Dot[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const a = from[i % from.length];
-    const b = to[i % to.length];
-    const stagger = clamp((eased - (i % 17) * 0.012) / 0.8);
+  for (const dot of from) {
     out.push({
-      x: lerp(a.x, b.x, stagger),
-      y: lerp(a.y, b.y, stagger),
-      r: lerp(a.r, b.r, stagger),
-      color: stagger > 0.55 ? b.color : a.color,
-      a: lerp(a.a, b.a, stagger),
+      ...dot,
+      y: dot.y - eased * 10,
+      a: dot.a * (1 - eased),
+    });
+  }
+  for (const dot of to) {
+    out.push({
+      ...dot,
+      y: dot.y + (1 - eased) * 12,
+      a: dot.a * eased,
     });
   }
   return out;
@@ -43,25 +43,26 @@ function MapLabels({ width, height }: { width: number; height: number }) {
   if (width < 520) {
     return (
       <ul className="ready-map-legend">
-        {stakeholderLabels(width, height).map((label) => (
-          <li key={label.id} style={{ color: label.color }}>
-            {label.short}
-          </li>
+        {aiReadinessReport.stakeholders.map((group) => (
+          <li key={group.id}>{group.label}</li>
         ))}
       </ul>
     );
   }
   return (
     <ul className="ready-map-labels">
-      {stakeholderLabels(width, height).map((label) => (
-        <li
-          key={label.id}
-          style={{ left: label.x, top: label.y, color: label.color }}
-        >
-          <strong>{label.label}</strong>
-          <span>82% covered · 25% use</span>
-        </li>
-      ))}
+      {stakeholderLabels(width, height).map((label) => {
+        const group = aiReadinessReport.stakeholders.find((item) => item.id === label.id);
+        return (
+          <li
+            key={label.id}
+            style={{ left: label.x, top: label.y, color: label.color }}
+          >
+            <strong>{label.label}</strong>
+            {group ? <span>{group.named}</span> : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -73,18 +74,19 @@ export function HeroMorph() {
   const wrapRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
   const [progress, setProgress] = useState(0);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const staticMode = !mounted || reduced || mobile;
 
   const phase = useMemo(() => {
-    if (progress < 0.16) return 'lead';
-    if (progress < 0.36) return 'field';
-    if (progress < 0.78) return 'map';
-    return 'scatter';
+    if (progress < 0.1) return 'lead';
+    if (progress < 0.28) return 'field';
+    if (progress < 0.7) return 'map';
+    return 'crowd';
   }, [progress]);
-  const leadOpacity = progress < 0.2 ? 1 : progress > 0.34 ? 0 : 1 - (progress - 0.2) / 0.14;
-  const mapOpacity = progress < 0.5 ? 0 : progress < 0.58 ? (progress - 0.5) / 0.08 : progress < 0.74 ? 1 : Math.max(0, 1 - (progress - 0.74) / 0.08);
+  const leadOpacity = progress < 0.08 ? 1 : progress > 0.22 ? 0 : 1 - (progress - 0.08) / 0.14;
+  const mapOpacity = progress < 0.4 ? 0 : progress < 0.5 ? (progress - 0.4) / 0.1 : progress < 0.68 ? 1 : Math.max(0, 1 - (progress - 0.68) / 0.1);
 
   useEffect(() => {
     if (staticMode) return;
@@ -95,6 +97,7 @@ export function HeroMorph() {
       const rect = wrap.getBoundingClientRect();
       const total = wrap.offsetHeight - window.innerHeight;
       const next = total <= 0 ? 0 : clamp(-rect.top / total);
+      progressRef.current = next;
       setProgress(next);
       const pin = pinRef.current;
       if (pin) setSize({ width: pin.clientWidth, height: pin.clientHeight });
@@ -125,7 +128,9 @@ export function HeroMorph() {
     let cacheKey = '';
     let field: Dot[] = [];
     let map: Dot[] = [];
-    let chart: Dot[] = [];
+    let crowd: Dot[] = [];
+    let fieldToMap: Dot[] = [];
+    let mapToCrowd: Dot[] = [];
 
     const paint = () => {
       if (!running) return;
@@ -142,36 +147,48 @@ export function HeroMorph() {
 
       const nextKey = `${width}x${height}`;
       if (nextKey !== cacheKey) {
-        field = peopleField(width, height, 2200);
-        map = fitDots(field, mapDots(width, height, 4200));
-        chart = fitDots(map, usagePosts(width, height));
+        field = peopleFieldArt(width, height, 64);
+        map = mapScene(width, height);
+        crowd = usageCrowd(width, height, 2);
+        fieldToMap = alignDots(field, map);
+        mapToCrowd = alignDots(map, crowd);
         cacheKey = nextKey;
       }
+      const p = progressRef.current;
       let dots = field;
-      if (progress < 0.16) {
-        dots = field.map((dot) => ({ ...dot, a: dot.a * 0.5 }));
-      } else if (progress < 0.36) {
-        const t = (progress - 0.16) / 0.2;
-        dots = field.map((dot) => ({ ...dot, a: lerp(0.5, dot.a, ease(t)) }));
-      } else if (progress < 0.58) {
-        dots = mix(field, map, (progress - 0.36) / 0.22);
-      } else if (progress < 0.74) {
+      if (p < 0.04) {
+        dots = field.map((dot) => ({ ...dot, a: dot.a * lerp(0.42, 0.7, p / 0.04) }));
+      } else if (p < 0.16) {
+        const t = (p - 0.04) / 0.12;
+        dots = field.map((dot) => ({ ...dot, a: lerp(0.7, dot.a, ease(t)) }));
+      } else if (p < 0.42) {
+        dots = mix(fieldToMap, map, (p - 0.16) / 0.26);
+      } else if (p < 0.62) {
         dots = map;
-      } else if (progress < 0.92) {
-        dots = mix(map, chart, (progress - 0.74) / 0.18);
+      } else if (p < 0.86) {
+        dots = mix(mapToCrowd, crowd, (p - 0.62) / 0.24);
       } else {
-        dots = chart;
+        dots = crowd;
       }
       drawDots(ctx, dots);
-      frame = requestAnimationFrame(paint);
     };
 
-    frame = requestAnimationFrame(paint);
+    let lastProgress = -1;
+    const tick = () => {
+      if (!running) return;
+      if (Math.abs(progressRef.current - lastProgress) > 0.001 || cacheKey === '') {
+        lastProgress = progressRef.current;
+        paint();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
     return () => {
       running = false;
       cancelAnimationFrame(frame);
     };
-  }, [progress, staticMode]);
+  }, [staticMode]);
 
   if (staticMode) {
     return (
@@ -185,26 +202,25 @@ export function HeroMorph() {
         </p>
         <div className="ready-hero-static-map" data-hero-state="field">
           <StippleCanvas
-            dots={(width, height) => peopleField(width, height, 1400)}
-            label="Stippled field of figures standing for the national coverage and use gap."
+            dots={(width, height) => peopleFieldArt(width, height, 64)}
+            label="A stippled crowd standing for the national coverage and use gap."
           />
         </div>
         <div className="ready-hero-static-map" data-hero-state="map">
           <StippleCanvas
-            dots={(width, height) => mapDots(width, height, 2800)}
-            label="Stippled map of Sierra Leone with stakeholder groups named in the diagnostic. District rates are not shown."
+            dots={(width, height) => mapScene(width, height)}
+            label="Stippled map of Sierra Leone with stakeholder groups gathered around it. District rates are not shown."
           />
           <StaticMapLabels />
         </div>
         <p className="ready-map-caption">
-          Colours mark the stakeholder groups named in the diagnostic. They are a visual grouping, not district rates. The 82 percent coverage and 25 percent use gap is the same national finding across every group.
+          Groups gather around the country. They are not placed in districts. The coverage and use gap is national.
         </p>
         <div className="ready-hero-static-map ready-hero-static-chart" data-hero-state="chart">
           <StippleCanvas
-            dots={(width, height) => usagePosts(width, height, 3)}
-            label="Stippled chart of 82 percent 4G coverage, 36 percent electricity access, 25 percent internet use, and Figure 5.1 peer internet-use rates."
+            dots={(width, height) => usageCrowd(width, height, 2)}
+            label="A hundred dotted people under a mast. Signal reaches 82, electricity reaches 36 homes, and 25 hold a lit phone."
           />
-          <ChartLegend />
         </div>
       </section>
     );
@@ -226,36 +242,11 @@ export function HeroMorph() {
         <div className={`ready-hero-mapnote ${phase === 'map' ? 'is-on' : ''}`} style={{ opacity: mapOpacity }}>
           <MapLabels width={size.width} height={size.height} />
           <p className="ready-map-caption">
-            Colours mark the stakeholder groups named in the diagnostic. They are a visual grouping, not district rates. The 82 percent coverage and 25 percent use gap is the same national finding across every group.
+            Groups gather around the country. They are not placed in districts. The coverage and use gap is national.
           </p>
-        </div>
-        <div
-          className={`ready-hero-chartnote${progress > 0.86 ? ' is-on' : ''}`}
-          style={{ opacity: progress < 0.86 ? 0 : Math.min(1, (progress - 0.86) / 0.08) }}
-        >
-          <ChartLegend />
         </div>
       </div>
     </section>
-  );
-}
-
-function ChartLegend() {
-  return (
-    <div className="ready-hero-chart-legend">
-      <div className="ready-chart-legend ready-chart-legend-top">
-        <span>82% coverage</span>
-        <span>36% electricity</span>
-        <span className="is-on">25% use</span>
-      </div>
-      <div className="ready-chart-legend ready-chart-legend-peers is-on">
-        <span>Sierra Leone 25.1</span>
-        <span>Benin 34.0</span>
-        <span>Ghana 72.2</span>
-        <span>AFWC 41.4</span>
-        <span>HIC 91.7</span>
-      </div>
-    </div>
   );
 }
 

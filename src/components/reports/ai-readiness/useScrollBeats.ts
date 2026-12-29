@@ -35,6 +35,7 @@ function jumpOffset(section: Element | null) {
 export function useScrollBeats(count: number, reduced: boolean) {
   const beatRefs = useRef<Array<HTMLElement | null>>([]);
   const [active, setActive] = useState(0);
+  const [progress, setProgress] = useState(0);
   const lockUntil = useRef(0);
 
   const setBeatRef = useCallback((index: number, node: HTMLElement | null) => {
@@ -55,6 +56,16 @@ export function useScrollBeats(count: number, reduced: boolean) {
         if (node.getBoundingClientRect().top <= line) best = i;
       }
       setActive((prev) => (prev === best ? prev : best));
+      const current = beatRefs.current[best];
+      const next = beatRefs.current[Math.min(count - 1, best + 1)];
+      if (current && next && next !== current) {
+        const start = current.getBoundingClientRect().top;
+        const end = next.getBoundingClientRect().top;
+        const span = Math.max(1, end - start);
+        setProgress(Math.min(1, Math.max(0, (line - start) / span)));
+      } else {
+        setProgress(0);
+      }
     };
 
     sync();
@@ -80,5 +91,5 @@ export function useScrollBeats(count: number, reduced: boolean) {
     [count, reduced],
   );
 
-  return { active, setBeatRef, jumpTo };
+  return { active, progress, setBeatRef, jumpTo };
 }

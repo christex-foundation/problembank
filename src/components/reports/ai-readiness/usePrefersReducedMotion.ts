@@ -2,12 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-function readMatch(query: string) {
-  return typeof window !== 'undefined' && window.matchMedia(query).matches;
-}
-
 export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(() => readMatch('(prefers-reduced-motion: reduce)'));
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,7 +17,7 @@ export function usePrefersReducedMotion() {
 }
 
 export function useIsMobile(query = '(max-width: 760px)') {
-  const [mobile, setMobile] = useState(() => readMatch(query));
+  const [mobile, setMobile] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia(query);

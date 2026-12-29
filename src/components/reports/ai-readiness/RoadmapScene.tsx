@@ -1,12 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { aiReadinessReport, type HorizonId } from '@/data/reports/ai-readiness-diagnostic';
+import { type HorizonId } from '@/data/reports/ai-readiness-diagnostic';
+import { roadmapPlace } from './lineart';
 import { MorphCanvas } from './MorphCanvas';
 import { StippleCanvas } from './StippleCanvas';
-import { roadmapScene } from './stipple';
-
-const OBJECTIVES = [1, 2, 3, 4] as const;
 
 export function RoadmapScene({
   horizon = 'short',
@@ -15,21 +13,9 @@ export function RoadmapScene({
   horizon?: HorizonId;
   morph?: boolean;
 }) {
-  const counts = useMemo(
-    () =>
-      OBJECTIVES.map((objective) => {
-        const rows = aiReadinessReport.recommendations.filter((item) => item.objective === objective);
-        return {
-          short: rows.filter((item) => item.horizon === 'short').length,
-          medium: rows.filter((item) => item.horizon === 'medium').length,
-          long: rows.filter((item) => item.horizon === 'long').length,
-        };
-      }),
-    [],
-  );
   const dots = useMemo(
-    () => (width: number, height: number) => roadmapScene(width, height, counts, horizon),
-    [counts, horizon],
+    () => (width: number, height: number) => roadmapPlace(width, height, horizon),
+    [horizon],
   );
   return (
     <>
@@ -37,26 +23,17 @@ export function RoadmapScene({
         <MorphCanvas
           dots={dots}
           sceneKey={horizon}
-          label={`Stippled roadmap matrix highlighting ${horizon}-term actions across the four objectives.`}
+          label={`The same stippled place growing through ${horizon}-term work.`}
         />
       ) : (
         <StippleCanvas
           dots={dots}
-          label={`Stippled roadmap matrix highlighting ${horizon}-term actions across the four objectives.`}
+          label={`The same stippled place growing through ${horizon}-term work.`}
         />
       )}
-      <div className="ready-roadmap-legend" aria-hidden="true">
-        <span className={horizon === 'short' ? 'is-on' : undefined}>Short</span>
-        <span className={horizon === 'medium' ? 'is-on' : undefined}>Medium</span>
-        <span className={horizon === 'long' ? 'is-on' : undefined}>Long</span>
-      </div>
-      <ol className="ready-roadmap-objectives">
-        <li>1 · Legal and institutional</li>
-        <li>2 · Data systems</li>
-        <li>3 · Infrastructure</li>
-        <li>4 · Skills and ecosystem</li>
-      </ol>
-      <p className="ready-pic-label">Action counts from Table A, sequenced from short to long term</p>
+      <p className="ready-pic-label">
+        {horizon === 'short' ? 'Quick wins' : horizon === 'medium' ? 'Medium-term capacity' : 'Long-term capacity'}
+      </p>
     </>
   );
 }

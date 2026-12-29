@@ -1,23 +1,26 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { clamp, drawDots, ease, fitDots, lerp, type Dot } from './stipple';
+import { alignDots, clamp, drawDots, ease, type Dot } from './stipple';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 function mix(from: Dot[], to: Dot[], t: number): Dot[] {
-  const count = Math.max(from.length, to.length, 1);
   const eased = ease(t);
   const out: Dot[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const a = from[i % Math.max(from.length, 1)] ?? to[0];
-    const b = to[i % Math.max(to.length, 1)] ?? from[0];
-    if (!a || !b) continue;
+  for (const [index, dot] of from.entries()) {
+    const stagger = clamp((eased - (index % 17) * 0.008) / 0.86);
     out.push({
-      x: lerp(a.x, b.x, eased),
-      y: lerp(a.y, b.y, eased),
-      r: lerp(a.r, b.r, eased),
-      color: eased > 0.55 ? b.color : a.color,
-      a: lerp(a.a, b.a, eased),
+      ...dot,
+      y: dot.y - stagger * 8,
+      a: dot.a * (1 - stagger),
+    });
+  }
+  for (const [index, dot] of to.entries()) {
+    const stagger = clamp((eased - (index % 17) * 0.008) / 0.86);
+    out.push({
+      ...dot,
+      y: dot.y + (1 - stagger) * 10,
+      a: dot.a * stagger,
     });
   }
   return out;
@@ -25,10 +28,14 @@ function mix(from: Dot[], to: Dot[], t: number): Dot[] {
 
 export function MorphCanvas({
   dots,
+  nextDots,
+  mixTo = 0,
   sceneKey,
   label,
 }: {
   dots: (width: number, height: number) => Dot[];
+  nextDots?: (width: number, height: number) => Dot[];
+  mixTo?: number;
   sceneKey: string | number;
   label: string;
 }) {
@@ -36,20 +43,24 @@ export function MorphCanvas({
   const reduced = usePrefersReducedMotion();
   const fromRef = useRef<Dot[]>([]);
   const toRef = useRef<Dot[]>([]);
-  const startRef = useRef(0);
-  const keyRef = useRef(sceneKey);
   const sizeRef = useRef({ width: 0, height: 0 });
+  const keyRef = useRef(sceneKey);
+  const mixRef = useRef(mixTo);
+  mixRef.current = mixTo;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let frame = 0;
+    let paintFrame = 0;
+    let watchFrame = 0;
     let running = true;
 
-    const paint = (now: number) => {
+    let lastMix = -1;
+    const paint = () => {
       if (!running) return;
+      paintFrame = 0;
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.max(1, Math.round(rect.width));
@@ -62,40 +73,45 @@ export function MorphCanvas({
       ctx.clearRect(0, 0, width, height);
 
       const sizeChanged = sizeRef.current.width !== width || sizeRef.current.height !== height;
-      if (sizeChanged || keyRef.current !== sceneKey || toRef.current.length === 0) {
-        const next = dots(width, height);
-        if (reduced || toRef.current.length === 0 || sizeChanged) {
-          fromRef.current = next;
-          toRef.current = next;
-          startRef.current = now;
-        } else {
-          fromRef.current = fitDots(fromRef.current.length ? fromRef.current : next, toRef.current);
-          toRef.current = fitDots(fromRef.current, next);
-          startRef.current = now;
-        }
+      if (sizeChanged || keyRef.current !== sceneKey || fromRef.current.length === 0) {
+        const nextFrom = dots(width, height);
+        const nextTo = nextDots ? nextDots(width, height) : nextFrom;
+        fromRef.current = alignDots(nextFrom, nextTo.length ? nextTo : nextFrom);
+        toRef.current = nextTo.length ? nextTo : nextFrom;
         keyRef.current = sceneKey;
         sizeRef.current = { width, height };
       }
 
-      const t = reduced ? 1 : clamp((now - startRef.current) / 420);
-      drawDots(ctx, t >= 1 ? toRef.current : mix(fromRef.current, toRef.current, t));
-      if (t < 1) frame = requestAnimationFrame(paint);
+      const t = reduced ? 0 : clamp(mixRef.current);
+      lastMix = t;
+      drawDots(ctx, t <= 0.001 ? fromRef.current : mix(fromRef.current, toRef.current, t));
     };
 
-    const kick = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(paint);
+    const schedule = () => {
+      if (!running || paintFrame) return;
+      paintFrame = requestAnimationFrame(paint);
     };
 
-    kick();
-    const observer = new ResizeObserver(kick);
+    const watchMix = () => {
+      if (!running) return;
+      if (Math.abs(mixRef.current - lastMix) > 0.002) schedule();
+      watchFrame = requestAnimationFrame(watchMix);
+    };
+
+    schedule();
+    watchFrame = requestAnimationFrame(watchMix);
+    const observer = new ResizeObserver(() => {
+      keyRef.current = '';
+      schedule();
+    });
     observer.observe(canvas);
     return () => {
       running = false;
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(paintFrame);
+      cancelAnimationFrame(watchFrame);
       observer.disconnect();
     };
-  }, [dots, reduced, sceneKey]);
+  }, [dots, nextDots, reduced, sceneKey]);
 
   return <canvas ref={canvasRef} role="img" aria-label={label} />;
 }
