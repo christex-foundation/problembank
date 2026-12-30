@@ -263,7 +263,7 @@ function renderLibraryCard() {
     { num: '01', sector: 'Infrastructure', title: 'Community Survey 2026', status: 'Published', tone: 'var(--infra)', upcoming: false },
     { num: '02', sector: 'Infrastructure', title: 'Sierra Leone ID4D Diagnostic', status: 'Published', tone: '#2F3A2C', upcoming: false },
     { num: '03', sector: 'Economy', title: 'Gig Economy Feasibility Report', status: 'Published', tone: 'var(--emerald)', upcoming: false },
-    { num: '04', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
+    { num: '04', sector: 'Infrastructure', title: 'AI Readiness Diagnostic', status: 'Published', tone: '#002040', upcoming: false },
     { num: '05', sector: 'Infrastructure', title: 'Blockchain Readiness & Policy Gap', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
     { num: '06', sector: 'Finance', title: 'State of the SL Fintech Ecosystem', status: 'Upcoming', tone: 'var(--muted)', upcoming: true },
   ];
@@ -291,11 +291,11 @@ function renderLibraryCard() {
 
           <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);padding-top:18px;gap:24px;">
             <div>
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">03</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--ink);">04</div>
               <div class="micro" style="color:var(--muted);margin-top:8px;">Entries Published</div>
             </div>
             <div style="border-left:1px solid var(--line);padding-left:24px;">
-              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">03</div>
+              <div class="num" style="font-size:44px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:var(--muted);">02</div>
               <div class="micro" style="color:var(--muted);margin-top:8px;">Upcoming Reports</div>
             </div>
           </div>
@@ -632,12 +632,56 @@ ${DOSSIER_FONT_CSS}
   `, dossierCss);
 }
 
+function renderAiReadinessCard() {
+  const stats = [
+    { key: 'Internet use', value: '25%', note: 'of the population, 2024' },
+    { key: '4G coverage', value: '82%', note: 'population coverage' },
+    { key: 'Electricity', value: '36%', note: 'population with access' },
+    { key: 'AI papers', value: '22', note: '2000–2024' },
+  ];
+
+  return wrapHtml(`
+    <div style="width:1200px;height:630px;background:#F4EDE0;color:#16130E;padding:48px 56px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img src="${MARK_URI}" width="32" height="32" alt="" />
+          <span class="eyebrow">Problem Bank</span>
+        </div>
+        <span style="color:#6E6A62;font-size:16px;">World Bank · MoCTI · 2026</span>
+      </div>
+      <div>
+        <p style="margin:0 0 16px;color:#6E6A62;font-size:18px;">Extended executive summary</p>
+        <h1 style="margin:0;font-size:52px;font-weight:300;letter-spacing:-0.03em;line-height:1.12;max-width:980px;font-family:Georgia,serif;">
+          AI adoption is limited in Sierra Leone, but interest is growing.
+        </h1>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+        ${stats
+          .map(
+            (s) => `
+            <div>
+              <div style="color:#6E6A62;font-size:15px;">${s.key}</div>
+              <div class="num" style="margin-top:8px;font-size:36px;font-weight:500;letter-spacing:-0.03em;line-height:1;color:#8E2F22;">${s.value}</div>
+              <div style="margin-top:6px;font-size:13px;color:#6E6A62;">${s.note}</div>
+            </div>`,
+          )
+          .join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;padding-top:8px;color:#6E6A62;">
+        <span>World Bank 2026 · Adopt / Adapt / Advance</span>
+        <span style="color:#16130E;">research.christex.foundation/library/ai-readiness-diagnostic</span>
+      </div>
+    </div>
+  `);
+}
+
 const CARDS = [
   { file: 'site.png', html: renderSiteCard() },
   { file: 'library.png', html: renderLibraryCard() },
   { file: 'gig-economy-feasibility.png', html: renderGigEconomyCard() },
   { file: 'community-needs-assessment.png', html: renderCommunitySurveyCard() },
   { file: 'digital-identity.png', html: renderDigitalIdentityCard() },
+  { file: 'ai-readiness-diagnostic.png', html: renderAiReadinessCard() },
   { file: 'suggest.png', html: renderSuggestCard() },
 ];
 

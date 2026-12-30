@@ -11,15 +11,6 @@ interface UpcomingReport {
 
 export const UPCOMING_REPORTS: UpcomingReport[] = [
   {
-    id: 'ai-readiness-diagnostic',
-    title: 'AI Readiness Diagnostic',
-    summary:
-      'Where Sierra Leone stands on AI adoption and what needs to change to put it to work.',
-    sector: 'Infrastructure',
-    urgency: 'critical',
-    source: 'World Bank',
-  },
-  {
     id: 'blockchain-readiness-policy-gap',
     title: 'Sierra Leone Blockchain Readiness and Policy Gap Assessment',
     summary:

@@ -59,6 +59,13 @@ export const REPORT_OG_IMAGES = {
     alt: 'Community Survey 2026 — 609 Freetown residents on living conditions and priorities',
     type: 'image/png',
   },
+  'ai-readiness-diagnostic': {
+    url: '/og/ai-readiness-diagnostic.png',
+    width: 1200,
+    height: 630,
+    alt: 'AI Readiness Diagnostic — AI adoption is limited in Sierra Leone, but interest is growing',
+    type: 'image/png',
+  },
 } as const satisfies Record<string, SocialImage>;
 
 interface BuildPageMetadataOptions {

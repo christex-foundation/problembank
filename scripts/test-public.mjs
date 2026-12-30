@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.TEST_URL || 'http://localhost:3000';
-const reports = ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility'];
+const reports = ['community-needs-assessment', 'digital-identity', 'gig-economy-feasibility', 'ai-readiness-diagnostic'];
 const publicRoutes = ['/', '/library', '/suggest', '/terms', ...reports.map((s) => `/library/${s}`)];
 const checkedOgImages = new Set();
 
@@ -123,7 +123,7 @@ for (const endpoint of [
     path: '/api/report-subscriptions',
     limit: 10,
     invalidBody: JSON.stringify({ email: 'invalid', reportId: 'missing' }),
-    validBody: JSON.stringify({ email: 'test@example.com', reportId: 'ai-readiness-diagnostic' }),
+    validBody: JSON.stringify({ email: 'test@example.com', reportId: 'missing-upcoming' }),
     testIp: `2001:db8:58:2::${runSeed.slice(-4)}`,
   },
 ]) {
@@ -215,13 +215,14 @@ try {
     assert.equal(a11y.h1Count, 1, `Single h1 present: ${path}`);
   }
   await page.goto(new URL('/library', base).href, { waitUntil: 'networkidle' });
+  assert.ok(await page.locator('a[href="/library/ai-readiness-diagnostic"]').count(), 'Published AI Readiness card is linked');
+  assert.equal(await page.getByRole('heading', { name: 'AI Readiness Diagnostic' }).evaluate((el) => Boolean(el.closest('a'))), true, 'Published AI Readiness title is a link');
   const shelf = page.locator('ul').filter({ has: page.locator('a[href="/library/gig-economy-feasibility"]') });
   const upcomingList = page.locator('ul[aria-label="Upcoming reports"]');
   assert.ok(await upcomingList.evaluate((upcoming, published) =>
     Boolean(published.compareDocumentPosition(upcoming) & Node.DOCUMENT_POSITION_FOLLOWING),
     await shelf.elementHandle()), 'Upcoming reports follow published reports');
   const upcomingTitles = [
-    'AI Readiness Diagnostic',
     'Sierra Leone Blockchain Readiness and Policy Gap Assessment',
     'State of the Sierra Leone Fintech Ecosystem Report',
   ];
@@ -230,6 +231,7 @@ try {
     assert.ok(await heading.isVisible(), `Upcoming report visible: ${title}`);
     assert.equal(await heading.evaluate((el) => Boolean(el.closest('a'))), false, `Upcoming title is not a link: ${title}`);
   }
+  assert.equal(await upcomingList.getByRole('heading', { name: 'AI Readiness Diagnostic' }).count(), 0, 'Published AI Readiness is not listed as upcoming');
   const notifyButtons = upcomingList.getByRole('button', { name: 'Notify me when published' });
   assert.equal(await notifyButtons.count(), upcomingTitles.length, 'Upcoming notification buttons match upcoming reports');
   for (const [index, title] of upcomingTitles.entries()) {
