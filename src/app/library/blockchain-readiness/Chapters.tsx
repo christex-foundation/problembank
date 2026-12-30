@@ -1,361 +1,76 @@
+import { Pin } from './Pin';
+import {
+  ActionsScene,
+  GapsScene,
+  HistoryScene,
+  InstitutionsScene,
+  LegalScene,
+  PartnersScene,
+  UseCasesScene,
+} from './Scenes';
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
-import { HistoryArt, UseCaseArt } from './Figures';
-import { Count, Reveal } from './Motion';
 import s from './brief.module.css';
-
-const laws = [...r.legalRegulatory.enactedLegislation].sort((a, b) => a.year.localeCompare(b.year));
-const chartYears = ['2012', '2013', '2016', '2019', '2020', '2021', '2022'] as const;
-
-function lawsForChartYear(year: string) {
-  return laws.filter((law) => {
-    if (law.year.includes('/')) return law.year.split('/')[0] === year;
-    return law.year === year;
-  });
-}
-
-const roleGroups = [
-  { job: 'Policy', acronyms: ['DSTI', 'MoCTI'] },
-  { job: 'Infrastructure', acronyms: ['NCRA', 'NatCA'] },
-  { job: 'Supervision', acronyms: ['BSL'] },
-  { job: 'Enforcement', acronyms: ['FIU', 'CIRT-SL'] },
-  { job: 'Pilot ownership', acronyms: ['NDDC', 'NDDA'] },
-] as const;
-
-const historyScenes = ['hackathons', 'priority', 'competition', 'sez', 'mou'] as const;
-
-function moneyAmount(investment: string) {
-  const match = investment.match(/[$€](\d+)/);
-  return match ? Number(match[1]) : null;
-}
-
-function firstLine(text: string) {
-  return text.split(/(?<=\.)\s/)[0];
-}
+import scenes from './scenes.module.css';
 
 export function LegalChapter() {
-  return (
-    <>
-      <Reveal>
-        <figure className={s.lawSpine}>
-          <figcaption>Enacted or amended statutes by year</figcaption>
-          <ol className={s.yearChart} aria-hidden="true">
-            {chartYears.map((year) => {
-              const stack = lawsForChartYear(year);
-              return (
-                <li key={year}>
-                  <span className={s.yearStack}>
-                    {stack.map((law) => <i key={law.legislation} />)}
-                  </span>
-                  <strong>{year}</strong>
-                </li>
-              );
-            })}
-          </ol>
-          <ol className={s.lawCards}>
-            {laws.map((law, index) => (
-              <li key={law.legislation} style={{ ['--stagger' as string]: `${index * 40}ms` }}>
-                <span className={s.lawYear}>{law.year}</span>
-                <h3>{law.legislation}</h3>
-                <p className={s.lawBody}>{law.implementingBody}</p>
-              </li>
-            ))}
-          </ol>
-        </figure>
-      </Reveal>
-
-      <Reveal delay={80}>
-        <h3 className={s.subhead}>Regional and continental obligations</h3>
-        <ul className={s.regionCards}>
-          {r.legalRegulatory.regionalObligations.map((item) => (
-            <li key={item.name}>
-              <h3>{item.name}</h3>
-              <p>{item.detail}</p>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-
-      <Reveal>
-        <figure className={s.unclearGrid}>
-          <figcaption>Where the law remains unclear</figcaption>
-          <ul>
-            <li>DLT service providers</li>
-            <li>Cryptocurrency exchanges</li>
-            <li>Digital asset custody</li>
-            <li>AML/CFT guidance</li>
-          </ul>
-        </figure>
-      </Reveal>
-    </>
-  );
+  return <LegalScene />;
 }
 
 export function InstitutionsChapter() {
-  const byAcronym = Object.fromEntries(r.institutions.list.map((item) => [item.acronym, item]));
-
-  return (
-    <>
-      <Reveal>
-        <div className={s.roleMap}>
-          {roleGroups.map((group) => (
-            <section key={group.job} className={s.roleGroup} aria-label={group.job}>
-              <p>{group.job}</p>
-              <ul>
-                {group.acronyms.map((acronym) => {
-                  const item = byAcronym[acronym];
-                  return (
-                    <li key={item.acronym} id={`institution-${item.acronym}`}>
-                      <p className={s.instCode}>{item.acronym}</p>
-                      <h3>{item.fullName || firstLine(item.role)}</h3>
-                      {item.fullName && <p>{firstLine(item.role)}</p>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </Reveal>
-      <p className={s.takeaway}>A clearer role map is still missing.</p>
-    </>
-  );
+  return <InstitutionsScene />;
 }
 
 export function PartnersChapter() {
-  const dollars = r.deliveryEnablers.partners.filter((partner) => partner.investment.includes('$'));
-  const euros = r.deliveryEnablers.partners.filter((partner) => partner.investment.includes('€'));
-  const technical = r.deliveryEnablers.partners.filter((partner) => moneyAmount(partner.investment) === null);
-  const usdMax = Math.max(...dollars.map((partner) => moneyAmount(partner.investment) ?? 0));
-
-  return (
-    <>
-      <Reveal>
-        <figure className={s.investChart}>
-          <figcaption>US dollar investments, drawn to the same scale</figcaption>
-          <ul>
-            {dollars.map((partner) => {
-              const amount = moneyAmount(partner.investment) ?? 0;
-              const width = Math.round((amount / usdMax) * 100);
-              return (
-                <li key={partner.partner} data-scope={partner.scope}>
-                  <div className={s.investMeta}>
-                    <strong>{partner.partner}</strong>
-                    <span>{partner.period}</span>
-                  </div>
-                  <div className={s.investTrack} aria-hidden="true">
-                    <span style={{ width: `${width}%` }} />
-                  </div>
-                  <p className={s.investValue}>{partner.investment}</p>
-                </li>
-              );
-            })}
-          </ul>
-        </figure>
-      </Reveal>
-
-      {euros.map((partner) => (
-        <figure key={partner.partner} className={s.euroFigure}>
-          <strong>{partner.investment}</strong>
-          <figcaption>{partner.partner} · {partner.period}</figcaption>
-        </figure>
-      ))}
-
-      <h3 className={s.subhead}>Technical partnerships</h3>
-      <ul className={s.techPartners}>
-        {technical.map((partner) => (
-          <li key={partner.partner}>
-            <p className={s.investValue}>{partner.investment}</p>
-            <h3>{partner.partner}</h3>
-            <span>{partner.period}</span>
-          </li>
-        ))}
-      </ul>
-
-      <p className={s.takeaway}>SIGN Foundation is the blockchain partnership.</p>
-    </>
-  );
+  return <PartnersScene />;
 }
 
 export function HistoryChapter() {
   return (
-    <Reveal>
-      <ol className={s.historyTrack}>
-        {r.blockchainHistory.milestones.map((item, index) => (
-          <li key={item.title} style={{ ['--stagger' as string]: `${index * 50}ms` }}>
-            <HistoryArt scene={historyScenes[index]} />
-            <div>
-              <span className={s.timelineDate}>{item.date}</span>
-              <h3>{item.title}</h3>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Reveal>
+    <Pin className={scenes.pin}>
+      <div className={scenes.pinInner}>
+        <HistoryScene />
+      </div>
+    </Pin>
   );
 }
 
 export function GapsChapter() {
-  const gaps = r.criticalGaps.gaps;
-  const missingCount = gaps.filter((gap) => gap.status === 'MISSING').length;
-  const partialCount = gaps.filter((gap) => gap.status === 'PARTIAL').length;
-
   return (
-    <>
-      <div className={s.gapTally}>
-        <figure>
-          <strong><Count value={missingCount} /></strong>
-          <figcaption>Missing</figcaption>
-        </figure>
-        <figure>
-          <strong><Count value={partialCount} /></strong>
-          <figcaption>Partial</figcaption>
-        </figure>
+    <Pin className={scenes.pin}>
+      <div className={scenes.pinInner}>
+        <GapsScene />
       </div>
-
-      <Reveal>
-        <ol id="chapter-8" className={s.gapMatrix} aria-label="Twelve policy gaps by status">
-          {gaps.map((gap, index) => (
-            <li
-              key={gap.num}
-              data-status={gap.status}
-              data-prereq={gap.num === '06' || gap.num === '07' ? 'true' : undefined}
-              style={{ ['--stagger' as string]: `${index * 35}ms` }}
-            >
-              <span className={s.gapMark} aria-hidden="true">{gap.status === 'PARTIAL' ? '◐' : '○'}</span>
-              <span>{gap.num} · {gap.status === 'PARTIAL' ? 'Partial' : 'Missing'}</span>
-              {(gap.num === '06' || gap.num === '07') && <em>Prerequisite</em>}
-              <h3>{gap.title}</h3>
-            </li>
-          ))}
-        </ol>
-      </Reveal>
-
-      <p className={s.takeaway}>Data Protection and Electronic Transactions are the prerequisites.</p>
-    </>
+    </Pin>
   );
 }
 
 export function UseCasesChapter() {
-  return (
-    <>
-      <Reveal>
-        <div className={s.useBoard} aria-label="Main blockers across the four use cases">
-          {r.priorityUseCases.cases.map((useCase) => (
-            <article key={useCase.id}>
-              <h3>{useCase.area}</h3>
-              <ul>
-                {useCase.mainBlockers.split(',').map((blocker) => (
-                  <li key={blocker.trim()}>{blocker.trim().replace(/\.$/, '')}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </Reveal>
-
-      <div className={s.useCards}>
-        {r.priorityUseCases.cases.map((useCase, index) => (
-          <Reveal key={useCase.id} delay={index * 40}>
-            <article>
-              <UseCaseArt id={useCase.id} />
-              <div>
-                <h3>{useCase.area}</h3>
-                <p className={s.useCaseSub}>{useCase.subtitle}</p>
-              </div>
-            </article>
-          </Reveal>
-        ))}
-      </div>
-
-      <ul className={s.leftOut} aria-label="What this report deliberately leaves out">
-        <li>CBDCs</li>
-        <li>DeFi</li>
-        <li>DAOs</li>
-      </ul>
-    </>
-  );
+  return <UseCasesScene />;
 }
 
 export function ActionsChapter() {
-  return (
-    <>
-      <Reveal>
-        <ol className={s.roadmapBoard} aria-label="Three phases of immediate government action">
-          {r.immediateActions.phases.map((phase) => (
-            <li key={phase.numeral}>
-              <span className={s.actionNum}>Phase {phase.numeral}</span>
-              <h3>{phase.title}</h3>
-              <ol>
-                {phase.actions.map((action) => (
-                  <li key={action.num} id={`action-${Number(action.num)}`}>
-                    <p className={s.actionNum}>{action.num}</p>
-                    <h4>{action.title}</h4>
-                  </li>
-                ))}
-              </ol>
-            </li>
-          ))}
-        </ol>
-      </Reveal>
-
-      <Reveal>
-        <figure className={s.chainFigure}>
-          <figcaption>Proposed reporting structure</figcaption>
-          <ol className={s.chain}>
-            {r.immediateActions.governanceLayers.map((layer) => (
-              <li key={layer.name}>
-                <h4>{layer.name}</h4>
-              </li>
-            ))}
-          </ol>
-        </figure>
-      </Reveal>
-
-      <h3 className={s.subhead}>Before a pilot starts</h3>
-      <ol className={s.pilotMarks}>
-        {r.immediateActions.prePilotCriteria.map((label, index) => (
-          <li key={label}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            {label}
-          </li>
-        ))}
-      </ol>
-
-      <p className={s.takeaway}>Identity first, then wallets, then the legal stack.</p>
-    </>
-  );
+  return <ActionsScene />;
 }
 
 export function ArchiveChapter() {
   return (
     <>
-      <section id="references" className={s.archiveBlock} aria-labelledby="references-title">
-        <h2 id="references-title">Key documents and references</h2>
-        <div className={`${s.refGroups} ${s.refCompact}`}>
-          {r.references.map((group) => (
-            <div key={group.heading} className={s.refGroup}>
-              <h3>{group.heading}</h3>
-              <ul>
-                {group.items.map((item) => (
-                  <li key={item.label}>
-                    {item.url ? (
-                      <a href={item.url} target="_blank" rel="noopener noreferrer">
-                        {item.label}
-                      </a>
-                    ) : (
-                      item.label
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <section id="references" className={s.archiveQuiet} aria-labelledby="references-title">
+        <h2 id="references-title">References</h2>
+        <ul className={s.quietList}>
+          {r.references.flatMap((group) => group.items).map((item) => (
+            <li key={item.label}>
+              {item.url ? (
+                <a href={item.url} target="_blank" rel="noopener noreferrer">{item.label}</a>
+              ) : item.label}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section id="glossary" className={s.archiveBlock} aria-labelledby="glossary-title">
+      <section id="glossary" className={s.archiveQuiet} aria-labelledby="glossary-title">
         <h2 id="glossary-title">Glossary</h2>
-        <dl className={s.glossaryList}>
+        <dl className={s.quietGlossary}>
           {r.glossary.map((entry) => (
             <div key={entry.term}>
               <dt>{entry.term}</dt>

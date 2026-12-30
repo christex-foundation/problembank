@@ -1235,6 +1235,50 @@
   color: var(--ink-soft);
 }
 
+.archiveQuiet {
+  padding-top: 36px;
+}
+
+.archiveQuiet h2 {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.quietList,
+.quietGlossary {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.quietList {
+  list-style: none;
+}
+
+.quietList li,
+.quietGlossary dd {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.quietGlossary > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.quietGlossary dt {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.quietList a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .fullBrief {
   margin-top: 22px;
 }
