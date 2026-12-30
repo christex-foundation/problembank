@@ -6,16 +6,16 @@
   margin: 0;
 }
 
-.scene svg {
+.scene > svg {
   width: 100%;
   height: auto;
-  min-height: min(62vh, 520px);
+  min-height: min(58vh, 500px);
   overflow: visible;
 }
 
 .scene figcaption strong {
   display: block;
-  font-size: clamp(4.2rem, 8vw, 7.2rem);
+  font-size: clamp(3.2rem, 6.4vw, 5.6rem);
   font-weight: 450;
   letter-spacing: -0.07em;
   line-height: 0.9;
@@ -95,8 +95,8 @@
 
 .caseMark svg {
   width: 100%;
-  min-height: 140px;
-  background: var(--sand);
+  min-height: 0;
+  background: transparent;
 }
 
 .caseMark p {
@@ -159,5 +159,9 @@
 
   .pin {
     height: 150vh;
+  }
+
+  .scene > svg {
+    min-height: 0;
   }
 }

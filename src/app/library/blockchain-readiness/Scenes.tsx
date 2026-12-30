@@ -1,5 +1,5 @@
 import { blockchainReadinessReport as r } from '@/data/reports/blockchain-readiness';
-import { UseCaseArt } from './Figures';
+import { SL_DISTRICTS } from '@/data/reports/sierra-leone-map';
 import s from './scenes.module.css';
 
 const laws = r.legalRegulatory.enactedLegislation;
@@ -9,6 +9,51 @@ const milestones = r.blockchainHistory.milestones;
 const gaps = r.criticalGaps.gaps;
 const cases = r.priorityUseCases.cases;
 const phases = r.immediateActions.phases;
+
+function UseCaseDrawing({ id }: { id: string }) {
+  if (id === 'identity') {
+    return (
+      <svg viewBox="0 0 220 180" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <g key={i} transform={`translate(${16 + (i % 4) * 50} ${18 + Math.floor(i / 4) * 78})`}>
+            <rect width="42" height="66" rx="4" fill="var(--accent)" />
+            <circle cx="21" cy="24" r="9" fill="var(--paper)" />
+            <path d="M8 50a13 13 0 0 1 26 0Z" fill="var(--paper)" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (id === 'wallets') {
+    return (
+      <svg viewBox="0 0 220 180" aria-hidden="true">
+        <rect x="38" y="48" width="144" height="92" rx="10" fill="var(--accent)" />
+        <rect x="118" y="74" width="78" height="40" rx="8" fill="var(--ink)" />
+        <circle cx="142" cy="94" r="8" fill="var(--paper)" />
+      </svg>
+    );
+  }
+  if (id === 'public-payments') {
+    return (
+      <svg viewBox="0 0 220 180" aria-hidden="true">
+        <path d="M30 70 L110 28 L190 70 Z" fill="var(--accent)" />
+        <rect x="48" y="78" width="18" height="62" fill="var(--accent)" />
+        <rect x="82" y="78" width="18" height="62" fill="var(--accent)" />
+        <rect x="116" y="78" width="18" height="62" fill="var(--accent)" />
+        <rect x="150" y="78" width="18" height="62" fill="var(--accent)" />
+        <rect x="36" y="140" width="148" height="12" fill="var(--ink)" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 220 180" aria-hidden="true">
+      <g transform="translate(62 28) scale(.22)" fill="var(--accent)">
+        {SL_DISTRICTS.map((district) => <path key={district.id} d={district.d} />)}
+      </g>
+      <path d="M28 148 C 78 58, 142 58, 192 148" fill="none" stroke="var(--red-ink)" strokeWidth="4" />
+    </svg>
+  );
+}
 
 function money(investment: string) {
   const match = investment.match(/[$€](\d+)/);
@@ -33,9 +78,9 @@ export function LegalScene() {
             key={index}
             className={s.rise}
             style={{ animationDelay: `${700 + index * 90}ms` }}
-            x={16 + index * 156}
+            x={36 + index * 108}
             y={328}
-            width="142"
+            width="96"
             height="68"
             fill="none"
             stroke="var(--accent)"
@@ -176,7 +221,7 @@ export function UseCasesScene() {
       <div className={s.caseRow}>
         {cases.map((item, index) => (
           <div key={item.id} className={s.caseMark}>
-            <UseCaseArt id={item.id} />
+            <UseCaseDrawing id={item.id} />
             <p>{['Identity', 'Wallets', 'Public payments', 'Remittances'][index]}</p>
           </div>
         ))}
@@ -202,9 +247,9 @@ export function ActionsScene() {
         ))}
       </svg>
       <figcaption>
-        <strong>III</strong>
-        <h3>Then pilots</h3>
-        <p>Legal foundations come first.</p>
+        <strong>Phase I</strong>
+        <h3>Legal foundations</h3>
+        <p>Phase I is the legal stack.</p>
       </figcaption>
     </figure>
   );

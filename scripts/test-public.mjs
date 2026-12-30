@@ -222,7 +222,7 @@ try {
   assert.equal(await page.locator('#chapter-8 li[data-status]').count(), 12, 'All 12 policy gaps stay visible');
   assert.equal(await page.locator('#chapter-8 li[data-status="MISSING"]').count(), 7, 'Seven gaps marked missing');
   assert.equal(await page.locator('#chapter-8 li[data-status="PARTIAL"]').count(), 5, 'Five gaps marked partial');
-  assert.ok(await page.getByText('Legal foundations come first.').isVisible(), 'Actions close on the legal foundation');
+  assert.ok(await page.getByText('Phase I is the legal stack.').isVisible(), 'Actions keep legal foundations first');
   assert.ok(await page.locator('#glossary dt').filter({ hasText: 'Stablecoin' }).isVisible(), 'Glossary shows Stablecoin without a disclosure');
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Blockchain brief fits 390px');
